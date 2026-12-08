@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Vragen from '../components/Vragen.astro';
 import { diensten } from '../data/diensten';
-import { prijzen, euro, site } from '../config';
+import { prijzen, euro, site, prijsbelofte, verplaatsingTekst, vraagHetTekst as vraagHet } from '../config';
 import { algemeneVragen } from '../data/vragen';
 ---
 <Base title="Prijzen voor detailing aan huis" description={`Duidelijke prijzen voor mobiele detailing: handwas vanaf € ${diensten[0].vanaf}, interieur vanaf € ${diensten[1].vanaf}, polijsten vanaf € ${diensten[3].vanaf}. Alle prijzen incl. btw.`}>
@@ -11,7 +11,7 @@ import { algemeneVragen } from '../data/vragen';
     <div class="wrap">
       <span class="bovenschrift">Prijzen</span>
       <h1>Duidelijke prijzen, vooraf afgesproken</h1>
-      <p class="intro">Alle prijzen gelden voor een middelgrote personenwagen en zijn inclusief 21 % btw. Na je aanvraag krijg je een vaste prijs voor je wagen.</p>
+      <p class="intro">Alle prijzen gelden voor een middelgrote personenwagen en zijn inclusief 21 % btw. {prijsbelofte}</p>
     </div>
   </section>
 
@@ -30,7 +30,7 @@ import { algemeneVragen } from '../data/vragen';
           ))}
         </tbody>
       </table>
-      <p>Werk op maat of iets dat niet in de lijst staat? Vraag een prijs aan: je krijgt vooraf een vaste prijs voor je wagen.</p>
+      <p>Werk op maat of iets dat niet in de lijst staat? {vraagHet}, dan spreken we vooraf een prijs af.</p>
     </div>
   </section>
 
@@ -41,17 +41,17 @@ import { algemeneVragen } from '../data/vragen';
         <table class="tabel tabel--stapel">
           <tbody>
             {prijzen.toeslagen.map((t) => <tr><td>{t.wat}</td><td class="bedrag">{t.bedrag}</td></tr>)}
-            <tr><td>Buiten de werkuren: 's avonds, op zaterdag of zondag</td><td class="bedrag">{prijzen.buitenWerkuren * 100} % van het tarief</td></tr>
+            <tr><td>Werk na 18 uur (enkel voor de uren na 18 uur)</td><td class="bedrag">dubbel uurtarief</td></tr>
           </tbody>
         </table>
       </div>
       <div>
         <h2>Verplaatsing</h2>
-        <p>Binnen {prijzen.gratisKm} km van onze ploeg komen we gratis. Daarbuiten rekenen we {euro(prijzen.perKmDaarna)} per km. Dat staat altijd in je prijs vooraf.</p>
+        <p>{verplaatsingTekst} Dat zeggen we je altijd vooraf.</p>
         <h2 style="margin-top:2rem">Werkuren</h2>
-        <p>{site.werkurenTekst}. Past dat niet? We komen ook 's avonds of in het weekend, aan {prijzen.buitenWerkuren * 100} % van het gewone tarief.</p>
+        <p>{site.werkurenTekst}. Past je beurt niet meer in de dag, dan kies je in de planner zelf: opsplitsen over meerdere dagen aan het gewone tarief, of doorwerken tot uiterlijk 22 uur. Voor de uren na 18 uur rekenen we dan het dubbele uurtarief; in de planner zie je vooraf ongeveer hoeveel dat is.</p>
         <h2 style="margin-top:2rem">Regelmatig onderhoud</h2>
-        <p>Laat je jouw wagen om de 4 tot 8 weken wassen, of heb je een coating? Vraag naar een vaste prijs per beurt.</p>
+        <p>Laat je jouw wagen om de 4 tot 6 weken wassen, of heb je een coating? {vraagHet}, dan spreken we een vaste prijs per beurt af.</p>
       </div>
     </div>
   </section>
