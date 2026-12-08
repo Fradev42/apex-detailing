@@ -67,7 +67,7 @@ export const steden: Stad[] = [
     slug: 'gent',
     naam: 'Gent',
     provincie: 'Oost-Vlaanderen',
-    intro: 'Vanuit Zwijnaarde werken we ook in Gent en omgeving. Ideaal voor wie in de stad woont en geen tijd of plek heeft om zelf de wagen te poetsen.',
+    intro: `We werken ook in Gent en omgeving. Ideaal voor wie in de stad woont en geen tijd of plek heeft om zelf de wagen te poetsen. Gent ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}, en dat zeggen we je vooraf.`,
     omgeving: ['Zwijnaarde', 'Gentbrugge', 'Ledeberg', 'Sint-Martens-Latem', 'De Pinte', 'Merelbeke', 'Melle', 'Destelbergen', 'Lochristi'],
     tekst: ['In Gent staan veel wagens op straat of in een ondergrondse garage, en rijden ze kort en vaak. Daardoor bouwt vuil zich snel op, terwijl je zelf geen plek hebt om te poetsen. Wij werken op een privéparking, in je garage of op het werk, met eigen materiaal.'],
     tips: ['wat-kost-auto-laten-poetsen', 'auto-verkoopklaar-maken'],
@@ -192,7 +192,7 @@ export const steden: Stad[] = [
     provincie: 'Oost-Vlaanderen',
     intro: 'Deinze ligt aan de Leie, tussen Gent en Tielt. Sinds 2019 hoort ook Nevele erbij. We komen naar Deinze, Petegem, Astene, Nevele en de andere deelgemeenten, en naar de dorpen langs de Leie.',
     omgeving: ['Petegem', 'Astene', 'Bachte-Maria-Leerne', 'Zeveren', 'Vinkt', 'Nevele', 'Landegem', 'Zulte', 'Aalter', 'Sint-Martens-Latem'],
-    lokaal: `Deinze ligt tussen onze twee vertrekpunten, Sint-Eloois-Winkel en Zwijnaarde, en binnen ${prijzen.gratisKm} km van Zwijnaarde. Plan gewoon online en vul je adres in.`,
+    lokaal: `Deinze ligt net buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}, en dat zeggen we je vooraf. Plan gewoon online en vul je adres in.`,
     tekst: [
       'Langs de Leie, van Deinze tot Sint-Martens-Latem, staan veel wagens die hun eigenaars graag mooi houden. Voor wie de glans wil terugbrengen, is polijsten de beste stap: we halen wasstraatkrasjes en doffe plekken uit de lak. Wil je dat resultaat jaren houden, dan sluiten we af met een keramische coating.',
       'Voor een gezinswagen vol kruimels, zand en hondenhaar is een interieurreiniging de snelste winst. We stofzuigen, shampooën en extraheren de zetels en matten, bij jou voor de deur.',
