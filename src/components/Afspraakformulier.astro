@@ -113,7 +113,8 @@ const { dienst = '' } = Astro.props;
 <script>
   import { FOUTMELDINGEN, controleer, leesFormulier } from '../lib/afspraak-logica.js';
 
-  const form = document.querySelector<HTMLFormElement>('form.formulier');
+  // Op id zoeken, niet op klasse: de planner op dezelfde pagina heeft ook een form.formulier.
+  const form = document.getElementById('formulier') as HTMLFormElement | null;
   if (form) {
     form.noValidate = true;
     const samenvatting = form.querySelector<HTMLElement>('.formulier__samenvatting')!;
