@@ -8,7 +8,7 @@
  * Prijzen komen uit src/data/diensten.ts (functie p()), zodat ze nooit verouderen.
  */
 import { diensten } from './diensten';
-import { euro } from '../config';
+import { euro, verplaatsingTekst } from '../config';
 
 /** Vanaf-prijs van een dienst, als tekst (bv. "€ 65"). */
 const p = (slug: string) => euro(diensten.find((d) => d.slug === slug)?.vanaf ?? 0);
@@ -48,7 +48,7 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Sealant: de tussenstap',
-        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat doorgaans drie tot zes maanden mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> en <a href="/diensten/volledige-detailing/">volledige detailing</a> brengen we standaard een sealant aan, zodat je wagen na de beurt ook beschermd blijft.</p>`,
+        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> en <a href="/diensten/volledige-detailing/">volledige detailing</a> brengen we standaard een sealant aan die tot drie maanden meegaat, zodat je wagen na de beurt ook beschermd blijft.</p>`,
       },
       {
         kop: 'Keramische coating: jaren bescherming',
@@ -102,7 +102,7 @@ export const tips: Tip[] = [
     secties: [
       {
         kop: 'Hoe verloopt de inspectie?',
-        html: `<p>Bij het inleveren beoordeelt een expert de wagen, vaak in een inspectiestraat of op een vaste locatie van de leasemaatschappij. Hij noteert elke beschadiging, binnen en buiten, en maakt foto's. Veel leasemaatschappijen in België volgen daarbij de Renta-norm: een gedeelde richtlijn die vastlegt wat nog normale slijtage is en wat als schade wordt aangerekend.</p>
+        html: `<p>Bij het inleveren beoordeelt een expert de wagen, vaak in een inspectiestraat of op een vaste locatie van de leasemaatschappij. Hij noteert elke beschadiging, binnen en buiten, en maakt foto’s. Veel leasemaatschappijen in België volgen daarbij de Renta-norm: een gedeelde richtlijn die vastlegt wat nog normale slijtage is en wat als schade wordt aangerekend.</p>
 <p>Een belangrijk detail: een vuile wagen kan niet goed beoordeeld worden. Vuil verbergt krassen, maar een expert gaat er dan ook vanuit dat er iets onder zit, of rekent een reiniging aan. Een propere wagen is dus altijd in je voordeel.</p>`,
       },
       {
@@ -117,7 +117,7 @@ export const tips: Tip[] = [
         kop: 'Checklist: twee tot drie weken vooraf',
         html: `<ul>
 <li>Lees je inleverhandleiding en noteer de datum en plaats van inspectie.</li>
-<li>Loop zelf rond de wagen bij daglicht en maak foto's van elke kant, de velgen en het interieur.</li>
+<li>Loop zelf rond de wagen bij daglicht en maak foto’s van elke kant, de velgen en het interieur.</li>
 <li>Zoek alles bij elkaar: beide sleutels, het onderhoudsboekje, laadkabels, de reservewielset of bandenreparatieset, de trekhaak als die afneembaar is.</li>
 <li>Haal persoonlijke spullen, stickers en houders weg en wis je gegevens uit het infotainmentsysteem.</li>
 <li>Plan een grondige reiniging binnen en buiten, liefst een paar dagen voor de inspectie.</li>
@@ -136,13 +136,13 @@ export const tips: Tip[] = [
     vragen: [
       { vraag: 'Hoeveel dagen voor de inspectie laat ik de wagen best reinigen?', antwoord: 'Een tot drie dagen vooraf is ideaal. Dan is de wagen nog proper en hebben stoffen zetels tijd om volledig te drogen.' },
       { vraag: 'Rekent de leasemaatschappij een vuile wagen aan?', antwoord: 'Vaak wel: een reinigingskost, en soms schade die onder het vuil niet goed te beoordelen was. Kijk in je inleverhandleiding wat jouw maatschappij vraagt.' },
-      { vraag: 'Kan de reiniging op de parking van mijn werk?', antwoord: 'Ja. We werken volledig mobiel; laat bij je afspraak weten waar de wagen staat en of er water en stroom in de buurt zijn.' },
+      { vraag: 'Kan de reiniging op de parking van mijn werk?', antwoord: 'Ja. We werken volledig mobiel; zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat en of er water en stroom in de buurt zijn.' },
     ],
   },
   {
     slug: 'wat-kost-auto-laten-poetsen',
     titel: 'Wat kost het om je auto te laten poetsen?',
-    seoTitel: 'Auto laten poetsen: wat kost het in 2026?',
+    seoTitel: 'Auto laten poetsen: wat kost het?',
     beschrijving: 'Wat betaal je voor een handwas, interieurreiniging, polijstbeurt of keramische coating in Vlaanderen? Prijzen, waar het verschil vandaan komt en waar je op let.',
     intro: 'De prijs om je auto te laten poetsen loopt sterk uiteen: van een paar euro in de wasstraat tot honderden euro voor een polijstbeurt met coating. Hier lees je wat je voor dat geld krijgt, en wat het bij ons kost.',
     datum: '2026-12-08',
@@ -172,21 +172,21 @@ ${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diens
       },
       {
         kop: 'Wasstraat, zelf poetsen of een detailer?',
-        html: `<p>De wasstraat is goedkoop en snel, maar de borstels laten fijne krasjes achter die je na verloop van tijd ziet als spinnenwebben in de zon (meer daarover in <a href="/tips/krassen-wasstraat-verwijderen/">krasjes van de wasstraat</a>). Zelf poetsen kan prima als je de tijd, het materiaal en een plek hebt. Een detailer kies je als je een grondig resultaat wil zonder er zelf een weekend aan te spenderen.</p>`,
+        html: `<p>De wasstraat is goedkoop en snel, maar de borstels laten fijne krasjes achter die je na verloop van tijd ziet als spinnenwebben in de zon (meer daarover in <a href="/tips/krassen-wasstraat-verwijderen/">krasjes van de wasstraat</a>). Zelf poetsen kan prima als je de tijd, het materiaal en een plek hebt. Een detailer kies je als je een grondig resultaat wilt zonder er zelf een weekend aan te spenderen.</p>`,
       },
       {
         kop: 'Zo haal je het meeste uit je budget',
         html: `<ul>
 <li>Kies één keer per jaar een <a href="/diensten/volledige-detailing/">volledige detailing</a> en tussendoor een handwas: zo blijft de wagen het hele jaar verzorgd.</li>
 <li>Laat een nieuwe wagen meteen beschermen: dat is goedkoper dan later krassen wegpolijsten.</li>
-<li>Vraag bij een vaste formule (bijvoorbeeld elke maand een handwas) naar een vaste dag: dan rijden we efficiënter.</li>
+<li>Kies je een vaste formule, bijvoorbeeld elke maand een handwas? Plan dan telkens op dezelfde weekdag: dan rijden we efficiënter.</li>
 </ul>`,
       },
     ],
     vragen: [
       { vraag: 'Is de btw inbegrepen in jullie prijzen?', antwoord: 'Ja, al onze prijzen op de site zijn inclusief 21 % btw.' },
-      { vraag: 'Betaal ik extra voor de verplaatsing?', antwoord: 'Binnen de gratis zone rond onze ploegen niet. Daarbuiten rekenen we een kleine kilometervergoeding; die staat op de prijzenpagina.' },
-      { vraag: 'Waarom is een vanaf-prijs geen vaste prijs?', antwoord: 'Omdat elke wagen anders is. Een SUV vol hondenhaar vraagt meer tijd dan een propere stadswagen. Bij twijfel geven we je vooraf een prijs.' },
+      { vraag: 'Betaal ik extra voor de verplaatsing?', antwoord: verplaatsingTekst + ' Dat zeggen we je altijd vooraf.' },
+      { vraag: 'Waarom is een vanaf-prijs geen vaste prijs?', antwoord: 'Omdat elke wagen anders is. Een SUV vol hondenhaar vraagt meer tijd dan een propere stadswagen. Komt er iets bij, dan zeggen we het je voor we beginnen. Zonder jouw akkoord betaal je niet meer dan de vanaf-prijs.' },
     ],
   },
   {
@@ -236,7 +236,7 @@ ${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diens
     vragen: [
       { vraag: 'Komen de krasjes na het polijsten terug?', antwoord: 'Niet vanzelf. Nieuwe krasjes ontstaan wel weer als je opnieuw door de wasstraat gaat of verkeerd wast. Met een veilige wasmethode blijft het resultaat jaren mooi.' },
       { vraag: 'Hoe vaak kan je een wagen polijsten?', antwoord: 'Een paar keer in het leven van een wagen, omdat er telkens wat blanke lak verdwijnt. Daarom meten we eerst de laagdikte en polijsten we niet dieper dan nodig.' },
-      { vraag: 'Kan polijsten bij mij thuis?', antwoord: 'Ja, in een garage of carport, uit de felle zon en de regen. Heb je geen overdekte plek, laat het ons weten bij je afspraak.' },
+      { vraag: 'Kan polijsten bij mij thuis?', antwoord: 'Ja, in een garage of carport, uit de felle zon en de regen. Heb je geen overdekte plek, zet het dan bij je afspraak in het vak “Nog iets dat we moeten weten?”.' },
     ],
   },
   {

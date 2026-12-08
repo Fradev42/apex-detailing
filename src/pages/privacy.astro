@@ -10,16 +10,16 @@ import { site, mailHref, zetelTekst } from '../config';
     <div class="wrap">
       <!-- PLAATSHOUDER: laten nalezen. Gebaseerd op de privacyverklaring van APEX Collection Care. -->
       <h2>Wie zijn wij?</h2>
-      <p>{site.naam} is een handelsnaam van {site.juridischeNaam}, {zetelTekst}, ondernemingsnummer {site.btwNummer}. Vragen over je gegevens? {mailHref ? <>Mail naar <a href={mailHref}>{site.email}</a>.</> : <>Schrijf ons op het adres hierboven, of stuur een bericht via het <a href="/afspraak/">formulier</a>.</>}</p>
+      <p>{site.naam} is een handelsnaam van {site.juridischeNaam}, {zetelTekst}, ondernemingsnummer {site.btwNummer}. Vragen over je gegevens? {mailHref ? <>Mail naar <a href={mailHref}>{site.email}</a>.</> : <>Stuur ons een brief op het adres hierboven.</>}</p>
       <h2>Welke gegevens en waarom?</h2>
       <p>Als je online een afspraak plant, ontvangen we je naam, telefoonnummer, adres of gemeente, en wat je verder invult (e-mailadres, wagen, water en stroom, boodschap). We gebruiken die gegevens enkel om je afspraak uit te voeren, je te contacteren en te factureren.</p>
       <p>Je afspraak wordt bewaard in onze planning bij onze hostingpartner Cloudflare. Bevestigingen versturen we via de e-maildienst Resend.</p>
       <h2>Hoe lang?</h2>
-      <p>Afspraken en hun gegevens wissen we uiterlijk 12 maanden na de afspraak. Facturen bewaren we zo lang als de wet vraagt (7 jaar).</p>
+      <p>Afspraken en hun gegevens wissen we uiterlijk 12 maanden na de afspraak. Facturen bewaren we zo lang als de wet vraagt.</p>
       <h2>Cookies</h2>
       <p>Deze website gebruikt geen cookies en geen statistieken die je volgen.</p>
       <h2>Jouw rechten</h2>
-      <p>Je mag altijd vragen welke gegevens we van je hebben, ze laten verbeteren of laten wissen. Laat het ons weten. Ben je niet tevreden over ons antwoord, dan kun je terecht bij de Gegevensbeschermingsautoriteit (<a href="https://www.gegevensbeschermingsautoriteit.be" rel="noopener">gegevensbeschermingsautoriteit.be</a>).</p>
+      <p>Je mag altijd vragen welke gegevens we van je hebben, ze laten verbeteren of laten wissen. {mailHref ? <>Mail naar <a href={mailHref}>{site.email}</a>.</> : <>Stuur ons een brief op het adres hierboven.</>} Ben je niet tevreden over ons antwoord, dan kun je terecht bij de Gegevensbeschermingsautoriteit (<a href="https://www.gegevensbeschermingsautoriteit.be" rel="noopener">gegevensbeschermingsautoriteit.be</a>).</p>
     </div>
   </section>
 </Base>

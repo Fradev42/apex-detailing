@@ -37,7 +37,7 @@ const review = reviews[0];
         </div>
         <ul class="hero__punten">
           <li>Bij jou thuis of op het werk</li>
-          <li>Vaste prijs vooraf</li>
+          <li>Prijs vooraf afgesproken</li>
           <li>Van het team achter APEX Collection Care</li>
         </ul>
       </div>
@@ -100,7 +100,7 @@ const review = reviews[0];
         </div>
         <div class="belofte">
           <h3>Eerlijke prijzen</h3>
-          <p>Vaste "vanaf"-prijzen, inclusief btw. Voor we beginnen ken je het totaal.</p>
+          <p>Vaste vanaf-prijzen, inclusief btw. Komt er iets bij, dan zeggen we het je voor we beginnen.</p>
         </div>
       </div>
     </div>
@@ -120,8 +120,8 @@ const review = reviews[0];
   <section class="sectie sectie--vlak" aria-labelledby="werkgebied-titel">
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
-      <h2 id="werkgebied-titel">Overal in West-Vlaanderen, en in Gent en omgeving</h2>
-      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Vraag het gewoon</a>.</p>
+      <h2 id="werkgebied-titel">Overal in West-Vlaanderen en in het Gentse</h2>
+      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Plan gewoon je afspraak</a>. Ligt ze verder dan {prijzen.gratisKm} km van ons vertrekpunt, dan rekenen we {euro(prijzen.perKmDaarna)} per km en zeggen we je dat vooraf.</p>
       <ul class="stadlijst">
         {steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}
       </ul>

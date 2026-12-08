@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import AfspraakBlok from '../../components/AfspraakBlok.astro';
 import { steden } from '../../data/steden';
-import { prijzen, site } from '../../config';
+import { prijzen, site, verplaatsingTekst, euro } from '../../config';
 const provincies = ['West-Vlaanderen', 'Oost-Vlaanderen'] as const;
 ---
 <Base title="Werkgebied: West- en Oost-Vlaanderen" description="APEX Detailing komt naar je toe in heel West-Vlaanderen (Roeselare, Kortrijk, Brugge, Izegem, Tielt, Ieper, Waregem, Oostende) en in Gent en Deinze. Mobiele autopoets aan huis of op het werk.">
@@ -10,7 +10,7 @@ const provincies = ['West-Vlaanderen', 'Oost-Vlaanderen'] as const;
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
       <h1>Wij komen naar je toe</h1>
-      <p class="intro">We werken volledig mobiel in {site.regioTekst}. Binnen {prijzen.gratisKm} km van onze ploeg betaal je geen verplaatsing.</p>
+      <p class="intro">We werken volledig mobiel in {site.regioTekst}. {verplaatsingTekst}</p>
     </div>
   </section>
   {provincies.map((p) => (
@@ -18,9 +18,9 @@ const provincies = ['West-Vlaanderen', 'Oost-Vlaanderen'] as const;
       <div class="wrap">
         <h2>{p}</h2>
         <ul class="stadlijst">{steden.filter((s) => s.provincie === p).map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
-        <p style="margin-top:1rem">Ook in de gemeenten errond, zoals {steden.filter((s) => s.provincie === p).flatMap((s) => s.omgeving.slice(0, 3)).join(', ')}.</p>
+        <p style="margin-top:1rem">Ook in de deelgemeenten en dorpen errond, zoals {steden.filter((s) => s.provincie === p).flatMap((s) => s.omgeving.slice(0, 3)).join(', ')}.</p>
       </div>
     </section>
   ))}
-  <AfspraakBlok titel="Staat je gemeente er niet bij?" tekst="Vraag het gewoon. Meestal komen we graag, eventueel met een kleine verplaatsingskost." />
+  <AfspraakBlok titel="Staat je gemeente er niet bij?" tekst={`Plan gewoon je afspraak. Ligt je adres verder dan ${prijzen.gratisKm} km van ons vertrekpunt, dan rekenen we ${euro(prijzen.perKmDaarna)} per km en zeggen we je dat vooraf.`} />
 </Base>
