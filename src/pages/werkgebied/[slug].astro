@@ -6,18 +6,29 @@ import Zustermerk from '../../components/Zustermerk.astro';
 import { steden, type Stad } from '../../data/steden';
 import { diensten } from '../../data/diensten';
 import { site } from '../../config';
+import Vragen from '../../components/Vragen.astro';
+import { tips } from '../../data/tips';
+import { kruimelpad } from '../../lib/kruimelpad';
 
 export function getStaticPaths() {
   return steden.map((stad) => ({ params: { slug: stad.slug }, props: { stad } }));
 }
 const { stad } = Astro.props as { stad: Stad };
 const andere = steden.filter((s) => s.slug !== stad.slug);
+const stadTips = (stad.tips ?? []).map((t) => tips.find((x) => x.slug === t)).filter((t) => t !== undefined);
+const vragen = stad.vragen ?? [];
 const schema = [{
   '@context': 'https://schema.org', '@type': 'Service',
   name: `Mobiele detailing in ${stad.naam}`, serviceType: 'Car detailing',
   provider: { '@id': `${site.url}/#bedrijf` },
   areaServed: [{ '@type': 'City', name: stad.naam }, ...stad.omgeving.map((g) => ({ '@type': 'City', name: g }))],
-}];
+},
+kruimelpad([['Werkgebied', '/werkgebied/'], [stad.naam, `/werkgebied/${stad.slug}/`]]),
+...(vragen.length ? [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: vragen.map((v) => ({ '@type': 'Question', name: v.vraag, acceptedAnswer: { '@type': 'Answer', text: v.antwoord } })),
+}] : []),
+];
 ---
 <Base title={`Autopoets aan huis in ${stad.naam}`} description={`Mobiele detailing in ${stad.naam} en omgeving (${stad.omgeving.slice(0, 4).join(', ')}): handwas, interieurreiniging, polijsten en coating bij jou thuis of op het werk. Vanaf € ${diensten[0].vanaf}.`} schema={schema}>
   <section class="paginakop">
@@ -32,23 +43,40 @@ const schema = [{
     </div>
   </section>
 
-  <section class="sectie">
+  {stad.tekst && (
+    <section class="sectie">
+      <div class="wrap">
+        <h2>Autoverzorging in {stad.naam}</h2>
+        {stad.tekst.map((t) => <p>{t}</p>)}
+      </div>
+    </section>
+  )}
+
+  <section class={stad.tekst ? 'sectie sectie--vlak' : 'sectie'}>
     <div class="wrap">
       <h2>Onze diensten in {stad.naam}</h2>
       <ul class="kaarten kaarten--3">{diensten.map((d) => <Dienstkaart dienst={d} />)}</ul>
     </div>
   </section>
 
-  <section class="sectie sectie--vlak">
+  {vragen.length > 0 && <Vragen vragen={vragen} titel={`Vragen uit ${stad.naam}`} />}
+
+  <section class={stad.tekst && !vragen.length ? 'sectie' : 'sectie sectie--vlak'}>
     <div class="wrap raster raster--2">
       <div>
         <h2>Ook in de buurt van {stad.naam}</h2>
         <p>We komen ook naar {stad.omgeving.slice(0, -1).join(', ')} en {stad.omgeving.at(-1)}.</p>
         <p>{stad.lokaal}</p>
+        {stadTips.length > 0 && (
+          <>
+            <h3 style="margin-top:2rem">Handig om te lezen</h3>
+            <ul class="vinklijst">{stadTips.map((t) => <li><a href={`/tips/${t!.slug}/`}>{t!.titel}</a></li>)}</ul>
+          </>
+        )}
       </div>
       <div>
         <h2>Andere steden</h2>
-        <ul class="stadlijst">{andere.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
+        <ul class="stadlijst">{andere.filter((s) => s.provincie === stad.provincie).concat(andere.filter((s) => s.provincie !== stad.provincie)).map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
       </div>
     </div>
   </section>

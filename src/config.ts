@@ -88,6 +88,7 @@ export const menu = [
   { href: '/prijzen/', label: 'Prijzen' },
   { href: '/werkgebied/', label: 'Werkgebied' },
   { href: '/realisaties/', label: 'Realisaties' },
+  { href: '/tips/', label: 'Tips' },
   { href: '/over-ons/', label: 'Over ons' },
 ] as const;
 

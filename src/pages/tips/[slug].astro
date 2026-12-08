@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import AfspraakBlok from '../../components/AfspraakBlok.astro';
+import Vragen from '../../components/Vragen.astro';
+import Dienstkaart from '../../components/Dienstkaart.astro';
+import { tips, type Tip } from '../../data/tips';
+import { diensten } from '../../data/diensten';
+import { site } from '../../config';
+import { kruimelpad } from '../../lib/kruimelpad';
+
+export function getStaticPaths() {
+  return tips.map((tip) => ({ params: { slug: tip.slug }, props: { tip } }));
+}
+const { tip } = Astro.props as { tip: Tip };
+const passend = tip.diensten.map((s) => diensten.find((d) => d.slug === s)).filter((d) => d !== undefined);
+const andere = tips.filter((t) => t.slug !== tip.slug).slice(0, 3);
+const datum = (iso: string) => new Date(iso).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+const url = new URL(`/tips/${tip.slug}/`, site.url).href;
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: tip.titel, description: tip.beschrijving, inLanguage: 'nl-BE',
+    datePublished: tip.datum, dateModified: tip.bijgewerkt ?? tip.datum,
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: site.naam, url: `${site.url}/` },
+    publisher: { '@id': `${site.url}/#bedrijf` },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: tip.vragen.map((v) => ({ '@type': 'Question', name: v.vraag, acceptedAnswer: { '@type': 'Answer', text: v.antwoord } })),
+  },
+  kruimelpad([['Tips', '/tips/'], [tip.titel, `/tips/${tip.slug}/`]]),
+];
+---
+<Base title={tip.seoTitel} description={tip.beschrijving} schema={schema}>
+  <section class="paginakop">
+    <div class="wrap">
+      <p class="bovenschrift"><a href="/tips/" style="color:inherit">Tips</a> · {tip.leestijd} min lezen</p>
+      <h1 class="tiptitel">{tip.titel}</h1>
+      <p class="intro">{tip.intro}</p>
+      <p class="tipdatum"><time datetime={tip.bijgewerkt ?? tip.datum}>{tip.bijgewerkt ? 'Bijgewerkt op' : 'Gepubliceerd op'} {datum(tip.bijgewerkt ?? tip.datum)}</time> · {site.naam}</p>
+    </div>
+  </section>
+
+  <article class="sectie">
+    <div class="wrap artikel">
+      {tip.secties.map((s) => (
+        <section>
+          <h2>{s.kop}</h2>
+          <Fragment set:html={s.html} />
+        </section>
+      ))}
+    </div>
+  </article>
+
+  {passend.length > 0 && (
+    <section class="sectie sectie--vlak" aria-labelledby="passend-titel" data-onderdeel={passend.length === 1 ? `dienst:${passend[0]!.slug}` : undefined}>
+      <div class="wrap">
+        <h2 id="passend-titel">Liever laten doen?</h2>
+        <p>We komen naar je toe, thuis of op het werk, in {site.regioTekst}.</p>
+        <ul class="kaarten kaarten--3">{passend.map((d) => <Dienstkaart dienst={d!} />)}</ul>
+      </div>
+    </section>
+  )}
+
+  <Vragen vragen={tip.vragen} />
+
+  <section class="sectie sectie--vlak" aria-labelledby="meer-titel">
+    <div class="wrap">
+      <h2 id="meer-titel">Meer tips</h2>
+      <ul class="tiplijst">{andere.map((t) => <li><a href={`/tips/${t.slug}/`}>{t.titel}</a></li>)}</ul>
+      <p><a href="/tips/">Alle tips</a></p>
+    </div>
+  </section>
+
+  <AfspraakBlok dienst={tip.diensten[0]} />
+</Base>
+<style>
+  .tiptitel { max-width: 24ch; }
+  .tipdatum { color: var(--kleur-tekst-zacht); font-size: 0.95rem; margin: 1rem 0 0; }
+  .artikel { max-width: calc(var(--leesbreedte) + 2 * var(--rand)); }
+  .artikel section + section { margin-top: 2.5rem; }
+  .artikel h2 { font-size: clamp(1.45rem, 2.8vw, 1.9rem); margin-bottom: 0.6em; }
+  .artikel :global(ul) { padding-left: 1.25rem; }
+  .artikel :global(li) { margin-bottom: 0.4rem; }
+  .artikel :global(.tabel) { font-size: 0.95rem; }
+  .artikel :global(.tabel small) { color: var(--kleur-tekst-zacht); }
+  .tiplijst { padding-left: 1.25rem; }
+  .tiplijst li { margin-bottom: 0.5rem; font-weight: 600; }
+</style>

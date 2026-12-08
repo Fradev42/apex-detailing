@@ -8,6 +8,7 @@ import { steden } from '../../data/steden';
 import { site, euro } from '../../config';
 import Foto from '../../components/Foto.astro';
 import { fotos } from '../../data/fotos';
+import { tips } from '../../data/tips';
 const foto = fotos[(Astro.props as { dienst: Dienst }).dienst.slug as keyof typeof fotos];
 
 export function getStaticPaths() {
@@ -15,6 +16,7 @@ export function getStaticPaths() {
 }
 const { dienst } = Astro.props as { dienst: Dienst };
 const andere = diensten.filter((d) => d.slug !== dienst.slug).slice(0, 3);
+const dienstTips = tips.filter((t) => t.diensten.includes(dienst.slug)).slice(0, 3);
 const schema = [
   {
     '@context': 'https://schema.org', '@type': 'Service',
@@ -58,6 +60,15 @@ const schema = [
   </section>
 
   <Vragen vragen={dienst.vragen} />
+
+  {dienstTips.length > 0 && (
+    <section class="sectie" aria-labelledby="tips-titel">
+      <div class="wrap">
+        <h2 id="tips-titel">Goed om te weten</h2>
+        <ul class="vinklijst">{dienstTips.map((t) => <li><a href={`/tips/${t.slug}/`}>{t.titel}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
 
   <section class="sectie sectie--vlak" aria-labelledby="regio-titel">
     <div class="wrap">

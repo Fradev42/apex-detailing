@@ -29,7 +29,7 @@ const jaar = new Date().getFullYear();
       </nav>
       <nav aria-label="Voettekst">
         <h2 class="sitefooter__kop">Werkgebied</h2>
-        <ul>{steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
+        <ul>{steden.slice(0, 5).map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}<li><a href="/werkgebied/">Alle gemeenten</a></li></ul>
         <h2 class="sitefooter__kop" style="margin-top:1.5rem">Meer</h2>
         <ul>
           {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li data-onderdeel={i.href === '/realisaties/' ? 'realisaties' : undefined}><a href={i.href}>{i.label}</a></li>)}
