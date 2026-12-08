@@ -57,9 +57,11 @@ Verhouding: ± 80 % crème, 15 % racegroen en tekst, hooguit 5 % bordeaux.
 ## Verschillen voor APEX Detailing (zustermerk, v2: moderner en jonger)
 
 Bovenstaande regels zijn die van APEX Collection Care. APEX Detailing houdt de merkkenmerken (racegroen `#1F3A2E`,
-bordeaux `#6B1E24`, het A-monogram en het woord APEX in Libre Caslon), maar oogt jonger:
+bordeaux `#6B1E24` en de naam APEX), maar oogt jonger:
 
-- **Lettertype:** Manrope (variabel) voor titels en tekst. Titels vet (780), strak (letterafstand -0,025 em). Caslon enkel nog voor "APEX" in het logo.
+- **Logo:** afgeronde racegroene tegel met een mintgroene piek (de A van APEX) en een witte glinster (`public/logo/icoon.svg`, ook favicon). Daarnaast "APEX" in Manrope 800 en "DETAILING" klein met brede letterafstand.
+
+- **Lettertype:** Manrope (variabel) voor titels en tekst. Titels vet (780), strak (letterafstand -0,025 em).
 - **Kleuren:** lichtere achtergrond `#F6F5F1`, witte kaarten, bijna-zwart groen `#0F1512` voor hero en donkere blokken, mintgroen `#B6E3C6` als accent enkel op donker.
 - **Vormen:** afgeronde hoeken (14 px), pilvormige knoppen met pijl, zachte schaduwen op kaarten, iconen per dienst, kleverige kop met vervaging.
 - **Beweging:** enkel korte hover-effecten; uit bij `prefers-reduced-motion`.

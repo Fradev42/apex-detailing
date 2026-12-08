@@ -6,7 +6,7 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
 <header class="sitekop">
   <div class="wrap sitekop__binnen">
     <a class="logo" href="/" aria-label={`${site.naam}, naar de startpagina`}>
-      <img class="logo__monogram" src="/logo/apex-3-monogram-kleur.svg" alt="" width="40" height="40" />
+      <img class="logo__monogram" src="/logo/icoon.svg" alt="" width="44" height="44" />
       <span class="logo__tekst"><span class="logo__apex">APEX</span> <span class="logo__sub">Detailing</span></span>
     </a>
 
@@ -62,11 +62,10 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
   }
   .logo { display: flex; align-items: center; text-decoration: none; padding-block: 0.25rem; }
   .logo { gap: 0.6rem; }
-  .logo__monogram { width: 2.5rem; height: 2.5rem; }
-  .logo__tekst { font-size: 1.45rem; line-height: 1; color: var(--kleur-tekst); white-space: nowrap; }
-  .logo__apex { font-family: var(--font-merk); }
-  .logo__apex { letter-spacing: 0.12em; }
-  .logo__sub { font-family: var(--font-tekst); font-weight: 800; font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--kleur-accent-2); }
+  .logo__monogram { width: 2.6rem; height: 2.6rem; }
+  .logo__tekst { display: flex; flex-direction: column; gap: 0.25rem; line-height: 1; color: var(--kleur-tekst); white-space: nowrap; }
+  .logo__apex { font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; }
+  .logo__sub { font-weight: 700; font-size: 0.62rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--kleur-accent); }
 
   .hoofdmenu ul { list-style: none; margin: 0; padding: 0; max-width: none; }
   .hoofdmenu a { text-decoration: none; color: var(--kleur-tekst); }
@@ -120,9 +119,8 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
   @media (max-width: 47.99em) {
     .sitekop__binnen { column-gap: 0.75rem; flex-wrap: wrap; }
     .logo { flex: 1 1 0; min-width: 0; }
-    .logo__monogram { width: 2.1rem; height: 2.1rem; }
-    .logo__tekst { font-size: 1.2rem; display: flex; flex-direction: column; gap: 0.2rem; }
-    .logo__sub { font-size: 0.62em; }
+    .logo__monogram { width: 2.4rem; height: 2.4rem; }
+    .logo__apex { font-size: 1.35rem; }
     :global(html.js) .menuknop { display: inline-flex; align-items: center; justify-content: center; }
     .hoofdmenu { flex-basis: 100%; }
     :global(html.js) .hoofdmenu { display: none; }

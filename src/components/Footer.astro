@@ -8,7 +8,7 @@ const jaar = new Date().getFullYear();
   <div class="wrap">
     <div class="sitefooter__raster">
       <div>
-        <p class="sitefooter__naam">{site.naam}</p>
+        <p class="sitefooter__naam"><img src="/logo/icoon.svg" alt="" width="36" height="36" /> {site.naam}</p>
         <p>{site.baseline} bij jou thuis of op het werk, in {site.regioTekst}.</p>
         <p>Een merk van hetzelfde team als <a href={zustermerk.url}>{zustermerk.naam}</a>.</p>
       </div>
@@ -50,7 +50,7 @@ const jaar = new Date().getFullYear();
   .sitefooter a:hover { color: var(--kleur-accent-2); text-decoration-thickness: 2px; }
   .sitefooter__raster { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
   @media (min-width: 48em) { .sitefooter__raster { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
-  .sitefooter__naam { font-family: var(--font-merk); font-size: 1.4rem; color: var(--kleur-tekst); margin-bottom: 0.4rem; }
+  .sitefooter__naam { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: -0.02em; font-size: 1.3rem; color: var(--kleur-tekst); margin-bottom: 0.4rem; }
   .sitefooter__kop { font-family: var(--font-tekst); font-size: 0.85rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kleur-accent-2); margin-bottom: 0.75rem; }
   address { font-style: normal; line-height: 1.9; margin-bottom: 1rem; }
   ul { list-style: none; padding: 0; margin: 0; }
