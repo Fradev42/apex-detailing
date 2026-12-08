@@ -30,6 +30,10 @@ let schemaKlaar = false;
 export async function zorgVoorSchema(db) {
   if (schemaKlaar) return;
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
+  // Latere kolommen: toevoegen als ze nog niet bestaan.
+  for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT']) {
+    try { await db.prepare(sql).run(); } catch { /* bestaat al */ }
+  }
   schemaKlaar = true;
 }
 

@@ -1,0 +1,227 @@
+/**
+ * Opbouw van de beheerpagina (/beheer/): weekoverzicht, details per boeking en formulieren.
+ * Puur HTML als tekst, zodat functions/beheer/index.js het kan serveren en tests het kunnen controleren.
+ * Stijl: public/beheer/beheer.css (zelfde kleuren, Manrope en vormen als de website).
+ */
+import { uur, datumTekst, weekdag, plusDagen, PLANNING } from './planning.js';
+import { dienstNaam } from './boekingen.js';
+
+export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export const FORMAAT = { personenwagen: 'Personenwagen of break', suv: 'SUV of grote wagen', bestelwagen: 'Bestelwagen' };
+export const WATER = { beide: 'Water en stroom', 'enkel-stroom': 'Enkel stroom', geen: 'Geen water of stroom', 'weet-niet': 'Weet het niet' };
+
+export const MELDINGEN = {
+  geannuleerd: 'De boeking is geannuleerd. Laat het de klant zelf weten.',
+  afgewerkt: 'Gemarkeerd als afgewerkt.',
+  heropend: 'Weer op "gepland" gezet.',
+  verplaatst: 'Verplaatst. Laat het de klant zelf weten.',
+  geblokkeerd: 'Het moment is geblokkeerd. Klanten kunnen het niet meer kiezen.',
+  vrijgegeven: 'Het moment is weer vrij.',
+  conflict: 'Dat moment overlapt met een andere boeking of blokkering. Vink "toch verplaatsen" aan als dat de bedoeling is.',
+  ongeldig: 'Controleer de datum en de uren.',
+};
+
+/** Maandag van de week van een datum. */
+export const maandagVan = (datum) => plusDagen(datum, 1 - weekdag(datum));
+
+const KORT = ['', 'ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+const korteDatum = (d) => `${KORT[weekdag(d)]} ${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
+const duurTekst = (m) => `${Math.floor(m / 60)}u${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
+
+/** Weekcijfers: aantal beurten, geplande uren, uren na 18 u, bezetting van de werkuren. */
+export function weekCijfers(rijen, maandag, p = PLANNING) {
+  const werk = rijen.filter((r) => r.soort !== 'blokkering');
+  const beurten = new Set(werk.map((r) => r.groep)).size;
+  const minuten = werk.reduce((s, r) => s + (r.eind - r.start), 0);
+  const na18 = werk.reduce((s, r) => s + Math.max(0, r.eind - Math.max(r.start, p.sluit)), 0);
+  const werkdagen = [0, 1, 2, 3, 4].map((i) => plusDagen(maandag, i)).filter((d) => !p.gesloten.includes(d));
+  const capaciteit = werkdagen.length * (p.sluit - p.open);
+  const bezet = rijen
+    .filter((r) => werkdagen.includes(r.datum))
+    .reduce((s, r) => s + Math.max(0, Math.min(r.eind, p.sluit) - Math.max(r.start, p.open)), 0);
+  return { beurten, minuten, na18, bezetting: capaciteit ? Math.min(100, Math.round((bezet / capaciteit) * 100)) : 0 };
+}
+
+function kop(titel) {
+  return `<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(titel)} | APEX Detailing beheer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/beheer/beheer.css"></head><body>
+<header class="balk"><div class="balk__in">
+  <a class="merk" href="/beheer/"><img src="/logo/icoon.svg" alt="" width="36" height="36"><span><b>APEX</b> <small>BEHEER</small></span></a>
+  <nav><a href="/beheer/">Planning</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
+</div></header><main class="inhoud">`;
+}
+const voet = '</main></body></html>';
+
+const melding = (m) => (MELDINGEN[m] ? `<p class="melding${m === 'conflict' || m === 'ongeldig' ? ' melding--fout' : ''}" role="status">${esc(MELDINGEN[m])}</p>` : '');
+
+const SOORTLABEL = { buiten: 'na 18 u', deel: 'deel', blokkering: 'geblokkeerd' };
+
+function blokKaart(r, { compact = false } = {}) {
+  const klasse = `blok blok--${r.soort}${r.afgewerkt ? ' blok--klaar' : ''}`;
+  if (r.soort === 'blokkering') {
+    return `<a class="${klasse}" href="/beheer/?boeking=${esc(r.groep)}"><b>${uur(r.start)}–${uur(r.eind)}</b><span>Geblokkeerd${r.boodschap ? `: ${esc(r.boodschap)}` : ''}</span></a>`;
+  }
+  const extra = [SOORTLABEL[r.soort], r.afgewerkt && 'afgewerkt'].filter(Boolean);
+  return `<a class="${klasse}" href="/beheer/?boeking=${esc(r.groep)}">
+    <b>${uur(r.start)}–${uur(r.eind)}${r.afgewerkt ? ' ✓' : ''}</b>
+    <span class="blok__dienst">${esc(dienstNaam(r.dienst))}</span>
+    <span>${esc(r.naam)}${compact ? '' : ` · ${esc(r.gemeente)}`}</span>
+    ${extra.length ? `<span class="blok__label">${esc(extra.join(' · '))}</span>` : ''}
+  </a>`;
+}
+
+const tijdOpties = (gekozen, van = 360, tot = 1350) => {
+  const o = [];
+  for (let m = van; m <= tot; m += 30) o.push(`<option value="${m}"${m === gekozen ? ' selected' : ''}>${uur(m)}</option>`);
+  return o.join('');
+};
+
+/** Weekoverzicht met cijfers, agenda-raster (desktop), daglijst (mobiel) en blokkeren. */
+export function weekPagina({ maandag, vandaag, rijen, m = '', agendaActief = false }) {
+  const p = PLANNING;
+  const dagen = [0, 1, 2, 3, 4, 5, 6].map((i) => plusDagen(maandag, i))
+    .filter((d, i) => i < 5 || rijen.some((r) => r.datum === d));
+  const c = weekCijfers(rijen, maandag);
+  const VAN = 420, TOT = 1320, STAP = 30; // raster van 7 tot 22 uur
+  const rij = (min) => Math.round((Math.min(Math.max(min, VAN), TOT) - VAN) / STAP) + 2;
+  const uurlabels = [];
+  for (let min = VAN; min < TOT; min += 60) uurlabels.push(`<span class="raster__uur" style="grid-row:${rij(min)} / span 2">${uur(min)}</span>`);
+
+  const kolommen = dagen.map((d, i) => {
+    const items = rijen.filter((r) => r.datum === d).map((r) => {
+      const kaart = blokKaart(r, { compact: r.eind - r.start <= 90 });
+      return kaart.replace('<a class="', `<a style="grid-row:${rij(r.start)} / ${rij(r.eind)}" class="`);
+    }).join('');
+    const werk = p.werkdagen.includes(weekdag(d)) && !p.gesloten.includes(d);
+    return `<div class="raster__dag${d === vandaag ? ' is-vandaag' : ''}${werk ? '' : ' is-vrij'}" style="grid-column:${i + 2}">
+      <div class="raster__dagkop">${esc(korteDatum(d))}</div>
+      ${werk ? `<div class="raster__werkuren" style="grid-row:${rij(p.open)} / ${rij(p.sluit)}"></div>` : ''}
+      ${items}</div>`;
+  }).join('');
+
+  const lijst = dagen.map((d) => {
+    const items = rijen.filter((r) => r.datum === d);
+    return `<section class="dag${d === vandaag ? ' is-vandaag' : ''}"><h3>${esc(datumTekst(d))}${d === vandaag ? ' <span class="pil">vandaag</span>' : ''}</h3>
+      ${items.length ? items.map((r) => blokKaart(r)).join('') : '<p class="leeg">Niets gepland.</p>'}</section>`;
+  }).join('');
+
+  const zondag = plusDagen(maandag, 6);
+  return `${kop('Planning')}
+  ${melding(m)}
+  <div class="weekkop">
+    <div><p class="bovenschrift">Week van ${esc(datumTekst(maandag).replace(/^\S+ /, ''))} tot ${esc(datumTekst(zondag).replace(/^\S+ /, ''))}</p><h1>Planning</h1></div>
+    <nav class="weeknav" aria-label="Andere week">
+      <a class="knop knop--tweede" href="/beheer/?week=${plusDagen(maandag, -7)}" aria-label="Vorige week">←</a>
+      <a class="knop knop--tweede" href="/beheer/">Deze week</a>
+      <a class="knop knop--tweede" href="/beheer/?week=${plusDagen(maandag, 7)}" aria-label="Volgende week">→</a>
+    </nav>
+  </div>
+  <div class="cijfers">
+    <div class="cijfer"><b>${c.beurten}</b><span>beurten</span></div>
+    <div class="cijfer"><b>${duurTekst(c.minuten)}</b><span>gepland werk</span></div>
+    <div class="cijfer"><b>${duurTekst(c.na18)}</b><span>na 18 u (200 %)</span></div>
+    <div class="cijfer"><b>${c.bezetting}%</b><span>werkuren bezet</span></div>
+  </div>
+  <div class="raster" style="--dagen:${dagen.length}" aria-hidden="true">
+    <div class="raster__kop"></div>${uurlabels.join('')}${kolommen}
+  </div>
+  <div class="daglijst">${lijst}</div>
+  <div class="tweekol">
+    <section class="kaart">
+      <h2>Moment blokkeren</h2>
+      <p class="zacht">Verlof, eigen werk of onderhoud van de bus. Klanten kunnen dit moment dan niet kiezen.</p>
+      <form method="post" class="formulier">
+        <input type="hidden" name="actie" value="blokkeer">
+        <label>Datum<input type="date" name="datum" required value="${esc(plusDagen(vandaag, 1))}"></label>
+        <div class="rij"><label>Van<select name="van">${tijdOpties(p.open)}</select></label><label>Tot<select name="tot">${tijdOpties(p.sluit)}</select></label></div>
+        <label><span>Reden <span class="zacht">(optioneel)</span></span><input name="reden" maxlength="80"></label>
+        <button class="knop">Blokkeren</button>
+      </form>
+    </section>
+    <section class="kaart">
+      <h2>In je eigen agenda</h2>
+      ${agendaActief
+        ? '<p>Abonneer op de planning in Google Agenda, Apple Agenda of Outlook met de link <code>/api/agenda?sleutel=…</code>. De sleutel staat in Cloudflare als <code>AGENDA_SLEUTEL</code>. Nieuwe boekingen verschijnen dan vanzelf.</p>'
+        : '<p>Zet <code>AGENDA_SLEUTEL</code> in Cloudflare om de planning in je eigen agenda te zien.</p>'}
+      <p class="zacht">Werkuren op de site: maandag tot vrijdag, ${uur(p.open)} tot ${uur(p.sluit)}. Klanten kunnen doorwerken tot ${uur(p.avondTot)} aan 200 %.</p>
+    </section>
+  </div>
+  ${voet}`;
+}
+
+/** Details van één boeking (alle delen), met acties. */
+export function boekingPagina({ rijen, m = '' }) {
+  const r = rijen[0];
+  const blok = r.soort === 'blokkering';
+  const geannuleerd = r.status === 'geannuleerd';
+  const klaar = rijen.every((x) => x.afgewerkt);
+  const titel = blok ? 'Geblokkeerd moment' : dienstNaam(r.dienst);
+  const status = geannuleerd ? '<span class="pil pil--rood">geannuleerd</span>' : klaar ? '<span class="pil pil--groen">afgewerkt</span>' : blok ? '' : '<span class="pil">gepland</span>';
+  const totaal = rijen.reduce((s, x) => s + (x.eind - x.start), 0);
+
+  const delen = rijen.map((x, i) => `
+    <li class="deel">
+      <div><b>${esc(datumTekst(x.datum))}</b><br>${uur(x.start)} tot ${uur(x.eind)}${x.soort === 'buiten' ? ' <span class="pil pil--rood">na 18 u, 200 %</span>' : ''}${rijen.length > 1 ? ` <span class="zacht">(deel ${i + 1} van ${rijen.length})</span>` : ''}</div>
+      ${geannuleerd ? '' : `<details class="verplaats"><summary class="knop knop--tweede knop--klein">Verplaatsen</summary>
+        <form method="post" class="formulier formulier--rij">
+          <input type="hidden" name="actie" value="verplaats"><input type="hidden" name="groep" value="${esc(x.groep)}"><input type="hidden" name="id" value="${x.id}">
+          <label>Datum<input type="date" name="datum" required value="${esc(x.datum)}"></label>
+          <label>Start<select name="start">${tijdOpties(x.start)}</select></label>
+          <label class="vink"><input type="checkbox" name="toch" value="1"> toch verplaatsen bij overlap</label>
+          <button class="knop knop--klein">Opslaan</button>
+          <p class="zacht">De duur (${duurTekst(x.eind - x.start)}) blijft gelijk.</p>
+        </form></details>`}
+    </li>`).join('');
+
+  const klant = blok ? '' : `
+    <section class="kaart">
+      <h2>Klant</h2>
+      <dl class="gegevens">
+        <dt>Naam</dt><dd>${esc(r.naam)}</dd>
+        <dt>Telefoon</dt><dd><a href="tel:${esc(r.telefoon)}">${esc(r.telefoon)}</a></dd>
+        ${r.email ? `<dt>E-mail</dt><dd><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></dd>` : ''}
+        <dt>Gemeente</dt><dd>${esc(r.gemeente)}</dd>
+        <dt>Wagen</dt><dd>${esc(r.wagen || '-')}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>
+        <dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom || '-')}</dd>
+        ${r.boodschap ? `<dt>Opmerking</dt><dd class="boodschap">${esc(r.boodschap)}</dd>` : ''}
+        <dt>Geboekt op</dt><dd>${r.aangemaakt ? esc(new Date(r.aangemaakt).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' })) : '-'}</dd>
+      </dl>
+      <div class="knoppen">
+        <a class="knop" href="tel:${esc(r.telefoon)}">Bellen</a>
+        ${r.email ? `<a class="knop knop--tweede" href="mailto:${esc(r.email)}?subject=${encodeURIComponent(`Je afspraak bij APEX Detailing`)}">Mailen</a>` : ''}
+        <a class="knop knop--tweede" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(r.gemeente || '')}" target="_blank" rel="noopener">Route</a>
+      </div>
+    </section>`;
+
+  const acties = geannuleerd ? '' : `
+    <section class="kaart">
+      <h2>Acties</h2>
+      <div class="knoppen">
+        ${blok ? '' : `<form method="post"><input type="hidden" name="actie" value="${klaar ? 'heropen' : 'afgewerkt'}"><input type="hidden" name="groep" value="${esc(r.groep)}"><button class="knop">${klaar ? 'Toch niet afgewerkt' : 'Markeer als afgewerkt'}</button></form>`}
+        <details class="bevestig"><summary class="knop knop--gevaar">${blok ? 'Vrijgeven' : 'Annuleren'}</summary>
+          <form method="post"><input type="hidden" name="actie" value="annuleer"><input type="hidden" name="groep" value="${esc(r.groep)}">
+          <p>${blok ? 'Het moment wordt weer vrij voor klanten.' : 'Alle delen van deze boeking worden geannuleerd en het moment komt vrij. De klant krijgt geen bericht; laat het zelf weten.'}</p>
+          <button class="knop knop--gevaar">Ja, ${blok ? 'vrijgeven' : 'annuleren'}</button></form></details>
+      </div>
+    </section>`;
+
+  return `${kop(titel)}
+  ${melding(m)}
+  <p><a href="/beheer/?week=${maandagVan(r.datum)}">← Terug naar de week</a></p>
+  <div class="detailkop"><h1>${esc(titel)}</h1>${status}</div>
+  ${blok && r.boodschap ? `<p>${esc(r.boodschap)}</p>` : ''}
+  <div class="tweekol">
+    <section class="kaart">
+      <h2>Planning <span class="zacht">(${duurTekst(totaal)} in totaal)</span></h2>
+      <ul class="delen">${delen}</ul>
+    </section>
+    ${klant}
+  </div>
+  ${acties}
+  ${voet}`;
+}
+
+export const nietGevonden = () => `${kop('Niet gevonden')}<h1>Boeking niet gevonden</h1><p><a href="/beheer/">Terug naar de planning</a></p>${voet}`;

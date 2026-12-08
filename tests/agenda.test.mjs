@@ -31,3 +31,24 @@ assert.match(mail.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
 assert.match(mail.tekst, /calendar\.google\.com/);
 
 console.log('Agendatests geslaagd.');
+
+// Beheer: weekcijfers en opbouw.
+import { weekCijfers, weekPagina, boekingPagina, maandagVan } from '../src/lib/beheer.js';
+assert.equal(maandagVan('2026-12-10'), '2026-12-07');
+assert.equal(maandagVan('2026-12-13'), '2026-12-07', 'zondag hoort bij de week ervoor');
+const rijen = [
+  { id: 1, groep: 'a', datum: '2026-12-07', start: 480, eind: 750, soort: 'normaal', dienst: 'volledige-detailing', naam: 'An <b>', gemeente: 'Brugge' },
+  { id: 2, groep: 'b', datum: '2026-12-08', start: 840, eind: 1320, soort: 'buiten', dienst: 'polijsten', naam: 'Bert', gemeente: 'Gent' },
+  { id: 3, groep: 'c', datum: '2026-12-09', start: 480, eind: 1080, soort: 'blokkering', boodschap: 'verlof' },
+];
+const c = weekCijfers(rijen, '2026-12-07');
+assert.equal(c.beurten, 2);
+assert.equal(c.minuten, 270 + 480);
+assert.equal(c.na18, 240);
+assert.equal(c.bezetting, Math.round(((270 + 240 + 600) / 3000) * 100));
+const html = weekPagina({ maandag: '2026-12-07', vandaag: '2026-12-08', rijen });
+assert.ok(html.includes('An &lt;b&gt;') && !html.includes('An <b>'), 'namen worden ontsnapt');
+assert.ok(html.includes('Geblokkeerd: verlof'));
+const detail = boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', telefoon: '0470', email: '', water_stroom: 'beide' }] });
+assert.ok(detail.includes('Markeer als afgewerkt') && detail.includes('na 18 u, 200 %'));
+console.log('Beheertests geslaagd.');
