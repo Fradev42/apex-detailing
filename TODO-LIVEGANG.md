@@ -7,7 +7,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
 - [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, maar nog niet gecontroleerd of geregistreerd. Staat enkel in `src/config.ts` (`site.url`).
 - [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
-- [ ] **Prijzen** (voorlopig goedgekeurd): alle vanaf-prijzen, duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km) zijn voorstellen op basis van € 35 tot € 50 per uur. Inclusief of exclusief btw?
+- [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km). Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [ ] **Betaalmiddelen**: Payconiq, kaart of overschrijving (vraag "Hoe betaal ik?").
 - [ ] **Water en stroom**: kan de ploeg zonder (eigen watertank, generator)? Pas de vragen aan.

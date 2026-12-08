@@ -1,6 +1,8 @@
 /**
  * Diensten. Elke dienst krijgt een eigen pagina op /diensten/<slug>/.
- * PLAATSHOUDER: alle "vanaf"-prijzen en duurtijden zijn voorstellen op basis van €35 tot €50 per uur.
+ * Vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (zie prijsplan-apex-detailing.pdf):
+ * elke dienst levert minstens ca. € 37 per uur op bij de duur in src/lib/planning.js (DUUR).
+ * PLAATSHOUDER: duurtijden blijven schattingen; pas prijs en DUUR samen aan.
  */
 export interface Dienst {
   slug: string;
@@ -22,9 +24,9 @@ export const diensten: Dienst[] = [
     slug: 'exterieur-handwas',
     titel: 'Exterieur handwas',
     seoTitel: 'Mobiele handwas aan huis',
-    beschrijving: 'Veilige handwas van je wagen bij jou thuis of op het werk in West- en Oost-Vlaanderen. Velgen, ramen en een beschermlaag inbegrepen. Vanaf € 59.',
+    beschrijving: 'Veilige handwas van je wagen bij jou thuis of op het werk in West- en Oost-Vlaanderen. Velgen, ramen en een beschermlaag inbegrepen. Vanaf € 65.',
     kort: 'Grondige, krasvrije handwas met velgen, ramen en een beschermlaag.',
-    vanaf: 59,
+    vanaf: 65,
     duur: '1 tot 1,5 uur',
     intro: 'Een wasstraat doet je lak geen goed: borstels laten fijne krasjes achter die je in de zon ziet als spinnenwebben. Wij wassen met de hand, met de twee-emmermethode en schone microvezel, bij jou voor de deur.',
     inbegrepen: [
@@ -46,9 +48,9 @@ export const diensten: Dienst[] = [
     slug: 'interieurreiniging',
     titel: 'Interieurreiniging',
     seoTitel: 'Interieurreiniging van je wagen, aan huis',
-    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder reinigen en verzorgen. West- en Oost-Vlaanderen, vanaf € 99.',
+    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder reinigen en verzorgen. West- en Oost-Vlaanderen, vanaf € 109.',
     kort: 'Stofzuigen, zetels en matten shampooën, leder en kunststof reinigen en verzorgen.',
-    vanaf: 99,
+    vanaf: 109,
     duur: '2 tot 3 uur',
     intro: 'Kruimels, vlekken, hondenhaar of gewoon een interieur dat weer fris moet ruiken. Wij reinigen elk hoekje, van de naden van de zetels tot de luchtroosters.',
     inbegrepen: [
@@ -70,9 +72,9 @@ export const diensten: Dienst[] = [
     slug: 'volledige-detailing',
     titel: 'Volledige detailing',
     seoTitel: 'Volledige detailing binnen en buiten',
-    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 159.',
+    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 189.',
     kort: 'Binnen en buiten: handwas, lak ontsmetten, interieur dieptereinigen en beschermen.',
-    vanaf: 159,
+    vanaf: 189,
     duur: '4 tot 5 uur',
     intro: 'Onze populairste beurt. De wagen wordt binnen en buiten volledig aangepakt, inclusief het verwijderen van vastzittend vuil op de lak dat met wassen alleen niet weggaat.',
     inbegrepen: [
@@ -92,16 +94,16 @@ export const diensten: Dienst[] = [
     slug: 'polijsten',
     titel: 'Polijsten en lakcorrectie',
     seoTitel: 'Wagen laten polijsten, aan huis',
-    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak verwijderen. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 249.',
+    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak verwijderen. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 299.',
     kort: 'Krassen van de wasstraat, hologrammen en doffe lak wegpolijsten.',
-    vanaf: 249,
+    vanaf: 299,
     duur: '6 tot 12 uur, soms over twee dagen',
     intro: 'In de zon zie je ze: fijne cirkelkrasjes, doffe plekken, waas. Met de machine polijsten we een flinterdun laagje lak weg, zodat de lak weer diep glanst. We meten eerst de laagdikte, zodat er genoeg lak overblijft.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
       'Laagdiktemeting van de lak',
       'Afplakken van rubbers en kunststof',
-      'Eenstaps polijstbeurt (vanaf € 249) of tweestaps correctie (vanaf € 399)',
+      'Eenstaps polijstbeurt (vanaf € 299) of tweestaps correctie (vanaf € 449)',
       'Beschermlaag of wax na het polijsten',
       'Foto’s voor en na',
     ],
@@ -115,9 +117,9 @@ export const diensten: Dienst[] = [
     slug: 'keramische-coating',
     titel: 'Keramische coating',
     seoTitel: 'Keramische coating voor je wagen',
-    beschrijving: 'Keramische coating aan huis: jarenlange bescherming, diepe glans en makkelijker wassen. Inclusief polijstbeurt. West- en Oost-Vlaanderen, vanaf € 449.',
+    beschrijving: 'Keramische coating aan huis: jarenlange bescherming, diepe glans en makkelijker wassen. Inclusief polijstbeurt. West- en Oost-Vlaanderen, vanaf € 549.',
     kort: 'Polijsten en een harde, glanzende beschermlaag die jaren meegaat.',
-    vanaf: 449,
+    vanaf: 549,
     duur: '1 à 2 dagen',
     intro: 'Een keramische coating is een harde, glasachtige laag op de lak. Vuil hecht minder, water parelt eraf en de glans blijft jaren. Omdat de coating alles vastzet wat eronder zit, polijsten we de lak er altijd eerst voor.',
     inbegrepen: [
@@ -138,9 +140,9 @@ export const diensten: Dienst[] = [
     slug: 'leasewagen-inleveren',
     titel: 'Leasewagen inleverklaar',
     seoTitel: 'Leasewagen inleverklaar maken',
-    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 179.',
+    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 199.',
     kort: 'Binnen en buiten proper, lichte krasjes weg: zo vermijd je kosten bij het inleveren.',
-    vanaf: 179,
+    vanaf: 199,
     duur: '4 tot 6 uur',
     intro: 'Bij het inleveren van een leasewagen wordt hij nagekeken op vuil, vlekken en krassen. Een vuil interieur of een doffe plek kan een stevige factuur opleveren. Wij maken de wagen inleverklaar, bij jou thuis of op de parking van je werk.',
     inbegrepen: [
