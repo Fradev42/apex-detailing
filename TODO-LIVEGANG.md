@@ -40,9 +40,15 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] Formulier live testen.
 - [ ] Optioneel: online agenda (Cal.com of Calendly). Link in `formulier.agendaUrl` en domein in `public/_headers`.
 
-## 4. Lokaal gevonden worden
+## 4. Lokaal gevonden worden (SEO)
 
-- [ ] Apart **Google Bedrijfsprofiel** als servicegebied-bedrijf (adres verbergen, werkgebied West- en Oost-Vlaanderen). Elke tevreden klant om een review vragen.
-- [ ] Site toevoegen aan Google Search Console en de sitemap indienen.
-- [ ] Instagram en TikTok aanmaken; links in `site.profielen`.
-- [ ] Op www.apexcollectioncare.be een link naar deze site.
+In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = kan Claude doen.
+
+- [ ] 🔑 **Eigen domein**: `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `site.url` in `src/config.ts` nakijken.
+- [ ] 🔑 **Google Bedrijfsprofiel** als servicegebied-bedrijf rond Roeselare (adres verbergen, werkgebied West- en Oost-Vlaanderen), met foto's, diensten en prijzen. Bepaalt of je in Google Maps verschijnt. Link daarna in `site.profielen`.
+- [ ] 🔑 **Reviews**: elke tevreden klant om een Google-review vragen. 🤖 Zodra het profiel bestaat: vaste reviewlink in de bevestigingsmail en op de site.
+- [ ] 🔑🤖 **Google Search Console en Bing Webmaster Tools** instellen (zoals bij Collection Care) en `/sitemap.xml` indienen. Jij verifieert het domein, Claude helpt met de rest.
+- [ ] 🔑🤖 **Eigen foto's**: echte voor-en-na's (zelfde hoek en licht, nummerplaat onleesbaar, toestemming klant), met beschrijvende bestandsnamen (bv. `polijsten-zwarte-bmw-roeselare.jpg`) en goede alt-teksten. Jij levert de foto's aan; Claude comprimeert ze, vervangt de stockfoto's en zet Realisaties weer aan in /beheer/.
+- [ ] 🔑 **Vermeldingen en links**: link vanaf www.apexcollectioncare.be, vermeldingen in lokale gidsen (Gouden Gids, ondernemersverenigingen in Roeselare), samenwerkingen met garages of leasebedrijven. Overal dezelfde naam en hetzelfde werkgebied gebruiken.
+- [ ] 🔑 Instagram en TikTok aanmaken; links in `site.profielen`.
+- [ ] 🤖 **Snelheid en techniek**: Astro is al snel. Blijft zo zolang elke nieuwe foto gecomprimeerd wordt (WebP/AVIF, max. ± 200 kB). Na de livegang één keer meten met PageSpeed Insights.
