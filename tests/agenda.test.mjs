@@ -1,0 +1,33 @@
+// Test van de "zet in je agenda"-links: npm test
+import assert from 'node:assert/strict';
+import { naarUtc, googleLink, outlookLink, klantItem, isBoekingId, icsLink } from '../src/lib/agenda-links.js';
+import { klantIcs, mailNaarKlant } from '../src/lib/boekingen.js';
+
+// Winter- en zomertijd.
+assert.equal(naarUtc('2026-12-09', 14 * 60).toISOString(), '2026-12-09T13:00:00.000Z');
+assert.equal(naarUtc('2027-07-01', 8 * 60).toISOString(), '2027-07-01T06:00:00.000Z');
+
+const blok = { datum: '2026-12-09', start: 840, eind: 1080, soort: 'deel' };
+const item = { ...klantItem('Polijsten', blok, 0, 2), plaats: 'Brugge' };
+assert.equal(item.titel, 'APEX Detailing: Polijsten (deel 1 van 2)');
+const g = new URL(googleLink(blok, item));
+assert.equal(g.hostname, 'calendar.google.com');
+assert.equal(g.searchParams.get('dates'), '20261209T130000Z/20261209T170000Z');
+assert.equal(g.searchParams.get('location'), 'Brugge');
+const o = new URL(outlookLink(blok, item));
+assert.equal(o.searchParams.get('startdt'), '2026-12-09T13:00:00Z');
+assert.equal(o.searchParams.get('enddt'), '2026-12-09T17:00:00Z');
+
+assert.ok(isBoekingId('123e4567-e89b-42d3-a456-426614174000'));
+assert.ok(!isBoekingId('1 OR 1=1'));
+assert.equal(icsLink('abc'), '/api/mijn-afspraak?id=abc');
+
+const ics = klantIcs('id1', 'polijsten', 'Brugge', [blok, { datum: '2026-12-10', start: 480, eind: 720, soort: 'deel' }]);
+assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2, 'alle delen in één bestand');
+assert.match(ics, /DTSTART:20261210T070000Z/);
+
+const mail = mailNaarKlant({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+assert.match(mail.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
+assert.match(mail.tekst, /calendar\.google\.com/);
+
+console.log('Agendatests geslaagd.');

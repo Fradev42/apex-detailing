@@ -66,6 +66,10 @@ import { prijzen, site, telHref, euro } from '../config';
   <section class="planner__klaar" hidden tabindex="-1" aria-live="polite">
     <h2>Je afspraak staat ingepland</h2>
     <ul class="vinklijst planner__klaarlijst"></ul>
+    <div class="planner__agenda">
+      <p class="planner__agendatitel">Zet je afspraak in je agenda</p>
+      <div class="planner__agendaknoppen"></div>
+    </div>
     <p>Je krijgt een bevestiging per e-mail als je een adres opgaf. We zijn er op het afgesproken moment{telHref ? <>. Vragen? Bel <a href={telHref}>{site.telefoon.weergave}</a></> : ''}.</p>
     <p><a class="knop knop--tweede" href="/">Terug naar de startpagina</a></p>
   </section>
@@ -74,6 +78,7 @@ import { prijzen, site, telHref, euro } from '../config';
 <script>
   import { uur, datumTekst } from '../lib/planning.js';
   import { FOUTMELDINGEN, telefoonGeldig, emailGeldig } from '../lib/afspraak-logica.js';
+  import { klantItem, googleLink, outlookLink, icsLink } from '../lib/agenda-links.js';
 
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
   const planner = document.getElementById('planner');
@@ -97,6 +102,24 @@ import { prijzen, site, telHref, euro } from '../config';
 
     const duurUit = (m: number) => `${Math.floor(m / 60)} uur${m % 60 ? ` ${m % 60} min` : ''}`.replace(/^0 uur /, '');
     const blokTekst = (b: Blok) => `${datumTekst(b.datum)}, ${uur(b.start)} tot ${uur(b.eind)}`;
+    const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    function toonAgendaKnoppen(id: string, blokken: Blok[], plaats: string) {
+      const vak = $('.planner__agendaknoppen', klaar);
+      const sel = $<HTMLSelectElement>('#p-dienst', planner);
+      const naam = (sel.selectedOptions[0]?.textContent || 'Detailing').replace(/\s*\(vanaf.*\)\s*$/, '');
+      const meer = blokken.length > 1;
+      const knop = (href: string, tekst: string, extern: boolean) =>
+        `<a class="knop knop--tweede knop--klein" href="${esc(href)}"${extern ? ' target="_blank" rel="noopener"' : ''}>${esc(tekst)}</a>`;
+      const html: string[] = [];
+      if (id) html.push(knop(icsLink(id), meer ? 'Apple / Outlook (alle delen)' : 'Apple / Outlook', false));
+      blokken.forEach((b, i) => {
+        const item = { ...klantItem(naam, b, i, blokken.length), plaats };
+        const deel = meer ? ` (deel ${i + 1})` : '';
+        html.push(knop(googleLink(b, item), `Google Agenda${deel}`, true));
+        html.push(knop(outlookLink(b, item), `Outlook.com${deel}`, true));
+      });
+      vak.innerHTML = html.join('');
+    }
     const zetStap = (n: number) => planner.querySelectorAll('.planner__stappen li').forEach((li) => li.classList.toggle('is-actief', Number((li as HTMLElement).dataset.stap) <= n));
 
     const valTerug = () => { planner.hidden = true; if (aanvraag) { aanvraag.hidden = false; aanvraag.removeAttribute('data-wacht'); } };
@@ -237,6 +260,7 @@ import { prijzen, site, telHref, euro } from '../config';
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
           $('.planner__klaarlijst', klaar).innerHTML = (data.blokken as Blok[]).map((b) => `<li>${blokTekst(b)}${b.soort === 'buiten' ? ' (deels na 18 uur)' : ''}</li>`).join('');
+          toonAgendaKnoppen(String(data.id || ''), data.blokken as Blok[], String(fd.get('gemeente') || ''));
           planner.querySelectorAll('.planner__blok, .planner__stappen').forEach((el) => ((el as HTMLElement).hidden = true));
           klaar.hidden = false;
           klaar.focus();
@@ -325,6 +349,10 @@ import { prijzen, site, telHref, euro } from '../config';
   .planner .lokaas { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .planner__klaar { background: var(--kleur-wit); border-radius: var(--radius); padding: 2rem; border-top: 4px solid var(--kleur-accent); }
   .planner__klaar:focus { outline: none; }
+  .planner__agenda { margin: 1.25rem 0; padding: 1rem 1.25rem; background: #f3f8f5; border-radius: var(--radius-klein); }
+  .planner__agendatitel { font-weight: 700; margin: 0 0 0.75rem; }
+  .planner__agendaknoppen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .planner .knop--klein { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.95rem; }
 
   .planner > * { min-width: 0; }
 </style>

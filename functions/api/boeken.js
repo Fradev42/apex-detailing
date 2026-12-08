@@ -5,7 +5,7 @@
  */
 import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen, KEUZES_PLANNING } from '../../src/lib/planning.js';
 import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
-import { bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailNaarKlant, maakIcs, dienstNaam } from '../../src/lib/boekingen.js';
+import { bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailNaarKlant, klantIcs } from '../../src/lib/boekingen.js';
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -47,13 +47,10 @@ export async function onRequestPost({ request, env }) {
   // Mails: een fout hierbij maakt de boeking niet ongedaan.
   if (mailIngesteld(env)) {
     const team = mailNaarTeam(g, blokken);
-    const ics = maakIcs(blokken.map((b, i) => ({
-      uid: `${groep}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: b.eind,
-      titel: `APEX Detailing: ${dienstNaam(g.dienst)}`, plaats: g.gemeente,
-    })));
+    const ics = klantIcs(groep, g.dienst, g.gemeente, blokken);
     const taken = [stuurMail(env, { to: [env.MAIL_TO], subject: team.onderwerp, text: team.tekst, ...(g.email ? { reply_to: g.email } : {}) })];
     if (g.email) {
-      const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: env.TELEFOON || '' });
+      const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: env.TELEFOON || '', basis: new URL(request.url).origin, id: groep });
       taken.push(stuurMail(env, {
         to: [g.email], subject: klant.onderwerp, text: klant.tekst, reply_to: env.MAIL_TO,
         attachments: [{ filename: 'afspraak.ics', content: base64(ics) }],
@@ -63,7 +60,7 @@ export async function onRequestPost({ request, env }) {
     for (const r of resultaten) if (r.status === 'rejected') console.error('Mail niet verstuurd:', r.reason instanceof Error ? r.reason.message : 'onbekend');
   }
 
-  return json({ ok: true, blokken });
+  return json({ ok: true, id: groep, blokken });
 }
 
 export const onRequest = () => new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });

@@ -3,6 +3,9 @@
  * Gedeeld door functions/api/boeken.js, functions/api/beschikbaarheid.js, functions/api/agenda.js en functions/beheer/.
  */
 import { plusDagen, blokTekst, uur, datumTekst } from './planning.js';
+import { naarUtc, klantItem, googleLink, icsLink } from './agenda-links.js';
+
+export { naarUtc };
 import { DIENSTEN, VELDEN } from './afspraak-logica.js';
 
 const SCHEMA = [
@@ -102,7 +105,13 @@ export function mailNaarTeam(g, blokken) {
 }
 
 /** Bevestiging voor de klant: enkel de dienst en het moment, geen vrije tekst van de bezoeker. */
-export function mailNaarKlant(g, blokken, { naam, telefoon = '' }) {
+export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id = '' }) {
+  const agenda = basis && id ? [
+    'Zet je afspraak in je agenda:',
+    `- Apple Agenda, Outlook of andere agenda: ${basis}${icsLink(id)}`,
+    ...blokken.map((b, i) => `- Google Agenda${blokken.length > 1 ? ` (deel ${i + 1})` : ''}: ${googleLink(b, { ...klantItem(dienstNaam(g.dienst), b, i, blokken.length), plaats: g.gemeente })}`),
+    '',
+  ] : [];
   return {
     onderwerp: `Je afspraak bij ${naam}: ${datumTekst(blokken[0].datum)} om ${uur(blokken[0].start)}`,
     tekst: [
@@ -112,6 +121,7 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '' }) {
       planTekst(blokken),
       '',
       blokken.some((b) => b.soort === 'buiten') ? 'Voor het deel na 18 uur rekenen we 200 % van het uurtarief.\n' : '',
+      ...agenda,
       'Zorg dat de wagen bereikbaar is, liefst met water en stroom in de buurt. Past het toch niet? Laat het ons zo snel mogelijk weten.',
       ...(telefoon ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),
       '',
@@ -122,17 +132,6 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '' }) {
       '',
     ].join('\n'),
   };
-}
-
-/** Lokale Belgische tijd naar UTC (houdt rekening met zomer- en wintertijd). */
-export function naarUtc(datum, minuten) {
-  const [j, m, d] = datum.split('-').map(Number);
-  const gok = Date.UTC(j, m - 1, d, 0, minuten);
-  const delen = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-    .formatToParts(new Date(gok))
-    .reduce((o, p) => ((o[p.type] = p.value), o), {});
-  const alsLokaal = Date.UTC(+delen.year, +delen.month - 1, +delen.day, +delen.hour, +delen.minute);
-  return new Date(gok - (alsLokaal - gok));
 }
 
 const icsTijd = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -157,6 +156,23 @@ export function maakIcs(items, naam = 'APEX Detailing') {
   }
   regels.push('END:VCALENDAR');
   return regels.join('\r\n') + '\r\n';
+}
+
+/** Agenda-items voor de klant (dienst en moment, geen persoonsgegevens). */
+export function klantIcs(id, dienst, gemeente, blokken) {
+  return maakIcs(blokken.map((b, i) => ({
+    uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: b.eind,
+    ...klantItem(dienstNaam(dienst), b, i, blokken.length), plaats: gemeente || '',
+  })));
+}
+
+/** Bevestigde blokken van één boeking, voor het agenda-bestand van de klant. */
+export async function blokkenVanGroep(db, groep) {
+  const { results } = await db
+    .prepare("SELECT datum, start, eind, soort, dienst, gemeente FROM boekingen WHERE groep = ? AND status = 'bevestigd' ORDER BY datum, start")
+    .bind(groep)
+    .all();
+  return results;
 }
 
 export { plusDagen };
