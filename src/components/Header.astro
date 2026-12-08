@@ -23,8 +23,9 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
           </li>
         ))}
       </ul>
-      <a class="sitekop__tel" href="/afspraak/">Plan je beurt</a>
     </nav>
+
+    <a class="sitekop__tel" href="/afspraak/">Plan je beurt</a>
   </div>
 </header>
 
@@ -65,7 +66,7 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
   .logo__monogram { width: 2.6rem; height: 2.6rem; }
   .logo__tekst { display: flex; flex-direction: column; gap: 0.25rem; line-height: 1; color: var(--kleur-tekst); white-space: nowrap; }
   .logo__apex { font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; }
-  .logo__sub { font-weight: 700; font-size: 0.62rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--kleur-accent); }
+  .logo__sub { font-weight: 700; font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--kleur-accent); }
 
   .hoofdmenu ul { list-style: none; margin: 0; padding: 0; max-width: none; }
   .hoofdmenu a { text-decoration: none; color: var(--kleur-tekst); }
@@ -94,7 +95,7 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
     display: none;
     min-height: 3rem; min-width: 6rem;
     padding: 0.5rem 1.1rem;
-    border: 2px solid var(--kleur-accent); border-radius: var(--radius);
+    border: 2px solid var(--kleur-accent); border-radius: 999px;
     background: var(--kleur-wit); color: var(--kleur-accent);
     font: inherit; font-weight: 650; cursor: pointer;
   }
@@ -102,33 +103,44 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
   .menuknop__dicht { display: none; }
   .menuknop[aria-expanded='true'] .menuknop__open { display: none; }
   .menuknop[aria-expanded='true'] .menuknop__dicht { display: inline; }
+  /* Donkere knop: focusrand iets verder weg, zodat hij op de lichte kop valt. */
+  .sitekop__tel:focus-visible { outline-offset: 4px; }
 
-  /* Tablet en desktop: menu altijd zichtbaar. */
-  @media (min-width: 48em) {
-    .hoofdmenu { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-    .hoofdmenu ul { display: flex; gap: 1.5rem; }
-  }
-  /* Staande tablet: menu op een eigen regel onder de naam. */
-  @media (min-width: 48em) and (max-width: 63.99em) {
-    .hoofdmenu { flex-basis: 100%; border-top: 1px solid var(--kleur-lijn); padding-top: 0.5rem; gap: 1rem; }
-    .hoofdmenu ul { gap: 1.1rem; }
+  /* Desktop (vanaf 1024 px): alles op één regel, menu rechts tegen de knop. */
+  @media (min-width: 64em) {
+    .sitekop__binnen { flex-wrap: nowrap; gap: 1.5rem; }
+    .hoofdmenu { margin-inline-start: auto; }
+    .hoofdmenu ul { display: flex; gap: clamp(1rem, 1.6vw, 1.75rem); }
   }
 
-  /* Smartphone: de "Menu"-knop verschijnt alleen als JavaScript werkt;
-     zonder JavaScript blijft het menu gewoon zichtbaar. */
-  @media (max-width: 47.99em) {
-    .sitekop__binnen { column-gap: 0.75rem; flex-wrap: wrap; }
+  /* Smartphone en tablet (tot 1024 px): "Menu"-knop. Die verschijnt alleen als JavaScript
+     werkt; zonder JavaScript blijft het menu gewoon zichtbaar op een eigen regel. */
+  @media (max-width: 63.99em) {
+    .sitekop__binnen { column-gap: 0.75rem; }
     .logo { flex: 1 1 0; min-width: 0; }
-    .logo__monogram { width: 2.4rem; height: 2.4rem; }
-    .logo__apex { font-size: 1.35rem; }
     :global(html.js) .menuknop { display: inline-flex; align-items: center; justify-content: center; }
-    .hoofdmenu { flex-basis: 100%; }
+    .sitekop__tel { order: 1; }
+    .menuknop { order: 2; }
+    .hoofdmenu { flex-basis: 100%; order: 3; }
     :global(html.js) .hoofdmenu { display: none; }
     :global(html.js) .hoofdmenu.is-open { display: block; }
     .hoofdmenu ul { border-top: 1px solid var(--kleur-lijn); }
     .hoofdmenu li { border-bottom: 1px solid var(--kleur-lijn); }
     .hoofdmenu ul a { min-height: 3.5rem; font-size: 1.15rem; border-bottom: 0; }
     .hoofdmenu ul a[aria-current='page'] { border-left: 3px solid var(--kleur-accent-2); padding-left: 0.85rem; }
-    .sitekop__tel { display: none; } /* op mobiel staat "Afspraak" in de vaste balk onderaan */
+  }
+  /* Zonder JavaScript op tablet: menu als rij onder het logo in plaats van een lange lijst. */
+  @media (min-width: 48em) and (max-width: 63.99em) {
+    :global(html:not(.js)) .hoofdmenu ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; border-top: 0; }
+    :global(html:not(.js)) .hoofdmenu li { border-bottom: 0; }
+    :global(html:not(.js)) .hoofdmenu ul a { min-height: 3rem; font-size: 1rem; }
+  }
+
+  /* Smartphone: "Plan je beurt" staat in de vaste balk onderaan. */
+  @media (max-width: 47.99em) {
+    .logo__monogram { width: 2.4rem; height: 2.4rem; }
+    .logo__apex { font-size: 1.35rem; }
+    .logo__sub { font-size: 0.68rem; letter-spacing: 0.36em; }
+    .sitekop__tel { display: none; }
   }
 </style>

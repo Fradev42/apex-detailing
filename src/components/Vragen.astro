@@ -4,6 +4,7 @@ const { vragen, titel = 'Veelgestelde vragen' } = Astro.props;
 ---
 <section class="sectie" aria-labelledby="vragen-titel">
   <div class="wrap faq">
+    <span class="bovenschrift">Vragen</span>
     <h2 id="vragen-titel">{titel}</h2>
     {vragen.map((v) => (
       <details>

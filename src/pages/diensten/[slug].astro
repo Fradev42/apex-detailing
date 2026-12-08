@@ -37,7 +37,7 @@ const schema = [
       <p class="bovenschrift"><a href="/diensten/" style="color:inherit">Diensten</a> · {site.regioTekst}</p>
       <h1>{dienst.titel}</h1>
       <p class="intro">{dienst.intro}</p>
-      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>· {dienst.duur} · incl. btw, middelgrote personenwagen</small></p>
+      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>Duur: {dienst.duur} · incl. btw, middelgrote personenwagen</small></p>
       <div class="knoppen" style="margin-top:1.5rem">
         <a class="knop knop--groot" href={`/afspraak/?dienst=${dienst.slug}`}>Plan deze beurt</a>
         <a class="knop knop--groot knop--tweede" href="/prijzen/">Alle prijzen</a>
@@ -65,7 +65,7 @@ const schema = [
     <section class="sectie" aria-labelledby="tips-titel">
       <div class="wrap">
         <h2 id="tips-titel">Goed om te weten</h2>
-        <ul class="vinklijst">{dienstTips.map((t) => <li><a href={`/tips/${t.slug}/`}>{t.titel}</a></li>)}</ul>
+        <ul class="pijllijst">{dienstTips.map((t) => <li><a href={`/tips/${t.slug}/`}>{t.titel}</a></li>)}</ul>
       </div>
     </section>
   )}

@@ -5,7 +5,7 @@ import { tips } from '../../data/tips';
 import { kruimelpad } from '../../lib/kruimelpad';
 const schema = [kruimelpad([['Tips', '/tips/']])];
 ---
-<Base title="Tips voor een wagen die blijft glanzen" description="Uitleg en tips van een mobiele detailer: keramische coating of wax, leasewagen inleveren, wasstraatkrassen, strooizout en wat het kost om je auto te laten poetsen." schema={schema}>
+<Base title="Tips voor een wagen die blijft glanzen" description="Tips van een mobiele detailer: coating of wax, leasewagen inleveren, wasstraatkrassen, strooizout en wat het kost om je auto te laten poetsen." schema={schema}>
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Tips</span>
@@ -17,7 +17,7 @@ const schema = [kruimelpad([['Tips', '/tips/']])];
     <div class="wrap">
       <ul class="kaarten kaarten--3">
         {tips.map((t) => (
-          <li class="kaart dienstkaart">
+          <li class="kaart dienstkaart tipkaart">
             <h2 class="dienstkaart__kop tipkop"><a href={`/tips/${t.slug}/`}>{t.titel}</a></h2>
             <p>{t.beschrijving}</p>
             <p class="tipmeta">{t.leestijd} min lezen</p>
@@ -29,10 +29,12 @@ const schema = [kruimelpad([['Tips', '/tips/']])];
   <AfspraakBlok titel="Liever laten doen?" />
 </Base>
 <style>
+  /* Tipkaarten hebben geen foto bovenaan: gewone binnenmarge, zoals .kaart. */
+  .tipkaart { padding-top: clamp(1.5rem, 3vw, 2.25rem); }
   .tipkop { font-size: clamp(1.15rem, 2vw, 1.3rem); margin-bottom: 0.5em; }
   .tipkop a { text-decoration: none; color: var(--kleur-tekst); }
   .tipkop a::after { content: ''; position: absolute; inset: 0; }
-  .dienstkaart:hover .tipkop a { text-decoration: underline; }
+  .tipkaart:hover .tipkop a { text-decoration: underline; }
   .tipkop a:focus-visible { outline: none; }
   .tipmeta { flex: 0 !important; color: var(--kleur-tekst-zacht); font-size: 0.9rem; margin: 0; }
 </style>

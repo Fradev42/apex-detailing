@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import { diensten } from '../data/diensten';
+import { realisatiesKlaar } from '../config';
 /**
  * PLAATSHOUDER: nog geen echte foto's. Zet foto's in src/assets/realisaties/ en vervang de vakken
  * door <Image>. Per wagen een voor- en een na-foto, zelfde hoek en licht. Vraag de klant om toestemming
@@ -15,7 +16,7 @@ const voorbeelden = [
   { wagen: 'Nieuwe SUV', plaats: 'Oostende', dienst: diensten[4] },
 ];
 ---
-<Base title="Realisaties: voor en na" description="Voor- en na-foto’s van ons werk: handwas, interieurreiniging, polijsten en keramische coating aan huis.">
+<Base title="Realisaties: voor en na" noindex={!realisatiesKlaar} description="Voor- en na-foto’s van ons werk: handwas, interieurreiniging, polijsten en keramische coating aan huis.">
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Realisaties</span>

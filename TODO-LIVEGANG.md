@@ -5,7 +5,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 ## 1. Te beslissen of te bevestigen
 
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
-- [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, maar nog niet gecontroleerd of geregistreerd. Staat enkel in `src/config.ts` (`site.url`).
+- [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, maar nog niet gecontroleerd of geregistreerd. Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
 - [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km). Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
@@ -35,6 +35,16 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] Duur per dienst en planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
 - [ ] Mails bij een boeking (naar het team en de klant, met agenda-bijlage) werken pas als Resend is ingesteld (zie hieronder). Zonder Resend staat de boeking wel in de planning.
 
+### Beveiliging van /beheer/
+- [ ] 🔑 **Cloudflare Access** (Zero Trust, gratis tot 50 gebruikers) voor `/beheer/*` (niet voor `/api/agenda`, want agenda-apps kunnen niet inloggen): Zero Trust → Access → Applications → Add → Self-hosted, domein van de site met pad `beheer`, beleid "Allow" voor je eigen e-mailadres (inloggen met een code per mail). Het wachtwoord blijft als tweede slot. Zonder Access: minstens een rate-limitregel (Security → WAF → Rate limiting) op `/beheer/`, bv. 10 verzoeken per minuut per IP.
+- [ ] `BEHEER_WACHTWOORD` van minstens 16 tekens.
+
+### Domein wisselen
+Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding gebruiken één adres. Zo zet je het om:
+1. Cloudflare → Workers & Pages → apex-detailing → Settings → Variables and Secrets → bij **Production** de variabele `SITE_URL` toevoegen of aanpassen (bv. `https://www.apexdetailing.be`, zonder `/` op het einde).
+2. Deployments → laatste deploy → ⋯ → **Retry deployment** (de waarde wordt bij het bouwen ingelezen).
+3. Staat `SITE_URL` op een eigen domein, dan stuurt de site `apex-detailing-6xm.pages.dev` en het adres zonder `www` vanzelf met een 301 door naar dat domein (voorbeeldversies per branch niet). Het domein moet dus eerst als **Custom domain** gekoppeld zijn (Pages → Custom domains), anders wordt de site onbereikbaar.
+
 ### Overige
 
 - [ ] Domein registreren en een nieuw **Cloudflare Pages**-project koppelen aan deze repository (build: `npm run build`, map: `dist`).
@@ -46,7 +56,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = kan Claude doen.
 
-- [ ] 🔑 **Eigen domein**: `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `site.url` in `src/config.ts` nakijken.
+- [ ] 🔑 **Eigen domein**: `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `SITE_URL` zetten (zie "Domein wisselen" in deel 3).
 - [ ] 🔑 **Google Bedrijfsprofiel** als servicegebied-bedrijf rond Roeselare (adres verbergen, werkgebied West- en Oost-Vlaanderen), met foto's, diensten en prijzen. Bepaalt of je in Google Maps verschijnt. Link daarna in `site.profielen`.
 - [ ] 🔑 **Reviews**: elke tevreden klant om een Google-review vragen. 🤖 Zodra het profiel bestaat: vaste reviewlink in de bevestigingsmail en op de site.
 - [ ] 🔑🤖 **Google Search Console en Bing Webmaster Tools** instellen (zoals bij Collection Care) en `/sitemap.xml` indienen. Jij verifieert het domein, Claude helpt met de rest.

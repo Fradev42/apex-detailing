@@ -3,14 +3,23 @@
  * - de pagina zelf geeft de 404-pagina;
  * - elk element met data-onderdeel="<id>" verdwijnt (menu, kaarten, prijslijst, planner…);
  * - losse links naar de pagina worden gewone tekst;
+ * - links naar de planner met die dienst vooraf gekozen gaan naar de gewone planner;
  * - de sitemap laat de pagina weg.
+ *
+ * Daarnaast: staat SITE_URL op een eigen domein, dan stuurt de site het pages.dev-adres en het adres
+ * zonder www met een 301 door naar dat domein (src/lib/domein.js).
  */
 import { uitgeschakeld, padUit, ONDERDELEN } from '../src/lib/onderdelen.js';
+import { doorsturenNaar } from '../src/lib/domein.js';
 
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+
+  const doel = doorsturenNaar(url, env.SITE_URL);
+  if (doel) return Response.redirect(doel, 301);
+
   if (url.pathname.startsWith('/beheer') || url.pathname.startsWith('/api/')) return next();
 
   const uit = await uitgeschakeld(env.DB);
@@ -41,6 +50,10 @@ export async function onRequest(context) {
   let rewriter = new HTMLRewriter();
   for (const id of uit) rewriter = rewriter.on(`[data-onderdeel="${id}"]`, { element: (e) => e.remove() });
   for (const p of paden) rewriter = rewriter.on(`a[href="${p}"], a[href^="${p}#"]`, { element: (e) => e.removeAndKeepContent() });
+  // Knoppen "plan deze beurt" naar een uitgeschakelde dienst: gewoon naar de planner, zonder vooraf gekozen dienst.
+  for (const o of ONDERDELEN.filter((o) => o.slug && uit.includes(o.id))) {
+    rewriter = rewriter.on(`a[href="/afspraak/?dienst=${o.slug}"]`, { element: (e) => e.setAttribute('href', '/afspraak/') });
+  }
   const nieuw = rewriter.transform(antwoord);
   return new Response(nieuw.body, { status: nieuw.status, headers: zonderCache(nieuw.headers) });
 }
@@ -53,3 +66,4 @@ function zonderCache(koppen) {
   kop.set('Cache-Control', 'no-store');
   return kop;
 }
+

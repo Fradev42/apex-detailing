@@ -1,12 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import { diensten } from '../data/diensten';
 ---
 <Base title="Pagina niet gevonden" description="Deze pagina bestaat niet (meer)." noindex>
   <section class="paginakop" style="border:0">
     <div class="wrap">
       <h1>Deze pagina bestaat niet</h1>
       <p class="intro">Misschien is ze verhuisd. Probeer een van deze:</p>
-      <div class="knoppen"><a class="knop" href="/">Startpagina</a><a class="knop knop--tweede" href="/diensten/">Diensten</a><a class="knop knop--tweede" href="/afspraak/">Plan je beurt</a></div>
+      <div class="knoppen knoppen--gelijk"><a class="knop knop--geenpijl" href="/">Startpagina</a><a class="knop knop--tweede" href="/diensten/">Diensten</a><a class="knop knop--tweede" href="/afspraak/">Plan je beurt</a></div>
+      <h2 class="nietgevonden__kop">Onze diensten</h2>
+      <ul class="stadlijst">{diensten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}</ul>
     </div>
   </section>
 </Base>
+
+<style>.nietgevonden__kop { font-size: 1.15rem; margin: 2.5rem 0 1rem; }</style>
