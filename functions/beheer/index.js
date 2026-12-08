@@ -8,14 +8,16 @@ import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/
 import { isBoekingId } from '../../src/lib/agenda-links.js';
 import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina } from '../../src/lib/beheer.js';
 import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
+import { geheimGelijk } from '../../src/lib/veilig.js';
 
-function toegestaan(request, env) {
+async function toegestaan(request, env) {
   if (!env.BEHEER_WACHTWOORD) return false;
   const kop = request.headers.get('Authorization') || '';
   if (!kop.startsWith('Basic ')) return false;
   try {
-    const [gebruiker, wachtwoord] = atob(kop.slice(6)).split(/:(.*)/s);
-    return gebruiker.trim().toLowerCase() === 'apex' && wachtwoord === env.BEHEER_WACHTWOORD;
+    const [gebruiker, wachtwoord = ''] = atob(kop.slice(6)).split(/:(.*)/s);
+    const juist = await geheimGelijk(wachtwoord, env.BEHEER_WACHTWOORD);
+    return juist && gebruiker.trim().toLowerCase() === 'apex';
   } catch { return false; }
 }
 
@@ -86,7 +88,7 @@ async function verwerk(request, env) {
 }
 
 export async function onRequest({ request, env }) {
-  if (!toegestaan(request, env)) return vraagLogin();
+  if (!(await toegestaan(request, env))) return vraagLogin();
   if (!env.DB) return html('<p>De database (D1-binding "DB") is nog niet gekoppeld.</p>', 503);
   await zorgVoorSchema(env.DB);
 

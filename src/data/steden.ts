@@ -27,6 +27,10 @@ export const steden: Stad[] = [
     omgeving: ['Sint-Andries', 'Sint-Michiels', 'Assebroek', 'Sint-Kruis', 'Oostkamp', 'Jabbeke', 'Zedelgem', 'Beernem', 'Damme'],
     tekst: ['Rond Brugge staan veel wagens buiten, onder de bomen in Sint-Andries of Assebroek. Hars, stuifmeel en vogeluitwerpselen bijten in de lak als ze te lang blijven liggen. Een handwas om de paar weken met een beschermlaag houdt de lak mooi; wil je dat minder vaak doen, dan is een keramische coating de oplossing.'],
     tips: ['keramische-coating-of-wax', 'krassen-wasstraat-verwijderen'],
+    vragen: [
+      { vraag: 'Kunnen jullie in de Brugse binnenstad werken?', antwoord: 'Op straat niet, op een privéparking, binnenkoer of in een garage meestal wel. Laat bij je afspraak weten waar de wagen staat, dan kijken we of het past.' },
+      { vraag: 'Komen jullie ook naar Oostkamp, Jabbeke en Damme?', antwoord: 'Ja, ook naar Sint-Andries, Sint-Michiels, Assebroek, Sint-Kruis, Oostkamp, Jabbeke, Zedelgem, Beernem en Damme. Plan online en vul je adres in.' },
+    ],
     lokaal: 'Woon je in de binnenstad zonder eigen oprit? Laat het ons weten. We kijken samen of het op een privéparking of bij jou op het werk kan.',
   },
   {
@@ -37,6 +41,10 @@ export const steden: Stad[] = [
     omgeving: ['Heule', 'Bissegem', 'Marke', 'Kuurne', 'Harelbeke', 'Wevelgem', 'Zwevegem', 'Deerlijk', 'Menen'],
     tekst: ['Veel bedrijven rond Kortrijk werken met leasewagens. Aan het einde van het contract wordt de wagen streng nagekeken, en een vuil interieur of doffe lak kan een flinke factuur opleveren. Wij maken leasewagens inleverklaar op de parking van het bedrijf, zonder dat je medewerker een halve dag kwijt is.'],
     tips: ['leasewagen-inleveren-tips', 'wat-kost-auto-laten-poetsen'],
+    vragen: [
+      { vraag: 'Kunnen jullie meerdere bedrijfswagens in Kortrijk op één dag doen?', antwoord: 'Ja. We werken op je bedrijfsparking terwijl je medewerkers aan het werk zijn. Voor meerdere wagens op dezelfde dag of een vaste dag per maand maken we graag een prijs.' },
+      { vraag: 'Komen jullie ook naar Kuurne, Harelbeke en Wevelgem?', antwoord: 'Ja, ook naar Heule, Bissegem, Marke, Kuurne, Harelbeke, Wevelgem, Zwevegem en Deerlijk. Plan online en vul je adres in.' },
+    ],
     lokaal: 'Heb je in de regio Kortrijk meerdere bedrijfswagens? Vraag naar een vaste dag per maand voor je vloot.',
   },
   {
@@ -47,6 +55,10 @@ export const steden: Stad[] = [
     omgeving: ['Rumbeke', 'Beveren', 'Oekene', 'Izegem', 'Ledegem', 'Moorslede', 'Hooglede', 'Staden', 'Lichtervelde'],
     tekst: ['Rond Roeselare rijden veel wagens over landelijke wegen, achter tractoren en langs akkers. Dat zand en die modder werken als schuurpapier als je ze in de wasstraat met borstels wegwrijft. Bij onze handwas weken we het vuil eerst los met een voorwas, zodat er geen krasjes bijkomen.'],
     tips: ['krassen-wasstraat-verwijderen', 'auto-strooizout-winter'],
+    vragen: [
+      { vraag: 'Betaal ik verplaatsingskosten in Roeselare?', antwoord: 'Zelden. Roeselare ligt dicht bij onze ploeg in Sint-Eloois-Winkel, dus voor Roeselare en de dorpen errond rekenen we normaal geen verplaatsing aan.' },
+      { vraag: 'Wat hebben jullie nodig om bij mij thuis te werken?', antwoord: 'Een plek waar de wagen kan staan en waar we rond kunnen lopen. Een kraan en een stopcontact in de buurt helpen; is dat er niet, laat het ons dan weten bij je afspraak.' },
+    ],
     lokaal: 'Veel klanten rond Roeselare combineren een volledige beurt in het voorjaar met een handwas om de maand.',
   },
   {
@@ -57,6 +69,10 @@ export const steden: Stad[] = [
     omgeving: ['Mariakerke', 'Stene', 'Zandvoorde', 'Bredene', 'Middelkerke', 'De Haan', 'Gistel', 'Oudenburg'],
     tekst: ['Zout in de zeelucht zet zich als een fijne laag op de lak, de ramen en de velgen. Spoel je wagen aan de kust vaker af dan in het binnenland, en kies voor een beschermlaag die zout en zand minder laat hechten. Zand in de koffer en de matten pakken we aan met een grondige interieurreiniging.'],
     tips: ['keramische-coating-of-wax', 'auto-strooizout-winter'],
+    vragen: [
+      { vraag: 'Hoe vaak was je een wagen aan de kust best?', antwoord: 'Vaker dan in het binnenland: om de twee tot drie weken, en zeker na een storm of in de winter. Zout en zand dat blijft liggen tast de lak en de velgen aan.' },
+      { vraag: 'Komen jullie ook naar Bredene, De Haan en Middelkerke?', antwoord: 'Ja, ook naar Mariakerke, Stene, Zandvoorde, Bredene, Middelkerke, De Haan, Gistel en Oudenburg. Plan online en vul je adres in.' },
+    ],
     lokaal: 'Heb je een tweede verblijf aan de kust? We kunnen de wagen ook daar onder handen nemen, terwijl je op het strand zit.',
   },
   {
@@ -67,6 +83,10 @@ export const steden: Stad[] = [
     omgeving: ['Zwijnaarde', 'Gentbrugge', 'Ledeberg', 'Sint-Martens-Latem', 'De Pinte', 'Merelbeke', 'Melle', 'Destelbergen', 'Lochristi'],
     tekst: ['In Gent staan veel wagens op straat of in een ondergrondse garage, en rijden ze kort en vaak. Daardoor bouwt vuil zich snel op, terwijl je zelf geen plek hebt om te poetsen. Wij werken op een privéparking, in je garage of op het werk, met eigen materiaal.'],
     tips: ['wat-kost-auto-laten-poetsen', 'auto-verkoopklaar-maken'],
+    vragen: [
+      { vraag: 'Kunnen jullie in een ondergrondse garage in Gent werken?', antwoord: 'Voor interieurwerk vaak wel, als er stroom is en de beheerder het toelaat. Voor een handwas hebben we water en afvoer nodig; laat bij je afspraak weten hoe het er staat.' },
+      { vraag: 'Komen jullie ook naar Merelbeke, De Pinte en Destelbergen?', antwoord: 'Ja, ook naar Zwijnaarde, Gentbrugge, Ledeberg, Sint-Martens-Latem, De Pinte, Merelbeke, Melle, Destelbergen en Lochristi. Plan online en vul je adres in.' },
+    ],
     lokaal: 'In de Gentse binnenstad werken we enkel op een privéparking of in een garage. Laat bij je aanvraag weten waar de wagen staat.',
   },
   {

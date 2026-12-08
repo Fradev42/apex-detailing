@@ -34,7 +34,8 @@ code { background: var(--vlak); padding: 0.1em 0.35em; border-radius: 6px; font-
 .merk b { font-weight: 800; font-size: 1.25rem; letter-spacing: 0.02em; }
 .merk small { font-size: 0.7rem; letter-spacing: 0.3em; font-weight: 700; color: var(--mint); }
 .balk nav { display: flex; gap: 1.25rem; }
-.balk nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.balk nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; border-bottom: 2px solid transparent; }
+.balk nav a[aria-current='page'] { color: var(--mint); border-bottom-color: var(--mint); }
 .balk nav a:hover { color: var(--mint); }
 
 .inhoud { max-width: 82rem; margin: 0 auto; padding: 1.75rem clamp(1rem, 3vw, 2rem) 4rem; }

@@ -5,7 +5,10 @@ import { steden } from '../data/steden';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+/** Deelafbeelding voor WhatsApp, Facebook, LinkedIn… (1200 × 630, public/deel/). */
+const deelbeeld = { url: new URL('/deel/apex-detailing.jpg', site.url).href, alt: `${site.naam}: mobiele autopoets bij jou thuis of op het werk in ${site.regioTekst}` };
+const logo = new URL('/logo/icoon-512.png', site.url).href;
 const volledigeTitel = Astro.url.pathname === '/' ? `${site.naam}: ${title}` : `${title} | ${site.naam}`;
 
 // Service-area business: geen straatadres tonen (net zoals in het Google Bedrijfsprofiel), wel het werkgebied.
@@ -17,6 +20,8 @@ const bedrijf = {
   legalName: site.juridischeNaam,
   description: `${site.baseline} bij jou thuis of op het werk in ${site.regioTekst}: handwas, interieurreiniging, polijsten en keramische coating.`,
   url: `${site.url}/`,
+  logo,
+  image: deelbeeld.url,
   ...(site.telefoon.link ? { telephone: site.telefoon.link } : {}),
   ...(site.email ? { email: site.email } : {}),
   vatID: site.btwNummer,
@@ -33,12 +38,16 @@ const bedrijf = {
 ---
 <title>{volledigeTitel}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, follow" />}
+{noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="nl_BE" />
 <meta property="og:site_name" content={site.naam} />
 <meta property="og:title" content={volledigeTitel} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
+<meta property="og:image" content={deelbeeld.url} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={deelbeeld.alt} />
+<meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json" set:html={JSON.stringify(bedrijf)} />

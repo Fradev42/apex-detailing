@@ -21,6 +21,9 @@ const iconen: Record<string, string> = {
   {!fotos[dienst.slug as keyof typeof fotos] && <span class="dienstkaart__icoon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={iconen[dienst.slug] ?? ''} /></span>}
   <Kop class="dienstkaart__kop"><a href={`/diensten/${dienst.slug}/`}>{dienst.titel}</a></Kop>
   <p>{dienst.kort}</p>
-  <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>· {dienst.duur}</small></p>
+  <div class="dienstkaart__prijs">
+    <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span></p>
+    <p class="dienstkaart__duur">Duur: {dienst.duur}</p>
+  </div>
 </li>
 <style>.dienstkaart__kop { font-size: clamp(1.15rem, 2vw, 1.3rem); }</style>
