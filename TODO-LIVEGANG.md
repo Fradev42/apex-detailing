@@ -2,11 +2,17 @@
 
 Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
+## 0. Eerst te doen (Simon, 8 december 2026)
+
+- [ ] 🔑 **Domein kopen** (`apexdetailing.be` of een ander) en laten weten welk. 🤖 Claude koppelt het daarna (Custom domain in Cloudflare Pages, `SITE_URL`, zie "Domein wisselen" in deel 3) en zet **Google Search Console** en **Bing Webmaster Tools** op met de sitemap. Jij bevestigt enkel de eigendom van het domein.
+- [ ] 🔑 **E-mailadres en eventueel telefoonnummer** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet ze in `src/config.ts`; de knoppen en vermeldingen verschijnen dan vanzelf.
+- [ ] 🔑 **Resend**: na het domein een gratis account aanmaken op resend.com en het domein daar verifiëren (Claude helpt met de DNS-records). Daarna werken de bevestigingsmails naar klanten en de meldingen naar jou. 🤖 Daarna bouwt Claude ook de mail naar de klant bij verplaatsen of annuleren in /beheer/ (nu nog niet).
+
 ## 1. Te beslissen of te bevestigen
 
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
-- [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, maar nog niet gecontroleerd of geregistreerd. Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
-- [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
+- [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, nog niet geregistreerd (zie deel 0). Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
+- [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026; aanleveren, zie deel 0). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km). Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel (bevestigd door Simon, 8 december 2026), `site.vertrekpunt` in `src/config.ts`.
@@ -23,7 +29,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] **Eigen foto's**: de stockfoto's (zie `src/data/fotos.ts`) vervangen door eigen werk. **Voor- en na-foto's** per dienst (zelfde hoek en licht, nummerplaat onleesbaar, toestemming klant). Nu staan er lege vakken "Foto volgt" op /realisaties/.
 - [ ] Een foto van het team of de bestelwagen voor Over ons.
 - [ ] Echte reviews (met toestemming) in `reviews` in `src/config.ts`.
-- [ ] Deelafbeelding (Open Graph) voor sociale media.
+- [x] Deelafbeelding (Open Graph) voor sociale media: `public/deel/apex-detailing.jpg` (logo en tekst, 8 december 2026). Later eventueel vervangen door een eigen foto.
 
 ## 3. Technisch
 
@@ -47,8 +53,7 @@ Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding ge
 
 ### Overige
 
-- [ ] Domein registreren en een nieuw **Cloudflare Pages**-project koppelen aan deze repository (build: `npm run build`, map: `dist`).
-- [ ] In Resend het nieuwe domein verifiëren; in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` en `TELEFOON` zetten.
+- [ ] In Resend het nieuwe domein verifiëren (zie deel 0); in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` en `TELEFOON` zetten.
 - [ ] Formulier live testen.
 - [ ] Optioneel: online agenda (Cal.com of Calendly). Link in `formulier.agendaUrl` en domein in `public/_headers`.
 
@@ -56,10 +61,10 @@ Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding ge
 
 In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = kan Claude doen.
 
-- [ ] 🔑 **Eigen domein**: `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `SITE_URL` zetten (zie "Domein wisselen" in deel 3).
+- [ ] 🔑 **Eigen domein** (zie deel 0): `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `SITE_URL` zetten (zie "Domein wisselen" in deel 3).
 - [ ] 🔑 **Google Bedrijfsprofiel** als servicegebied-bedrijf rond Roeselare (adres verbergen, werkgebied West- en Oost-Vlaanderen), met foto's, diensten en prijzen. Bepaalt of je in Google Maps verschijnt. Link daarna in `site.profielen`.
 - [ ] 🔑 **Reviews**: elke tevreden klant om een Google-review vragen. 🤖 Zodra het profiel bestaat: vaste reviewlink in de bevestigingsmail en op de site.
-- [ ] 🔑🤖 **Google Search Console en Bing Webmaster Tools** instellen (zoals bij Collection Care) en `/sitemap.xml` indienen. Jij verifieert het domein, Claude helpt met de rest.
+- [ ] 🔑🤖 **Google Search Console en Bing Webmaster Tools** (zie deel 0) instellen (zoals bij Collection Care) en `/sitemap.xml` indienen. Jij verifieert het domein, Claude helpt met de rest.
 - [ ] 🔑🤖 **Eigen foto's**: echte voor-en-na's (zelfde hoek en licht, nummerplaat onleesbaar, toestemming klant), met beschrijvende bestandsnamen (bv. `polijsten-zwarte-bmw-roeselare.jpg`) en goede alt-teksten. Jij levert de foto's aan; Claude comprimeert ze, vervangt de stockfoto's en zet Realisaties weer aan in /beheer/.
 - [ ] 🔑 **Vermeldingen en links**: link vanaf www.apexcollectioncare.be, vermeldingen in lokale gidsen (Gouden Gids, ondernemersverenigingen in Roeselare), samenwerkingen met garages of leasebedrijven. Overal dezelfde naam en hetzelfde werkgebied gebruiken.
 - [ ] 🔑 Instagram en TikTok aanmaken; links in `site.profielen`.
