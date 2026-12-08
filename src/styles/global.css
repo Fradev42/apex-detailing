@@ -167,7 +167,7 @@ a:hover { text-decoration-thickness: 2px; color: var(--kleur-accent-2); }
 .intro { font-size: 1.15em; color: var(--kleur-tekst-zacht); }
 .sectie--groen .intro { color: #ece6da; }
 
-.paginakop { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--kleur-lijn); }
+.paginakop { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(1.75rem, 3.5vw, 2.5rem); border-bottom: 1px solid var(--kleur-lijn); }
 .paginakop h1 { max-width: 20ch; }
 
 .lijn { border: 0; border-top: 1px solid var(--kleur-lijn); margin: 0; }
@@ -322,7 +322,11 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .dienstkaart:hover h3 a { text-decoration: underline; }
 .dienstkaart:focus-within { outline: 3px solid var(--kleur-focus); outline-offset: 3px; }
 .dienstkaart h3 a:focus-visible { outline: none; }
-.dienstkaart p { flex: 1; }
+.dienstkaart > p { flex: 1; }
+/* Prijs en duur altijd onderaan de kaart, zodat ze in een rij op dezelfde hoogte staan. */
+.dienstkaart__prijs { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--kleur-lijn); }
+.dienstkaart__prijs p { margin: 0; }
+.dienstkaart__duur { color: var(--kleur-tekst-zacht); font-size: 0.9rem; }
 .prijs { font-weight: 650; color: var(--kleur-accent); margin: 0; }
 .prijs__bedrag { font-family: var(--font-titel); font-weight: 400; font-size: 1.6rem; }
 .prijs small { font-weight: 400; color: var(--kleur-tekst-zacht); font-size: 0.9rem; }
@@ -415,6 +419,7 @@ strong { font-weight: 700; }
 .hero__kaart a { color: #fff; text-decoration: none; font-weight: 600; }
 .hero__kaart a:hover { text-decoration: underline; }
 .hero__kaart b { color: var(--kleur-glans); font-weight: 800; white-space: nowrap; }
+.hero__kaart li > span { white-space: nowrap; flex-shrink: 0; }
 .hero__kaart p { margin: 1rem 0 0; font-size: 0.9rem; color: #a9b3ad; }
 
 /* Donkere secties */
@@ -454,4 +459,31 @@ strong { font-weight: 700; }
 .hero__lijnen { z-index: -1; }
 .dienstkaart { padding-top: 0; overflow: hidden; }
 .dienstkaart__foto { display: block; width: calc(100% + 2 * clamp(1.5rem, 3vw, 2.25rem)); max-width: none; margin: 0 calc(-1 * clamp(1.5rem, 3vw, 2.25rem)) 1.25rem; aspect-ratio: 16 / 9.3; height: auto; object-fit: cover; background: var(--kleur-vlak); }
-.dienstfoto { width: 100%; height: auto; border-radius: var(--radius); background: var(--kleur-vlak); margin-top: 1.5rem; }
+.dienstfoto { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); background: var(--kleur-vlak); margin-top: 1.5rem; }
+
+/* ═══ UI-fixes (audit 8 december) ═══ */
+/* Bovenschrift: lange regels netjes verdelen, en links erin (kruimelpad) een groter tikvlak zonder de opmaak te verschuiven. */
+.bovenschrift { display: block; text-wrap: balance; }
+.bovenschrift::before { display: inline-block; vertical-align: middle; margin: -0.15em 0.5rem 0 0; }
+/* Duur en btw-uitleg onder de prijs op een eigen regel, nooit beginnend met een "·". */
+.paginakop .prijs small { flex-basis: 100%; }
+.bovenschrift a { display: inline-block; padding-block: 0.7rem; margin-block: -0.7rem; }
+
+/* Donkere knoppen: focusrand iets verder weg, zodat hij op de lichte achtergrond valt. */
+.knop:focus-visible { outline-offset: 4px; }
+
+/* Lijst met links naar artikels: pijl in plaats van vinkje (vinkje = inbegrepen). */
+.pijllijst { list-style: none; padding: 0; }
+.pijllijst li { position: relative; padding-left: 1.75rem; margin-bottom: 0.45rem; }
+.pijllijst li::before { content: '→'; position: absolute; left: 0; color: var(--kleur-accent-2); font-weight: 700; }
+
+/* Tabel die op smartphone per rij stapelt: omschrijving boven, bedrag eronder. */
+@media (max-width: 39.99em) {
+  .tabel--stapel tr { display: block; padding: 0.85rem 1rem; border-bottom: 1px solid var(--kleur-lijn); }
+  .tabel--stapel tr:last-child { border-bottom: 0; }
+  .tabel--stapel td { display: block; padding: 0; border: 0; }
+  .tabel--stapel td.bedrag { text-align: left; margin-top: 0.2rem; white-space: normal; }
+}
+
+/* Knoppen van gelijke breedte (bv. 404-pagina). */
+.knoppen--gelijk > .knop { flex: 1 1 12rem; max-width: 17rem; }
