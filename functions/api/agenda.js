@@ -4,10 +4,11 @@
  */
 import { komendeBoekingen, maakIcs, dienstNaam } from '../../src/lib/boekingen.js';
 import { vandaagInBelgie, plusDagen } from '../../src/lib/planning.js';
+import { geheimGelijk } from '../../src/lib/veilig.js';
 
 export async function onRequestGet({ request, env }) {
   const sleutel = new URL(request.url).searchParams.get('sleutel') || '';
-  if (!env.DB || !env.AGENDA_SLEUTEL || sleutel !== env.AGENDA_SLEUTEL) return new Response('Niet gevonden', { status: 404 });
+  if (!env.DB || !env.AGENDA_SLEUTEL || !(await geheimGelijk(sleutel, env.AGENDA_SLEUTEL))) return new Response('Niet gevonden', { status: 404 });
   const rijen = await komendeBoekingen(env.DB, plusDagen(vandaagInBelgie(), -30));
   const ics = maakIcs(rijen.map((r) => ({
     uid: `${r.id}@apex-detailing`, datum: r.datum, start: r.start, eind: r.eind,
