@@ -33,3 +33,9 @@ npm run dev:functions  # site + formulier lokaal, zonder echt te mailen
 ## Wat nog moet voor de livegang
 
 Zie [TODO-LIVEGANG.md](TODO-LIVEGANG.md). Alles wat nog een voorstel is, staat in de code gemarkeerd met `PLAATSHOUDER`.
+
+## Foto's
+
+Voorlopig stockfoto's van [Unsplash](https://unsplash.com/license) (gratis, ook commercieel, vermelding niet verplicht),
+rechtstreeks geladen van images.unsplash.com. Lijst en uitleg om ze te vervangen: `src/data/fotos.ts`.
+Op /realisaties/ staan bewust geen stockfoto's: daar komen enkel echte voor- en na-foto's.

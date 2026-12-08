@@ -6,6 +6,8 @@ import Zustermerk from '../components/Zustermerk.astro';
 import Vragen from '../components/Vragen.astro';
 import { site, prijzen, reviews, euro } from '../config';
 import { diensten } from '../data/diensten';
+import Foto from '../components/Foto.astro';
+import { fotos } from '../data/fotos';
 import { steden } from '../data/steden';
 import { algemeneVragen } from '../data/vragen';
 const review = reviews[0];
@@ -15,6 +17,7 @@ const review = reviews[0];
   description={`Je wagen gepoetst, gepolijst of gecoat bij jou thuis of op het werk. Mobiele detailing in Brugge, Kortrijk, Roeselare, Oostende en Gent. Vanaf € ${diensten[0].vanaf}.`}
 >
   <section class="hero" aria-labelledby="hero-titel">
+    <Foto class="hero__foto" foto={fotos.hero} breedte={1600} verhouding={0.6} sizes="100vw" eager />
     <svg class="hero__lijnen" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="#b6e3c6" stroke-linecap="round">
         <path d="M640 620 C 760 420, 940 300, 1260 260" stroke-opacity=".18" stroke-width="1.5" />

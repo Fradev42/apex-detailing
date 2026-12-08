@@ -6,6 +6,9 @@ import Dienstkaart from '../../components/Dienstkaart.astro';
 import { diensten, type Dienst } from '../../data/diensten';
 import { steden } from '../../data/steden';
 import { site, euro } from '../../config';
+import Foto from '../../components/Foto.astro';
+import { fotos } from '../../data/fotos';
+const foto = fotos[(Astro.props as { dienst: Dienst }).dienst.slug as keyof typeof fotos];
 
 export function getStaticPaths() {
   return diensten.map((dienst) => ({ params: { slug: dienst.slug }, props: { dienst } }));
@@ -49,11 +52,7 @@ const schema = [
       <div>
         <h2>Ideaal voor</h2>
         <ul class="vinklijst">{dienst.voorWie.map((i) => <li>{i}</li>)}</ul>
-        <figure class="voorna" style="margin-top:2rem">
-          <div class="voorna__vak"><span><strong>Voor</strong>Foto volgt</span></div>
-          <div class="voorna__vak"><span><strong>Na</strong>Foto volgt</span></div>
-          <figcaption>Voor en na: {dienst.titel.toLowerCase()}. Meer in onze <a href="/realisaties/">realisaties</a>.</figcaption>
-        </figure>
+        {foto && <Foto class="dienstfoto" foto={foto} breedte={960} verhouding={0.66} sizes="(min-width: 48em) 36rem, 100vw" />}
       </div>
     </div>
   </section>

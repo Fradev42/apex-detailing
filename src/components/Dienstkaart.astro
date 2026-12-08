@@ -1,6 +1,8 @@
 ---
 import type { Dienst } from '../data/diensten';
 import { euro } from '../config';
+import Foto from './Foto.astro';
+import { fotos } from '../data/fotos';
 interface Props { dienst: Dienst; kop?: 'h2' | 'h3' }
 const { dienst, kop = 'h3' } = Astro.props;
 const Kop = kop;
@@ -15,7 +17,8 @@ const iconen: Record<string, string> = {
 };
 ---
 <li class="kaart dienstkaart">
-  <span class="dienstkaart__icoon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={iconen[dienst.slug] ?? ''} /></span>
+  {fotos[dienst.slug as keyof typeof fotos] && <Foto class="dienstkaart__foto" foto={fotos[dienst.slug as keyof typeof fotos]} breedte={640} verhouding={0.58} sizes="(min-width: 64em) 24rem, (min-width: 40em) 50vw, 100vw" />}
+  {!fotos[dienst.slug as keyof typeof fotos] && <span class="dienstkaart__icoon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={iconen[dienst.slug] ?? ''} /></span>}
   <Kop class="dienstkaart__kop"><a href={`/diensten/${dienst.slug}/`}>{dienst.titel}</a></Kop>
   <p>{dienst.kort}</p>
   <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>· {dienst.duur}</small></p>

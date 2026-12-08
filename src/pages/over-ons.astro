@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Zustermerk from '../components/Zustermerk.astro';
 import { site, zustermerk } from '../config';
+import Foto from '../components/Foto.astro';
+import { fotos } from '../data/fotos';
 ---
 <Base title="Over ons" description={`${site.naam} is de detailingtak van het team achter ${zustermerk.naam}: dezelfde zorg voor wagens, nu ook voor jouw dagelijkse wagen.`}>
   <section class="paginakop">
@@ -13,10 +15,13 @@ import { site, zustermerk } from '../config';
     </div>
   </section>
   <section class="sectie">
-    <div class="wrap">
+    <div class="wrap raster raster--2" style="align-items:center">
+      <Foto class="dienstfoto" foto={fotos.overOns} breedte={960} verhouding={0.7} sizes="(min-width: 48em) 36rem, 100vw" />
+      <div>
       <p>Bij die wagens leerden we wat echt werkt: geduld, schone materialen, de juiste producten, en nooit een borstel op de lak. Die aanpak brengen we nu ook naar gewone wagens, bij jou thuis, aan een eerlijke prijs.</p>
       <p>We zijn een klein team uit {site.regioTekst}. Je hebt altijd iemand van ons aan de lijn, geen callcenter.</p>
       <!-- PLAATSHOUDER: foto van het team of de bestelwagen, en wie de detailing doet. -->
+      </div>
     </div>
   </section>
   <Zustermerk />

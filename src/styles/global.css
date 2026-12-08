@@ -446,3 +446,12 @@ strong { font-weight: 700; }
 .vinklijst li::before { content: ''; top: 0.45em; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--kleur-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23b6e3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat; }
 
 @media (prefers-reduced-motion: reduce) { .knop:hover, .dienstkaart:hover { transform: none; } }
+
+/* Foto's (PLAATSHOUDER: stockfoto's, zie src/data/fotos.ts) */
+.hero__foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(15,21,18,.96) 0%, rgba(15,21,18,.88) 45%, rgba(15,21,18,.55) 100%); }
+@media (max-width: 63.99em) { .hero::after { background: rgba(15,21,18,.86); } }
+.hero__lijnen { z-index: -1; }
+.dienstkaart { padding-top: 0; overflow: hidden; }
+.dienstkaart__foto { display: block; width: calc(100% + 2 * clamp(1.5rem, 3vw, 2.25rem)); max-width: none; margin: 0 calc(-1 * clamp(1.5rem, 3vw, 2.25rem)) 1.25rem; aspect-ratio: 16 / 9.3; height: auto; object-fit: cover; background: var(--kleur-vlak); }
+.dienstfoto { width: 100%; height: auto; border-radius: var(--radius); background: var(--kleur-vlak); margin-top: 1.5rem; }
