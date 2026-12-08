@@ -37,9 +37,9 @@ export const site = {
   regio: ['West-Vlaanderen', 'Oost-Vlaanderen'],
   regioTekst: 'West- en Oost-Vlaanderen',
 
-  /** Gewone werkuren (PLAATSHOUDER: uren nog te bevestigen). Daarbuiten kan het, aan het tarief voor buiten de werkuren (zie prijzen). */
-  openingsuren: { dagen: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], van: '09:00', tot: '18:00' },
-  werkurenTekst: 'Maandag tot vrijdag, van 9 tot 18 uur',
+  /** Gewone werkuren (bevestigd door Simon, 8 december 2026). Daarbuiten kan het, aan het tarief voor buiten de werkuren (zie prijzen). */
+  openingsuren: { dagen: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], van: '08:00', tot: '18:00' },
+  werkurenTekst: 'Maandag tot vrijdag, van 8 tot 18 uur',
 } as const;
 
 /** Zustermerk: verwijzing voor klanten met een collectie of een bijzondere wagen. */
