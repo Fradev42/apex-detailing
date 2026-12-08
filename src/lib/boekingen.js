@@ -1,0 +1,162 @@
+/**
+ * Opslag van boekingen in Cloudflare D1 (binding "DB") en het opbouwen van mails en agenda-items.
+ * Gedeeld door functions/api/boeken.js, functions/api/beschikbaarheid.js, functions/api/agenda.js en functions/beheer/.
+ */
+import { plusDagen, blokTekst, uur, datumTekst } from './planning.js';
+import { DIENSTEN, VELDEN } from './afspraak-logica.js';
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS boekingen (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    groep TEXT NOT NULL,
+    datum TEXT NOT NULL,
+    start INTEGER NOT NULL,
+    eind INTEGER NOT NULL,
+    soort TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'bevestigd',
+    dienst TEXT, formaat TEXT, naam TEXT, telefoon TEXT, email TEXT, gemeente TEXT,
+    wagen TEXT, water_stroom TEXT, boodschap TEXT,
+    aangemaakt TEXT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS boekingen_datum ON boekingen (datum)',
+  'CREATE INDEX IF NOT EXISTS boekingen_groep ON boekingen (groep)',
+];
+
+let schemaKlaar = false;
+/** Maakt de tabel aan bij het eerste gebruik; zo hoeft niemand iets in te stellen in de database. */
+export async function zorgVoorSchema(db) {
+  if (schemaKlaar) return;
+  await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
+  schemaKlaar = true;
+}
+
+/** Bezette blokken (boekingen én blokkeringen) tussen twee datums. */
+export async function bezetteBlokken(db, van, tot) {
+  await zorgVoorSchema(db);
+  const { results } = await db
+    .prepare("SELECT datum, start, eind FROM boekingen WHERE status = 'bevestigd' AND datum >= ? AND datum <= ?")
+    .bind(van, tot)
+    .all();
+  return results;
+}
+
+export async function slaBoekingOp(db, gegevens, blokken) {
+  await zorgVoorSchema(db);
+  const groep = crypto.randomUUID();
+  const nu = new Date().toISOString();
+  // Bewaartermijn (privacyverklaring): afspraken ouder dan 12 maanden wissen.
+  await db.prepare('DELETE FROM boekingen WHERE datum < ?').bind(plusDagen(nu.slice(0, 10), -366)).run();
+  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  await db.batch(blokken.map((b) => db.prepare(sql).bind(
+    groep, b.datum, b.start, b.eind, b.soort, gegevens.dienst, gegevens.formaat, gegevens.naam, gegevens.telefoon,
+    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu,
+  )));
+  return groep;
+}
+
+/** Controle na het opslaan: overlapt deze groep met een andere (bv. twee mensen boeken tegelijk)? */
+export async function heeftOverlap(db, groep, buffer) {
+  const { results } = await db.prepare(`
+    SELECT 1 FROM boekingen a JOIN boekingen b ON a.datum = b.datum
+    WHERE a.groep = ? AND b.groep <> ? AND b.status = 'bevestigd'
+      AND b.id < (SELECT MIN(id) FROM boekingen WHERE groep = ?)
+      AND a.start < b.eind + ? AND b.start < a.eind + ?
+    LIMIT 1`).bind(groep, groep, groep, buffer, buffer).all();
+  return results.length > 0;
+}
+
+export async function verwijderGroep(db, groep) {
+  await db.prepare('DELETE FROM boekingen WHERE groep = ?').bind(groep).run();
+}
+
+export async function komendeBoekingen(db, vanaf) {
+  await zorgVoorSchema(db);
+  const { results } = await db
+    .prepare("SELECT * FROM boekingen WHERE status = 'bevestigd' AND datum >= ? ORDER BY datum, start")
+    .bind(vanaf)
+    .all();
+  return results;
+}
+
+export const dienstNaam = (slug) => DIENSTEN[slug] || slug;
+
+const SOORT = { normaal: '', buiten: ' (na 18 uur, 200 %)', deel: ' (deel van een opgesplitste beurt)' };
+
+export function planTekst(blokken) {
+  return blokken.map((b) => `- ${blokTekst(b)}${SOORT[b.soort] ?? ''}`).join('\n');
+}
+
+const eenRegel = (t) => String(t ?? '').replace(/[\r\n]+/g, ' ');
+
+/** Mail naar het team. */
+export function mailNaarTeam(g, blokken) {
+  const velden = Object.entries(VELDEN)
+    .filter(([v]) => !['datum', 'dagdeel'].includes(v))
+    .map(([v, label]) => `${label}: ${(v === 'dienst' ? dienstNaam(g[v]) : g[v]) || '-'}`)
+    .join('\n');
+  return {
+    onderwerp: eenRegel(`Nieuwe boeking: ${dienstNaam(g.dienst)}, ${datumTekst(blokken[0].datum)} ${uur(blokken[0].start)}, ${g.gemeente}`),
+    tekst: `Nieuwe boeking via de website. Ze staat al in de planning.\n\nPlanning:\n${planTekst(blokken)}\n\n${velden}\n`,
+  };
+}
+
+/** Bevestiging voor de klant: enkel de dienst en het moment, geen vrije tekst van de bezoeker. */
+export function mailNaarKlant(g, blokken, { naam, telefoon = '' }) {
+  return {
+    onderwerp: `Je afspraak bij ${naam}: ${datumTekst(blokken[0].datum)} om ${uur(blokken[0].start)}`,
+    tekst: [
+      'Goedendag,',
+      '',
+      `Je afspraak voor ${dienstNaam(g.dienst).toLowerCase()} is ingepland:`,
+      planTekst(blokken),
+      '',
+      blokken.some((b) => b.soort === 'buiten') ? 'Voor het deel na 18 uur rekenen we 200 % van het uurtarief.\n' : '',
+      'Zorg dat de wagen bereikbaar is, liefst met water en stroom in de buurt. Past het toch niet? Laat het ons zo snel mogelijk weten.',
+      ...(telefoon ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),
+      '',
+      'Heb je deze afspraak niet zelf gemaakt? Laat het ons weten.',
+      '',
+      'Tot dan!',
+      naam,
+      '',
+    ].join('\n'),
+  };
+}
+
+/** Lokale Belgische tijd naar UTC (houdt rekening met zomer- en wintertijd). */
+export function naarUtc(datum, minuten) {
+  const [j, m, d] = datum.split('-').map(Number);
+  const gok = Date.UTC(j, m - 1, d, 0, minuten);
+  const delen = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(new Date(gok))
+    .reduce((o, p) => ((o[p.type] = p.value), o), {});
+  const alsLokaal = Date.UTC(+delen.year, +delen.month - 1, +delen.day, +delen.hour, +delen.minute);
+  return new Date(gok - (alsLokaal - gok));
+}
+
+const icsTijd = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsTekst = (t) => String(t ?? '').replace(/([,;\\])/g, '\\$1').replace(/\r?\n/g, '\\n');
+
+/** Agenda-bestand (.ics) met één item per blok. */
+export function maakIcs(items, naam = 'APEX Detailing') {
+  const nu = icsTijd(new Date());
+  const regels = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${naam}//Planning//NL`, 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsTekst(naam)}`];
+  for (const it of items) {
+    regels.push(
+      'BEGIN:VEVENT',
+      `UID:${it.uid}`,
+      `DTSTAMP:${nu}`,
+      `DTSTART:${icsTijd(naarUtc(it.datum, it.start))}`,
+      `DTEND:${icsTijd(naarUtc(it.datum, it.eind))}`,
+      `SUMMARY:${icsTekst(it.titel)}`,
+      ...(it.plaats ? [`LOCATION:${icsTekst(it.plaats)}`] : []),
+      ...(it.omschrijving ? [`DESCRIPTION:${icsTekst(it.omschrijving)}`] : []),
+      'END:VEVENT',
+    );
+  }
+  regels.push('END:VCALENDAR');
+  return regels.join('\r\n') + '\r\n';
+}
+
+export { plusDagen };

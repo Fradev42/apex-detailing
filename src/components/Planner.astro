@@ -1,0 +1,330 @@
+---
+import { diensten } from '../data/diensten';
+import { prijzen, site, telHref, euro } from '../config';
+---
+<div class="planner" id="planner" hidden>
+  <ol class="planner__stappen" aria-label="Stappen">
+    <li data-stap="1" class="is-actief">Dienst</li>
+    <li data-stap="2">Moment</li>
+    <li data-stap="3">Gegevens</li>
+  </ol>
+
+  <section class="planner__blok" aria-labelledby="p-dienst-titel">
+    <h2 id="p-dienst-titel">1. Wat mogen we doen?</h2>
+    <div class="raster-velden">
+      <div class="veld">
+        <label for="p-dienst">Dienst</label>
+        <select id="p-dienst">
+          <option value="">Maak een keuze</option>
+          {diensten.map((d) => <option value={d.slug}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
+        </select>
+      </div>
+      <div class="veld">
+        <label for="p-formaat">Soort wagen</label>
+        <select id="p-formaat">
+          <option value="personenwagen">Personenwagen of break</option>
+          <option value="suv">SUV, monovolume of 7-zitter</option>
+          <option value="bestelwagen">Bestelwagen of camper</option>
+        </select>
+      </div>
+    </div>
+    <p class="planner__duur" aria-live="polite"></p>
+  </section>
+
+  <section class="planner__blok" aria-labelledby="p-moment-titel" data-deel="moment" hidden>
+    <h2 id="p-moment-titel">2. Kies een dag en een startuur</h2>
+    <p class="hint">Werkuren: {site.werkurenTekst.toLowerCase()}. Past je beurt niet meer in de dag, dan kies je zelf: doorwerken na 18 uur ({prijzen.buitenWerkuren * 100} % van het tarief) of opsplitsen over meerdere momenten.</p>
+    <div class="planner__dagen" role="group" aria-label="Dagen"></div>
+    <div class="planner__uren" role="group" aria-label="Startuur" aria-live="polite"></div>
+    <fieldset class="planner__keuze" hidden>
+      <legend>Je beurt past niet helemaal voor 18 uur. Wat wil je?</legend>
+      <label class="keuzekaart" data-keuze="buiten"><input type="radio" name="p-keuze" value="buiten" /> <span><strong>Doorwerken na 18 uur</strong><span class="keuze__uitleg"></span></span></label>
+      <label class="keuzekaart" data-keuze="split"><input type="radio" name="p-keuze" value="split" /> <span><strong>Opsplitsen</strong><span class="keuze__uitleg"></span></span></label>
+    </fieldset>
+  </section>
+
+  <form class="planner__blok formulier" data-deel="gegevens" hidden novalidate>
+    <h2>3. Je gegevens</h2>
+    <p class="planner__samenvatting"></p>
+    <p class="formulier__samenvatting" role="alert" tabindex="-1" hidden></p>
+    <div class="lokaas" aria-hidden="true"><label for="p-website">Laat dit veld leeg</label><input id="p-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+    <div class="raster-velden">
+      <div class="veld"><label for="p-naam">Naam <span class="verplicht">(verplicht)</span></label><input id="p-naam" name="naam" autocomplete="name" maxlength="120" aria-describedby="p-naam-fout" /><p class="veld__fout" id="p-naam-fout" hidden></p></div>
+      <div class="veld"><label for="p-telefoon">Telefoon <span class="verplicht">(verplicht)</span></label><input id="p-telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="p-telefoon-fout" /><p class="veld__fout" id="p-telefoon-fout" hidden></p></div>
+      <div class="veld"><label for="p-email">E-mailadres <span class="hint">(voor je bevestiging)</span></label><input id="p-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="p-email-fout" /><p class="veld__fout" id="p-email-fout" hidden></p></div>
+      <div class="veld"><label for="p-gemeente">Adres of gemeente <span class="verplicht">(verplicht)</span></label><input id="p-gemeente" name="gemeente" autocomplete="street-address" maxlength="80" placeholder="Bv. Kerkstraat 1, 8800 Roeselare" aria-describedby="p-gemeente-fout" /><p class="veld__fout" id="p-gemeente-fout" hidden></p></div>
+      <div class="veld"><label for="p-wagen">Merk en model</label><input id="p-wagen" name="wagen" maxlength="120" placeholder="Bv. Volkswagen Golf" /></div>
+      <div class="veld"><label for="p-water">Buitenkraan en stopcontact?</label>
+        <select id="p-water" name="water_stroom"><option value="">Maak een keuze</option><option value="beide">Ja, water en stroom</option><option value="enkel-stroom">Enkel stroom</option><option value="geen">Geen van beide</option><option value="weet-niet">Weet ik niet</option></select></div>
+    </div>
+    <div class="veld"><label for="p-boodschap">Nog iets dat we moeten weten?</label><textarea id="p-boodschap" name="boodschap" rows="3" maxlength="3000" placeholder="Bv. hondenhaar, ondergrondse garage, code van de poort …"></textarea></div>
+    <p class="formulier__fout" role="alert" hidden></p>
+    <button class="knop knop--groot" type="submit">Bevestig mijn afspraak</button>
+    <p class="formulier__privacy">De prijs bevestigen we na de beurt op basis van de staat van de wagen. Zie onze <a href="/privacy/">privacyverklaring</a>.</p>
+  </form>
+
+  <section class="planner__klaar" hidden tabindex="-1" aria-live="polite">
+    <h2>Je afspraak staat ingepland</h2>
+    <ul class="vinklijst planner__klaarlijst"></ul>
+    <p>Je krijgt een bevestiging per e-mail als je een adres opgaf. We zijn er op het afgesproken moment{telHref ? <>. Vragen? Bel <a href={telHref}>{site.telefoon.weergave}</a></> : ''}.</p>
+    <p><a class="knop knop--tweede" href="/">Terug naar de startpagina</a></p>
+  </section>
+</div>
+
+<script>
+  import { uur, datumTekst } from '../lib/planning.js';
+  import { FOUTMELDINGEN, telefoonGeldig, emailGeldig } from '../lib/afspraak-logica.js';
+
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+  const planner = document.getElementById('planner');
+  const aanvraag = document.getElementById('aanvraag');
+
+  if (planner) {
+    const dienstSel = $<HTMLSelectElement>('#p-dienst', planner);
+    const formaatSel = $<HTMLSelectElement>('#p-formaat', planner);
+    const duurTekst = $('.planner__duur', planner);
+    const moment = $('[data-deel="moment"]', planner);
+    const dagenEl = $('.planner__dagen', planner);
+    const urenEl = $('.planner__uren', planner);
+    const keuzeEl = $<HTMLFieldSetElement>('.planner__keuze', planner);
+    const form = $<HTMLFormElement>('[data-deel="gegevens"]', planner);
+    const samenvatting = $('.planner__samenvatting', planner);
+    const klaar = $('.planner__klaar', planner);
+
+    type Blok = { datum: string; start: number; eind: number; soort?: string };
+    type Optie = { start: number; past: boolean; buiten?: { eind: number; minutenNa18: number }; split?: Blok[] };
+    const staat: { dienst: string; formaat: string; minuten: number; datum: string; optie: Optie | null; keuze: string } = { dienst: '', formaat: 'personenwagen', minuten: 0, datum: '', optie: null, keuze: 'past' };
+
+    const duurUit = (m: number) => `${Math.floor(m / 60)} uur${m % 60 ? ` ${m % 60} min` : ''}`.replace(/^0 uur /, '');
+    const blokTekst = (b: Blok) => `${datumTekst(b.datum)}, ${uur(b.start)} tot ${uur(b.eind)}`;
+    const zetStap = (n: number) => planner.querySelectorAll('.planner__stappen li').forEach((li) => li.classList.toggle('is-actief', Number((li as HTMLElement).dataset.stap) <= n));
+
+    const valTerug = () => { planner.hidden = true; if (aanvraag) { aanvraag.hidden = false; aanvraag.removeAttribute('data-wacht'); } };
+
+    async function haal(params: Record<string, string>) {
+      const res = await fetch(`/api/beschikbaarheid?${new URLSearchParams(params)}`, { headers: { Accept: 'application/json' } });
+      if (res.status === 503) { valTerug(); throw new Error('niet actief'); }
+      if (!res.ok) throw new Error(String(res.status));
+      return res.json();
+    }
+
+    function resetVanaf(stap: number) {
+      if (stap <= 2) { urenEl.innerHTML = ''; keuzeEl.hidden = true; staat.optie = null; }
+      if (stap <= 2) form.hidden = true;
+    }
+
+    async function laadDagen() {
+      resetVanaf(1);
+      staat.dienst = dienstSel.value;
+      staat.formaat = formaatSel.value;
+      if (!staat.dienst) { moment.hidden = true; duurTekst.textContent = ''; zetStap(1); return; }
+      dagenEl.innerHTML = '<p class="hint">Vrije momenten laden…</p>';
+      moment.hidden = false;
+      zetStap(2);
+      try {
+        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat });
+        staat.minuten = data.minuten;
+        duurTekst.textContent = `Reken op ongeveer ${duurUit(data.minuten)} werk.`;
+        dagenEl.innerHTML = '';
+        for (const d of data.dagen as { datum: string; past: number; totaal: number }[]) {
+          const knop = document.createElement('button');
+          knop.type = 'button';
+          knop.className = 'dagknop';
+          const [dag, nr, maand] = datumTekst(d.datum).split(' ');
+          knop.innerHTML = `<span>${dag.slice(0, 2)}</span><b>${nr}</b><span>${maand.slice(0, 3)}</span>`;
+          knop.setAttribute('aria-label', `${datumTekst(d.datum)}${d.totaal ? '' : ', volzet'}`);
+          knop.disabled = d.totaal === 0;
+          if (d.totaal && !d.past) knop.classList.add('dagknop--deels');
+          knop.addEventListener('click', () => laadUren(d.datum, knop));
+          dagenEl.append(knop);
+        }
+        if (!data.dagen.some((d: { totaal: number }) => d.totaal)) dagenEl.innerHTML = '<p>Er zijn de komende weken geen vrije momenten meer. Neem contact met ons op.</p>';
+      } catch (e) {
+        if ((e as Error).message !== 'niet actief') dagenEl.innerHTML = '<p class="formulier__fout">De vrije momenten konden niet geladen worden. Probeer het later opnieuw.</p>';
+      }
+    }
+
+    async function laadUren(datum: string, knop: HTMLButtonElement) {
+      dagenEl.querySelectorAll('.dagknop').forEach((k) => k.setAttribute('aria-pressed', String(k === knop)));
+      resetVanaf(2);
+      staat.datum = datum;
+      urenEl.innerHTML = '<p class="hint">Uren laden…</p>';
+      try {
+        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat, datum });
+        urenEl.innerHTML = `<p class="planner__dagtitel">${datumTekst(datum)}</p>`;
+        const rij = document.createElement('div');
+        rij.className = 'planner__urenrij';
+        for (const o of data.opties as Optie[]) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'uurknop' + (o.past ? '' : ' uurknop--deels');
+          b.textContent = uur(o.start);
+          b.setAttribute('aria-label', `${uur(o.start)}${o.past ? '' : ', past niet helemaal voor 18 uur'}`);
+          b.addEventListener('click', () => kiesUur(o, b));
+          rij.append(b);
+        }
+        urenEl.append(rij);
+        if (data.opties.some((o: Optie) => !o.past)) urenEl.insertAdjacentHTML('beforeend', '<p class="hint">Uren met een streepje passen niet helemaal voor 18 uur: dan kies je doorwerken of opsplitsen.</p>');
+      } catch { urenEl.innerHTML = '<p class="formulier__fout">De uren konden niet geladen worden.</p>'; }
+    }
+
+    function kiesUur(o: Optie, knop: HTMLButtonElement) {
+      urenEl.querySelectorAll('.uurknop').forEach((k) => k.setAttribute('aria-pressed', String(k === knop)));
+      staat.optie = o;
+      keuzeEl.hidden = o.past;
+      if (o.past) { staat.keuze = 'past'; return toonGegevens(); }
+      form.hidden = true;
+      const buiten = $<HTMLLabelElement>('[data-keuze="buiten"]', keuzeEl);
+      const split = $<HTMLLabelElement>('[data-keuze="split"]', keuzeEl);
+      buiten.hidden = !o.buiten;
+      split.hidden = !o.split;
+      if (o.buiten) $('.keuze__uitleg', buiten).textContent = ` Van ${uur(o.start)} tot ${uur(o.buiten.eind)} in één keer. Voor de ${duurUit(o.buiten.minutenNa18)} na 18 uur betaal je 200 % van het tarief.`;
+      if (o.split) $('.keuze__uitleg', split).innerHTML = ` Aan het gewone tarief, in ${o.split.length} delen:<br>${o.split.map(blokTekst).join('<br>')}`;
+      keuzeEl.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
+      const enige = [o.buiten && 'buiten', o.split && 'split'].filter(Boolean);
+      if (enige.length === 1) { (keuzeEl.querySelector(`input[value="${enige[0]}"]`) as HTMLInputElement).checked = true; staat.keuze = enige[0] as string; toonGegevens(); }
+    }
+
+    keuzeEl.addEventListener('change', (e) => { staat.keuze = (e.target as HTMLInputElement).value; toonGegevens(); });
+
+    function plan(): Blok[] {
+      const o = staat.optie!;
+      if (o.past) return [{ datum: staat.datum, start: o.start, eind: o.start + staat.minuten }];
+      if (staat.keuze === 'buiten' && o.buiten) return [{ datum: staat.datum, start: o.start, eind: o.buiten.eind, soort: 'buiten' }];
+      return o.split || [];
+    }
+
+    function toonGegevens() {
+      const dienst = dienstSel.selectedOptions[0].textContent!.replace(/ \(vanaf.*\)$/, '');
+      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(blokTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, 200 %)' : ''}`;
+      form.hidden = false;
+      zetStap(3);
+      form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    const veldFout = (naam: string, fout: boolean) => {
+      const invoer = form.querySelector(`[name="${naam}"]`)!;
+      const m = document.getElementById(`p-${naam}-fout`)!;
+      invoer.setAttribute('aria-invalid', String(fout));
+      m.hidden = !fout;
+      m.textContent = fout ? FOUTMELDINGEN[naam as keyof typeof FOUTMELDINGEN] : '';
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const v = (n: string) => String(fd.get(n) || '').trim();
+      const fouten = [
+        !v('naam') && 'naam',
+        !telefoonGeldig(v('telefoon')) && 'telefoon',
+        v('email') && !emailGeldig(v('email')) && 'email',
+        !v('gemeente') && 'gemeente',
+      ].filter(Boolean) as string[];
+      ['naam', 'telefoon', 'email', 'gemeente'].forEach((n) => veldFout(n, fouten.includes(n)));
+      const sv = $('.formulier__samenvatting', form);
+      sv.hidden = !fouten.length;
+      sv.textContent = fouten.length ? 'Kijk de velden met een melding na.' : '';
+      if (fouten.length) { (form.querySelector(`[name="${fouten[0]}"]`) as HTMLElement).focus(); return; }
+
+      const knop = $<HTMLButtonElement>('button[type=submit]', form);
+      const fout = $('.formulier__fout', form);
+      fout.hidden = true;
+      knop.disabled = true;
+      knop.textContent = 'Bezig met inplannen…';
+      try {
+        const body = { ...Object.fromEntries(fd), dienst: staat.dienst, formaat: staat.formaat, datum: staat.datum, start: staat.optie!.start, keuze: staat.keuze };
+        const res = await fetch('/api/boeken', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          $('.planner__klaarlijst', klaar).innerHTML = (data.blokken as Blok[]).map((b) => `<li>${blokTekst(b)}${b.soort === 'buiten' ? ' (deels na 18 uur)' : ''}</li>`).join('');
+          planner.querySelectorAll('.planner__blok, .planner__stappen').forEach((el) => ((el as HTMLElement).hidden = true));
+          klaar.hidden = false;
+          klaar.focus();
+          return;
+        }
+        if (res.status === 409) {
+          fout.textContent = 'Dit moment is net door iemand anders geboekt. Kies een ander moment.';
+          fout.hidden = false;
+          const actief = dagenEl.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+          if (actief) laadUren(staat.datum, actief);
+        } else if (Array.isArray(data.fouten)) {
+          data.fouten.forEach((n: string) => document.getElementById(`p-${n}-fout`) && veldFout(n, true));
+          fout.textContent = 'Kijk de velden met een melding na.';
+          fout.hidden = false;
+        } else { fout.textContent = 'Het inplannen is niet gelukt. Probeer het opnieuw.'; fout.hidden = false; }
+      } catch { fout.textContent = 'Het inplannen is niet gelukt. Controleer je verbinding en probeer opnieuw.'; fout.hidden = false; }
+      knop.disabled = false;
+      knop.textContent = 'Bevestig mijn afspraak';
+    });
+
+    dienstSel.addEventListener('change', laadDagen);
+    formaatSel.addEventListener('change', laadDagen);
+
+    // Start: planner tonen als de database werkt, anders het gewone aanvraagformulier.
+    fetch('/api/beschikbaarheid?dienst=exterieur-handwas', { headers: { Accept: 'application/json' } })
+      .then((r) => {
+        if (!r.ok) return valTerug();
+        planner.hidden = false;
+        if (aanvraag) aanvraag.hidden = true;
+        const gevraagd = new URLSearchParams(location.search).get('dienst');
+        if (gevraagd && [...dienstSel.options].some((o) => o.value === gevraagd)) { dienstSel.value = gevraagd; laadDagen(); }
+      })
+      .catch(valTerug);
+  }
+</script>
+
+<style is:global>
+  html.js #aanvraag[data-wacht] { display: none; }
+  .planner { display: grid; gap: 2rem; max-width: 48rem; }
+  .planner h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+  .planner__stappen { list-style: none; padding: 0; margin: 0; display: flex; gap: 0.5rem; max-width: none; counter-reset: s; }
+  .planner__stappen li { counter-increment: s; flex: 1; padding: 0.5rem 0.75rem; border-radius: 999px; background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-weight: 700; font-size: 0.9rem; text-align: center; }
+  .planner__stappen li::before { content: counter(s) '. '; }
+  .planner__stappen li.is-actief { background: var(--kleur-accent); color: #fff; }
+  .planner__blok { background: var(--kleur-wit); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 0 1px 2px rgba(15,21,18,.06), 0 8px 24px rgba(15,21,18,.05); }
+  .planner__blok > :last-child { margin-bottom: 0; }
+  .planner__duur { margin: 1rem 0 0; font-weight: 600; color: var(--kleur-accent); }
+  .planner .raster-velden { display: grid; gap: 1.25rem; }
+  @media (min-width: 40em) { .raster-velden { grid-template-columns: 1fr 1fr; } }
+  .planner .veld { display: flex; flex-direction: column; gap: 0.35rem; }
+  .planner label { font-weight: 700; font-size: 0.95rem; }
+  .planner .verplicht { font-weight: 400; color: var(--kleur-accent-2); }
+  .planner .hint { font-size: 0.95rem; color: var(--kleur-tekst-zacht); font-weight: 400; }
+  .planner input, .planner select, .planner textarea { font: inherit; font-size: max(1rem, 17px); color: var(--kleur-tekst); background: var(--kleur-wit); border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein); padding: 0.7rem 0.9rem; min-height: 3.1rem; width: 100%; }
+  .planner input:focus-visible, .planner select:focus-visible, .planner textarea:focus-visible { outline: 3px solid var(--kleur-focus); outline-offset: 1px; }
+  .planner [aria-invalid='true'] { border-color: var(--kleur-accent-2); border-width: 2px; }
+  .planner__dagen { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0.1rem 0.75rem; scroll-snap-type: x proximity; }
+  .planner .dagknop { flex: 0 0 4.4rem; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.6rem 0.25rem; border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein); background: var(--kleur-wit); font: inherit; font-size: 0.8rem; color: var(--kleur-tekst-zacht); cursor: pointer; }
+  .planner .dagknop b { font-size: 1.35rem; color: var(--kleur-tekst); line-height: 1.1; }
+  .planner .dagknop:hover { border-color: var(--kleur-accent); }
+  .planner .dagknop[aria-pressed='true'] { background: var(--kleur-accent); border-color: var(--kleur-accent); color: #fff; }
+  .planner .dagknop[aria-pressed='true'] b { color: #fff; }
+  .planner .dagknop:disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+  .planner .dagknop--deels { border-style: dashed; }
+  .planner__dagtitel { font-weight: 700; margin: 1rem 0 0.5rem; }
+  .planner__urenrij { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0.5rem; }
+  .planner .uurknop { min-height: 2.9rem; border: 1.5px solid var(--kleur-accent); border-radius: 999px; background: var(--kleur-wit); color: var(--kleur-accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .planner .uurknop:hover { background: var(--kleur-vlak); }
+  .planner .uurknop--deels { border-style: dashed; color: var(--kleur-tekst-zacht); }
+  .planner .uurknop[aria-pressed='true'] { background: var(--kleur-accent); color: #fff; border-style: solid; }
+  .planner__keuze { border: 0; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.75rem; }
+  .planner__keuze legend { font-weight: 700; margin-bottom: 0.75rem; }
+  .planner .keuzekaart { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem; border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein); cursor: pointer; font-weight: 400; }
+  .planner .keuzekaart:has(input:checked) { border-color: var(--kleur-accent); box-shadow: 0 0 0 1px var(--kleur-accent); background: #f3f8f5; }
+  .planner .keuzekaart input { width: 1.25rem; height: 1.25rem; min-height: 0; margin-top: 0.2rem; accent-color: var(--kleur-accent); }
+  .planner .keuze__uitleg { display: block; color: var(--kleur-tekst-zacht); font-size: 0.95rem; margin-top: 0.2rem; }
+  .planner .formulier { display: grid; gap: 1.25rem; }
+  .planner .formulier p { margin: 0; }
+  .planner__samenvatting { padding: 0.9rem 1rem; background: #f3f8f5; border-left: 4px solid var(--kleur-accent); border-radius: 6px; }
+  .planner .veld__fout { font-weight: 600; color: var(--kleur-accent-2); }
+  .planner .veld__fout::before { content: '⚠ '; }
+  .planner .formulier__samenvatting, .planner .formulier__fout { padding: 1rem 1.25rem; border-left: 4px solid var(--kleur-accent-2); background: #f6e9e7; }
+  .planner .formulier__privacy { font-size: 0.95rem; color: var(--kleur-tekst-zacht); }
+  .planner .formulier .knop { justify-self: start; }
+  @media (max-width: 47.99em) { .formulier .knop { justify-self: stretch; } }
+  .planner .lokaas { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .planner__klaar { background: var(--kleur-wit); border-radius: var(--radius); padding: 2rem; border-top: 4px solid var(--kleur-accent); }
+  .planner__klaar:focus { outline: none; }
+
+  .planner > * { min-width: 0; }
+</style>

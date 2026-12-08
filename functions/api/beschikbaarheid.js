@@ -1,0 +1,33 @@
+/**
+ * GET /api/beschikbaarheid?dienst=polijsten&formaat=suv            → { minuten, dagen: [{ datum, past, totaal }] }
+ * GET /api/beschikbaarheid?dienst=polijsten&formaat=suv&datum=…    → { minuten, datum, opties: [...] }
+ * Vereist de D1-binding "DB". Zonder database: 503, en de site toont het gewone aanvraagformulier.
+ */
+import { PLANNING, duurVan, boekbareDagen, mogelijkheden, vandaagInBelgie, plusDagen, isGeldigeDatum } from '../../src/lib/planning.js';
+import { bezetteBlokken } from '../../src/lib/boekingen.js';
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return json({ fout: 'planner-niet-actief' }, 503);
+  const url = new URL(request.url);
+  const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '');
+  if (!minuten) return json({ fout: 'onbekende-dienst' }, 400);
+
+  const dagen = boekbareDagen(vandaagInBelgie());
+  const laatste = plusDagen(dagen.at(-1), 10); // ruimte voor opgesplitste beurten
+  const bezet = await bezetteBlokken(env.DB, dagen[0], laatste);
+
+  const datum = url.searchParams.get('datum');
+  if (datum) {
+    if (!isGeldigeDatum(datum) || !dagen.includes(datum)) return json({ fout: 'ongeldige-datum' }, 400);
+    return json({ minuten, datum, opties: mogelijkheden(datum, minuten, bezet, PLANNING) });
+  }
+  return json({
+    minuten,
+    dagen: dagen.map((d) => {
+      const o = mogelijkheden(d, minuten, bezet, PLANNING);
+      return { datum: d, past: o.filter((x) => x.past).length, totaal: o.length };
+    }),
+  });
+}

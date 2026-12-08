@@ -1,0 +1,69 @@
+/**
+ * POST /api/boeken (JSON). Plant een afspraak meteen in en stuurt mails (als Resend ingesteld is).
+ * Velden: dienst, formaat, datum, start (minuten), keuze ('past' | 'buiten' | 'split'), naam, telefoon,
+ * email, gemeente, wagen, water_stroom, boodschap, website (lokaasveld tegen spam).
+ */
+import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen, KEUZES_PLANNING } from '../../src/lib/planning.js';
+import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
+import { bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailNaarKlant, maakIcs, dienstNaam } from '../../src/lib/boekingen.js';
+import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+export async function onRequestPost({ request, env }) {
+  const herkomst = request.headers.get('Origin');
+  if (herkomst && herkomst !== new URL(request.url).origin) return new Response('Forbidden', { status: 403 });
+  if (!env.DB) return json({ ok: false, fout: 'planner-niet-actief' }, 503);
+
+  let invoer;
+  try { invoer = await request.json(); } catch { return json({ ok: false, fout: 'ongeldig' }, 400); }
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(invoer)) if (typeof v === 'string') fd.append(k, v);
+  const g = leesFormulier(fd);
+  if (isSpam(g)) return json({ ok: true, blokken: [] });
+
+  // Contactgegevens en keuzes controleren (datum en dagdeel komen hier uit de planner).
+  const fouten = controleer({ ...g, datum: '', dagdeel: '' }).filter((f) => f !== 'dienst');
+  const minuten = duurVan(g.dienst, g.formaat);
+  if (!minuten) fouten.push('dienst');
+  if (fouten.length) return json({ ok: false, fouten }, 400);
+
+  const datum = String(invoer.datum || '');
+  const start = Number(invoer.start);
+  const keuze = KEUZES_PLANNING.includes(invoer.keuze) ? invoer.keuze : 'past';
+  const dagen = boekbareDagen(vandaagInBelgie());
+  if (!dagen.includes(datum) || !Number.isInteger(start)) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
+
+  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 14));
+  const blokken = maakPlan({ datum, start, keuze, minuten }, bezet, PLANNING);
+  if (!blokken) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
+
+  const groep = await slaBoekingOp(env.DB, g, blokken);
+  if (await heeftOverlap(env.DB, groep, PLANNING.buffer)) {
+    await verwijderGroep(env.DB, groep);
+    return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
+  }
+
+  // Mails: een fout hierbij maakt de boeking niet ongedaan.
+  if (mailIngesteld(env)) {
+    const team = mailNaarTeam(g, blokken);
+    const ics = maakIcs(blokken.map((b, i) => ({
+      uid: `${groep}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: b.eind,
+      titel: `APEX Detailing: ${dienstNaam(g.dienst)}`, plaats: g.gemeente,
+    })));
+    const taken = [stuurMail(env, { to: [env.MAIL_TO], subject: team.onderwerp, text: team.tekst, ...(g.email ? { reply_to: g.email } : {}) })];
+    if (g.email) {
+      const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: env.TELEFOON || '' });
+      taken.push(stuurMail(env, {
+        to: [g.email], subject: klant.onderwerp, text: klant.tekst, reply_to: env.MAIL_TO,
+        attachments: [{ filename: 'afspraak.ics', content: base64(ics) }],
+      }));
+    }
+    const resultaten = await Promise.allSettled(taken);
+    for (const r of resultaten) if (r.status === 'rejected') console.error('Mail niet verstuurd:', r.reason instanceof Error ? r.reason.message : 'onbekend');
+  }
+
+  return json({ ok: true, blokken });
+}
+
+export const onRequest = () => new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });

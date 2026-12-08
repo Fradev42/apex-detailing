@@ -18,7 +18,7 @@ const jaar = new Date().getFullYear();
           {telHref && <><a href={telHref}>{site.telefoon.weergave}</a><br /></>}
           {whatsappHref && <><a href={whatsappHref} rel="noopener">WhatsApp</a><br /></>}
           {mailHref && <><a href={mailHref}>{site.email}</a><br /></>}
-          <a href="/afspraak/">Afspraak aanvragen</a><br />
+          <a href="/afspraak/">Plan je beurt online</a><br />
           {site.werkurenTekst}
         </address>
         {site.profielen.length > 0 && <p>{site.profielen.map((p, i) => <>{i > 0 && ' · '}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
@@ -33,7 +33,7 @@ const jaar = new Date().getFullYear();
         <h2 class="sitefooter__kop" style="margin-top:1.5rem">Meer</h2>
         <ul>
           {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
-          <li><a href="/afspraak/">Afspraak aanvragen</a></li>
+          <li><a href="/afspraak/">Plan je beurt</a></li>
           <li><a href="/privacy/">Privacyverklaring</a></li>
         </ul>
       </nav>

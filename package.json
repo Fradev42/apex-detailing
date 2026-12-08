@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node tests/afspraak.test.mjs",
+    "test": "node tests/afspraak.test.mjs && node tests/planning.test.mjs",
     "dev:functions": "npm run build && wrangler pages dev dist --binding MAIL_DRYRUN=1"
   },
   "dependencies": {
