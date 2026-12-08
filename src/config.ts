@@ -11,8 +11,14 @@ export const site = {
   naam: 'APEX Detailing',
   baseline: 'Mobiele autopoets en polijstwerk',
 
-  /** PLAATSHOUDER: domein nog niet gekozen of geregistreerd. De enige plek waar het domein staat. */
-  url: 'https://www.apexdetailing.be',
+  /**
+   * Hoofdadres van de site: canonical-links, sitemap, robots.txt, schema.org en deelafbeeldingen gebruiken dit.
+   * Wisselen kan zonder code: zet in Cloudflare Pages (Settings > Variables and Secrets, Production)
+   * de variabele SITE_URL, bv. https://www.apexdetailing.be, en start een nieuwe deploy.
+   * Zonder SITE_URL geldt de waarde hieronder. Zie TODO-LIVEGANG.md, "Domein".
+   * PLAATSHOUDER: apexdetailing.be is nog niet geregistreerd.
+   */
+  url: ((globalThis as any).process?.env?.SITE_URL || 'https://www.apexdetailing.be').trim().replace(/\/+$/, ''),
 
   /**
    * Nog leeg (Simon, 8 december 2026). LEEG = de knoppen en vermeldingen verdwijnen vanzelf;
@@ -82,6 +88,12 @@ export const formulier = {
  * Voorbeeld: { citaat: '…', naam: 'Lies D.', plaats: 'Roeselare', dienst: 'Interieurreiniging' }
  */
 export const reviews: { citaat: string; naam: string; plaats: string; dienst: string }[] = [];
+
+/**
+ * Zet op true zodra /realisaties/ echte voor-en-na-foto's heeft. Tot dan staat de pagina op noindex
+ * en ontbreekt ze in de sitemap, zodat Google geen lege pagina indexeert.
+ */
+export const realisatiesKlaar = false;
 
 export const menu = [
   { href: '/diensten/', label: 'Diensten' },

@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
-import { site } from '../config';
+import { site, realisatiesKlaar } from '../config';
 import { diensten } from '../data/diensten';
 import { steden } from '../data/steden';
 import { tips } from '../data/tips';
 
 const paginas = [
   '/', '/diensten/', ...diensten.map((d) => `/diensten/${d.slug}/`), '/prijzen/',
-  '/werkgebied/', ...steden.map((s) => `/werkgebied/${s.slug}/`), '/tips/', ...tips.map((t) => `/tips/${t.slug}/`), '/realisaties/', '/over-ons/', '/afspraak/', '/privacy/',
+  '/werkgebied/', ...steden.map((s) => `/werkgebied/${s.slug}/`), '/tips/', ...tips.map((t) => `/tips/${t.slug}/`), ...(realisatiesKlaar ? ['/realisaties/'] : []), '/over-ons/', '/afspraak/', '/privacy/',
 ];
 
 export const GET: APIRoute = () => {

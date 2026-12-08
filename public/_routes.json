@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/_astro/*", "/fonts/*", "/logo/*", "/beheer/beheer.css", "/beheer/beheer.js", "/favicon.svg", "/apple-touch-icon.png"]
+  "exclude": ["/_astro/*", "/fonts/*", "/logo/*", "/deel/*", "/beheer/beheer.css", "/beheer/beheer.js", "/favicon.svg", "/apple-touch-icon.png"]
 }
