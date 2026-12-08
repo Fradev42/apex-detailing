@@ -22,7 +22,7 @@ import { algemeneVragen } from '../data/vragen';
         <thead><tr><th scope="col">Dienst</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
         <tbody>
           {diensten.map((d) => (
-            <tr>
+            <tr data-onderdeel={`dienst:${d.slug}`}>
               <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
               <td class="duur">{d.duur}</td>
               <td class="bedrag">{euro(d.vanaf)}</td>

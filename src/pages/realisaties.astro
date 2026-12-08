@@ -26,7 +26,7 @@ const voorbeelden = [
     <div class="wrap">
       <ul class="kaarten" style="margin-top:0">
         {voorbeelden.map((v) => (
-          <li class="kaart">
+          <li class="kaart" data-onderdeel={`dienst:${v.dienst.slug}`}>
             <figure class="voorna">
               <div class="voorna__vak"><span><strong>Voor</strong>Foto volgt</span></div>
               <div class="voorna__vak"><span><strong>Na</strong>Foto volgt</span></div>

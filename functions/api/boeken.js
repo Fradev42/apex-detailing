@@ -6,6 +6,7 @@
 import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen, KEUZES_PLANNING } from '../../src/lib/planning.js';
 import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
 import { bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailNaarKlant, klantIcs } from '../../src/lib/boekingen.js';
+import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -25,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   // Contactgegevens en keuzes controleren (datum en dagdeel komen hier uit de planner).
   const fouten = controleer({ ...g, datum: '', dagdeel: '' }).filter((f) => f !== 'dienst');
   const minuten = duurVan(g.dienst, g.formaat);
-  if (!minuten) fouten.push('dienst');
+  if (!minuten || dienstUit(await uitgeschakeld(env.DB), g.dienst)) fouten.push('dienst');
   if (fouten.length) return json({ ok: false, fouten }, 400);
 
   const datum = String(invoer.datum || '');

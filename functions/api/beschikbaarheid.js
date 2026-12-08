@@ -5,6 +5,7 @@
  */
 import { PLANNING, duurVan, boekbareDagen, mogelijkheden, vandaagInBelgie, plusDagen, isGeldigeDatum } from '../../src/lib/planning.js';
 import { bezetteBlokken } from '../../src/lib/boekingen.js';
+import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -12,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ fout: 'planner-niet-actief' }, 503);
   const url = new URL(request.url);
   const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '');
-  if (!minuten) return json({ fout: 'onbekende-dienst' }, 400);
+  if (!minuten || dienstUit(await uitgeschakeld(env.DB), url.searchParams.get('dienst'))) return json({ fout: 'onbekende-dienst' }, 400);
 
   const dagen = boekbareDagen(vandaagInBelgie());
   const laatste = plusDagen(dagen.at(-1), 10); // ruimte voor opgesplitste beurten

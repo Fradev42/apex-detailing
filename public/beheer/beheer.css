@@ -142,3 +142,22 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
   .gegevens { grid-template-columns: 1fr; gap: 0.1rem; }
   .gegevens dd { margin-bottom: 0.5rem; }
 }
+
+/* Onderdelen: schakelaars */
+.intro { max-width: 60ch; margin: 0.5rem 0 1.5rem; }
+.schakels { display: grid; gap: 1rem; max-width: 46rem; }
+.schakels ul { list-style: none; margin: 0; padding: 0; }
+.schakels.is-auto .opslaan { display: none; }
+.schakel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--lijn); }
+.schakel:first-child { border-top: 0; }
+.schakel__label { display: flex; align-items: center; gap: 0.9rem; cursor: pointer; font-size: 1rem; }
+.schakel__label input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.schakel__baan { flex: none; width: 3.1rem; height: 1.8rem; border-radius: 999px; background: var(--lijn-sterk); position: relative; transition: background 0.15s; }
+.schakel__baan::after { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.15s; }
+.schakel__label input:checked + .schakel__baan { background: var(--accent); }
+.schakel__label input:checked + .schakel__baan::after { transform: translateX(1.3rem); background: var(--mint); }
+.schakel__label input:focus-visible + .schakel__baan { outline: 3px solid var(--bordeaux); outline-offset: 3px; }
+.schakel__tekst { display: grid; line-height: 1.3; }
+.schakel__tekst .zacht { font-size: 0.85rem; }
+.schakel__link { font-size: 0.9rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .schakel__baan, .schakel__baan::after { transition: none; } }

@@ -6,7 +6,8 @@
 import { zorgVoorSchema } from '../../src/lib/boekingen.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
-import { weekPagina, boekingPagina, nietGevonden, maandagVan } from '../../src/lib/beheer.js';
+import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina } from '../../src/lib/beheer.js';
+import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
 
 function toegestaan(request, env) {
   if (!env.BEHEER_WACHTWOORD) return false;
@@ -41,6 +42,12 @@ async function verwerk(request, env) {
   const actie = String(f.get('actie') || '');
   const groep = String(f.get('groep') || '');
   const db = env.DB;
+
+  if (actie === 'onderdelen') {
+    const aan = new Set(f.getAll('aan').map(String));
+    await zetUitgeschakeld(db, ONDERDELEN.filter((o) => !aan.has(o.id)).map((o) => o.id));
+    return terug(new URL('/beheer/?onderdelen', request.url), 'opgeslagen');
+  }
 
   if (actie === 'blokkeer') {
     const datum = String(f.get('datum') || ''), van = Number(f.get('van')), tot = Number(f.get('tot'));
@@ -90,6 +97,7 @@ export async function onRequest({ request, env }) {
 
   const url = new URL(request.url);
   const m = url.searchParams.get('m') || '';
+  if (url.searchParams.has('onderdelen')) return html(onderdelenPagina({ uit: await uitgeschakeld(env.DB, { vers: true }), m }));
   const groep = url.searchParams.get('boeking');
   if (groep !== null) {
     if (!isBoekingId(groep)) return html(nietGevonden(), 404);

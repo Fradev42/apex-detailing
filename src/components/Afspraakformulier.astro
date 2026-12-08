@@ -19,7 +19,7 @@ const { dienst = '' } = Astro.props;
       <label for="dienst">Dienst <span class="verplicht">(verplicht)</span></label>
       <select id="dienst" name="dienst" required aria-describedby="dienst-fout">
         <option value="">Maak een keuze</option>
-        {Object.entries(DIENSTEN).map(([waarde, label]) => <option value={waarde} selected={waarde === dienst}>{label}</option>)}
+        {Object.entries(DIENSTEN).map(([waarde, label]) => <option value={waarde} data-onderdeel={waarde === 'advies' ? undefined : `dienst:${waarde}`} selected={waarde === dienst}>{label}</option>)}
       </select>
       <p class="veld__fout" id="dienst-fout" hidden></p>
     </div>

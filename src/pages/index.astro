@@ -45,7 +45,7 @@ const review = reviews[0];
         <h2>Populair</h2>
         <ul>
           {[diensten[0], diensten[1], diensten[2], diensten[3]].map((d) => (
-            <li><a href={`/diensten/${d.slug}/`}>{d.titel}</a><span>vanaf <b>{euro(d.vanaf)}</b></span></li>
+            <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a><span>vanaf <b>{euro(d.vanaf)}</b></span></li>
           ))}
         </ul>
         <p>Incl. btw, middelgrote personenwagen. Kies zelf je moment.</p>

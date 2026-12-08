@@ -5,6 +5,7 @@
  */
 import { uur, datumTekst, weekdag, plusDagen, PLANNING } from './planning.js';
 import { dienstNaam } from './boekingen.js';
+import { ONDERDELEN } from './onderdelen.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -20,6 +21,7 @@ export const MELDINGEN = {
   vrijgegeven: 'Het moment is weer vrij.',
   conflict: 'Dat moment overlapt met een andere boeking of blokkering. Vink "toch verplaatsen" aan als dat de bedoeling is.',
   ongeldig: 'Controleer de datum en de uren.',
+  opgeslagen: 'Opgeslagen. De website is meteen aangepast.',
 };
 
 /** Maandag van de week van een datum. */
@@ -47,10 +49,10 @@ function kop(titel) {
   return `<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titel)} | APEX Detailing beheer</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/beheer/beheer.css"></head><body>
+<link rel="stylesheet" href="/beheer/beheer.css"><script src="/beheer/beheer.js" defer></script></head><body>
 <header class="balk"><div class="balk__in">
   <a class="merk" href="/beheer/"><img src="/logo/icoon.svg" alt="" width="36" height="36"><span><b>APEX</b> <small>BEHEER</small></span></a>
-  <nav><a href="/beheer/">Planning</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
+  <nav><a href="/beheer/">Planning</a><a href="/beheer/?onderdelen">Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
 </div></header><main class="inhoud">`;
 }
 const voet = '</main></body></html>';
@@ -225,3 +227,35 @@ export function boekingPagina({ rijen, m = '' }) {
 }
 
 export const nietGevonden = () => `${kop('Niet gevonden')}<h1>Boeking niet gevonden</h1><p><a href="/beheer/">Terug naar de planning</a></p>${voet}`;
+
+/** Schakelaars om de pagina Realisaties en elke dienst aan of uit te zetten. */
+export function onderdelenPagina({ uit, m = '' }) {
+  const schakelaar = (o) => {
+    const aan = !uit.includes(o.id);
+    return `<li class="schakel">
+      <label class="schakel__label">
+        <input type="checkbox" role="switch" name="aan" value="${esc(o.id)}"${aan ? ' checked' : ''}>
+        <span class="schakel__baan" aria-hidden="true"></span>
+        <span class="schakel__tekst"><b>${esc(o.label)}</b><span class="zacht">${aan ? 'Zichtbaar op de site' : 'Verborgen'}</span></span>
+      </label>
+      <a class="schakel__link" href="${esc(o.pad)}" target="_blank" rel="noopener">Bekijk</a>
+    </li>`;
+  };
+  const paginas = ONDERDELEN.filter((o) => o.soort === 'pagina');
+  const diensten = ONDERDELEN.filter((o) => o.soort === 'dienst');
+  const alleDienstenUit = diensten.every((o) => uit.includes(o.id));
+  return `${kop('Onderdelen')}
+  ${melding(m)}
+  <p class="bovenschrift">Website</p><h1>Onderdelen</h1>
+  <p class="intro zacht">Zet een pagina of dienst uit om ze meteen overal van de site te halen: menu, startpagina, prijzen, planner en zoekmachines. Zet je ze weer aan, dan staat alles terug zoals het was.</p>
+  ${alleDienstenUit ? '<p class="melding melding--fout">Alle diensten staan uit: klanten kunnen niets boeken.</p>' : ''}
+  <form method="post" class="schakels" data-auto>
+    <input type="hidden" name="actie" value="onderdelen">
+    <section class="kaart"><h2>Pagina's</h2><ul>${paginas.map(schakelaar).join('')}</ul></section>
+    <section class="kaart"><h2>Diensten</h2>
+      <p class="zacht">Een uitgeschakelde dienst kan niet meer geboekt worden. Bestaande boekingen blijven staan.</p>
+      <ul>${diensten.map(schakelaar).join('')}</ul></section>
+    <button class="knop opslaan">Opslaan</button>
+  </form>
+  ${voet}`;
+}

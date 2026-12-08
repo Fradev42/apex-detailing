@@ -16,7 +16,7 @@ import { prijzen, site, telHref, euro } from '../config';
         <label for="p-dienst">Dienst</label>
         <select id="p-dienst">
           <option value="">Maak een keuze</option>
-          {diensten.map((d) => <option value={d.slug}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
+          {diensten.map((d) => <option value={d.slug} data-onderdeel={`dienst:${d.slug}`}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
         </select>
       </div>
       <div class="veld">

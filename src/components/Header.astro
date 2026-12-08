@@ -18,7 +18,7 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
     <nav id="hoofdmenu" class="hoofdmenu" aria-label="Hoofdmenu">
       <ul>
         {menu.map((item) => (
-          <li>
+          <li data-onderdeel={item.href === '/realisaties/' ? 'realisaties' : undefined}>
             <a href={item.href} aria-current={isHuidig(item.href) ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}

@@ -25,14 +25,14 @@ const jaar = new Date().getFullYear();
       </div>
       <nav aria-label="Diensten">
         <h2 class="sitefooter__kop">Diensten</h2>
-        <ul>{diensten.map((d) => <li><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}</ul>
+        <ul>{diensten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}</ul>
       </nav>
       <nav aria-label="Voettekst">
         <h2 class="sitefooter__kop">Werkgebied</h2>
         <ul>{steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
         <h2 class="sitefooter__kop" style="margin-top:1.5rem">Meer</h2>
         <ul>
-          {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li data-onderdeel={i.href === '/realisaties/' ? 'realisaties' : undefined}><a href={i.href}>{i.label}</a></li>)}
           <li><a href="/afspraak/">Plan je beurt</a></li>
           <li><a href="/privacy/">Privacyverklaring</a></li>
         </ul>

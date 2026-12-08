@@ -12,6 +12,7 @@
  *   MAIL_BEVESTIGING = "1"     ook een korte bevestiging sturen naar de aanvrager, als die een e-mailadres opgaf
  *   MAIL_DRYRUN = "1"          alleen voor lokaal testen: niets versturen, wel "gelukt" antwoorden
  */
+import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { leesFormulier, controleer, isSpam, bouwEmail, bouwBevestiging, FOUTMELDINGEN } from '../../src/lib/afspraak-logica.js';
 
 const BEDANKT = '/afspraak/bedankt/';
@@ -87,6 +88,7 @@ export async function onRequestPost({ request, env }) {
   if (isSpam(gegevens)) return antwoord(request, env, { ok: true, status: 200 });
 
   const fouten = controleer(gegevens);
+  if (!fouten.includes('dienst') && dienstUit(await uitgeschakeld(env.DB), gegevens.dienst)) fouten.push('dienst');
   if (fouten.length) return antwoord(request, env, { ok: false, fouten, status: 400 });
 
   try {
