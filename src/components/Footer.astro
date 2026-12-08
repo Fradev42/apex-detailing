@@ -1,0 +1,58 @@
+---
+import { site, telHref, mailHref, whatsappHref, menu, zetelTekst, zustermerk } from '../config';
+import { diensten } from '../data/diensten';
+import { steden } from '../data/steden';
+const jaar = new Date().getFullYear();
+---
+<footer class="sitefooter">
+  <div class="wrap">
+    <div class="sitefooter__raster">
+      <div>
+        <p class="sitefooter__naam">{site.naam}</p>
+        <p>{site.baseline} bij u thuis of op het werk, in {site.regioTekst}.</p>
+        <p>Een merk van hetzelfde team als <a href={zustermerk.url}>{zustermerk.naam}</a>.</p>
+      </div>
+      <div>
+        <h2 class="sitefooter__kop">Contact</h2>
+        <address>
+          <a href={telHref}>{site.telefoon.weergave}</a><br />
+          {whatsappHref && <><a href={whatsappHref} rel="noopener">WhatsApp</a><br /></>}
+          <a href={mailHref}>{site.email}</a><br />
+          {site.werkurenTekst}
+        </address>
+        {site.profielen.length > 0 && <p>{site.profielen.map((p, i) => <>{i > 0 && ' · '}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
+      </div>
+      <nav aria-label="Diensten">
+        <h2 class="sitefooter__kop">Diensten</h2>
+        <ul>{diensten.map((d) => <li><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Voettekst">
+        <h2 class="sitefooter__kop">Werkgebied</h2>
+        <ul>{steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
+        <h2 class="sitefooter__kop" style="margin-top:1.5rem">Meer</h2>
+        <ul>
+          {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href="/afspraak/">Afspraak aanvragen</a></li>
+          <li><a href="/privacy/">Privacyverklaring</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="sitefooter__klein">
+      © {jaar} {site.naam} is een handelsnaam van {site.juridischeNaam}, maatschappelijke zetel {zetelTekst} · Ondernemingsnummer {site.btwNummer} · {site.rpr} · Deze website gebruikt geen cookies.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .sitefooter { background: var(--kleur-vlak); color: var(--kleur-tekst); border-top: 1px solid var(--kleur-lijn); padding-block: 3.5rem 2rem; font-size: 1rem; }
+  .sitefooter a { color: var(--kleur-accent); }
+  .sitefooter a:hover { color: var(--kleur-accent-2); text-decoration-thickness: 2px; }
+  .sitefooter__raster { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
+  @media (min-width: 48em) { .sitefooter__raster { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+  .sitefooter__naam { font-family: var(--font-titel); font-size: 1.4rem; color: var(--kleur-accent); margin-bottom: 0.4rem; }
+  .sitefooter__kop { font-family: var(--font-tekst); font-size: 0.85rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kleur-accent-2); margin-bottom: 0.75rem; }
+  address { font-style: normal; line-height: 1.9; margin-bottom: 1rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a { display: inline-block; padding-block: 0.3rem; }
+  .sitefooter__klein { border-top: 1px solid var(--kleur-lijn); color: var(--kleur-tekst-zacht); padding-top: 1.5rem; margin: 0; max-width: none; font-size: 0.95rem; }
+</style>

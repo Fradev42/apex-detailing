@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, mailHref, zetelTekst } from '../config';
+---
+<Base title="Privacyverklaring" description={`Hoe ${site.naam} omgaat met uw persoonsgegevens.`}>
+  <section class="paginakop">
+    <div class="wrap"><h1>Privacyverklaring</h1></div>
+  </section>
+  <section class="sectie">
+    <div class="wrap">
+      <!-- PLAATSHOUDER: laten nalezen. Gebaseerd op de privacyverklaring van APEX Collection Care. -->
+      <h2>Wie zijn wij?</h2>
+      <p>{site.naam} is een handelsnaam van {site.juridischeNaam}, {zetelTekst}, ondernemingsnummer {site.btwNummer}. Vragen over uw gegevens? Mail naar <a href={mailHref}>{site.email}</a>.</p>
+      <h2>Welke gegevens en waarom?</h2>
+      <p>Als u het afspraakformulier invult, ontvangen we uw naam, telefoonnummer, gemeente, en wat u verder invult (e-mailadres, wagen, voorkeursdatum, boodschap). We gebruiken die gegevens enkel om uw afspraak te regelen, u een prijs te geven en daarna te factureren.</p>
+      <p>Het formulier wordt als e-mail naar ons doorgestuurd via de e-maildienst Resend. De website zelf bewaart niets.</p>
+      <h2>Hoe lang?</h2>
+      <p>Aanvragen zonder afspraak wissen we na hooguit 12 maanden. Facturen bewaren we zo lang als de wet vraagt (7 jaar).</p>
+      <h2>Cookies</h2>
+      <p>Deze website gebruikt geen cookies en geen statistieken die u volgen.</p>
+      <h2>Uw rechten</h2>
+      <p>U mag altijd vragen welke gegevens we van u hebben, ze laten verbeteren of laten wissen. Mail ons daarvoor. Bent u niet tevreden over ons antwoord, dan kunt u terecht bij de Gegevensbeschermingsautoriteit (<a href="https://www.gegevensbeschermingsautoriteit.be" rel="noopener">gegevensbeschermingsautoriteit.be</a>).</p>
+    </div>
+  </section>
+</Base>

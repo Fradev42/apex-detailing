@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Dienstkaart from '../components/Dienstkaart.astro';
+import AfspraakBlok from '../components/AfspraakBlok.astro';
+import Zustermerk from '../components/Zustermerk.astro';
+import Vragen from '../components/Vragen.astro';
+import { site, prijzen, reviews, telHref } from '../config';
+import { diensten } from '../data/diensten';
+import { steden } from '../data/steden';
+import { algemeneVragen } from '../data/vragen';
+const review = reviews[0];
+---
+<Base
+  title="mobiele autopoets aan huis in West-Vlaanderen"
+  description={`Uw wagen gepoetst, gepolijst of gecoat bij u thuis of op het werk. Mobiele detailing in Brugge, Kortrijk, Roeselare, Oostende en Gent. Vanaf € ${diensten[0].vanaf}.`}
+>
+  <section class="hero" aria-labelledby="hero-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Mobiele detailing · {site.regioTekst}</span>
+      <h1 id="hero-titel">Uw wagen weer als nieuw, gewoon bij u voor de deur</h1>
+      <p class="hero__sub">Handwas, interieur, polijsten en keramische coating. Wij komen naar u thuis of naar uw werk, met alles wat nodig is.</p>
+      <div class="knoppen">
+        <a class="knop knop--groot" href="/afspraak/">Afspraak aanvragen</a>
+        <a class="knop knop--groot knop--tweede" href="/prijzen/">Bekijk de prijzen</a>
+      </div>
+      <ul class="hero__punten">
+        <li>Bij u thuis of op het werk</li>
+        <li>Vaste prijzen vooraf</li>
+        <li>Hetzelfde team als APEX Collection Care</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="diensten-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Diensten</span>
+      <h2 id="diensten-titel">Wat mogen we voor uw wagen doen?</h2>
+      <p class="intro">Elke beurt met de hand, met professionele producten. U kent de prijs voor we beginnen.</p>
+      <ul class="kaarten kaarten--3">
+        {diensten.map((d) => <Dienstkaart dienst={d} />)}
+      </ul>
+      <p style="margin-top:1.5rem">Prijzen voor een middelgrote personenwagen, inclusief btw. <a href="/prijzen/">Alle prijzen en toeslagen</a></p>
+    </div>
+  </section>
+
+  <section class="sectie sectie--vlak" aria-labelledby="werkwijze-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Zo werkt het</span>
+      <h2 id="werkwijze-titel">In drie stappen een propere wagen</h2>
+      <ol class="stappen stappen--rij" style="margin-top: 2.5rem;">
+        <li>
+          <h3>U vraagt een afspraak aan</h3>
+          <p>Online in twee minuten, of via telefoon of WhatsApp. Stuur gerust een paar foto’s mee.</p>
+        </li>
+        <li>
+          <h3>Wij bevestigen moment en prijs</h3>
+          <p>Binnen één werkdag. Geen verrassingen achteraf: wat we afspreken, betaalt u.</p>
+        </li>
+        <li>
+          <h3>Wij komen naar u toe</h3>
+          <p>U geeft de sleutel en gaat verder met uw dag. Na afloop bekijken we samen het resultaat.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="waarom-titel">
+    <div class="wrap">
+      <h2 id="waarom-titel">Waarom APEX Detailing</h2>
+      <div class="raster raster--3" style="margin-top: 2rem;">
+        <div class="belofte">
+          <h3>U verliest geen tijd</h3>
+          <p>Geen rit naar de wasstraat, geen wachtrij. Wij werken terwijl u thuis bent, werkt of gewoon iets anders doet.</p>
+        </div>
+        <div class="belofte">
+          <h3>Zacht voor uw lak</h3>
+          <p>Geen borstels, geen hogedruk van dichtbij. Handwas met schone microvezel, zoals bij de duurste wagens die we verzorgen.</p>
+        </div>
+        <div class="belofte">
+          <h3>Eerlijke prijzen</h3>
+          <p>Vaste "vanaf"-prijzen en een uurtarief van € {prijzen.uurtarief.van} tot € {prijzen.uurtarief.tot}. Voor we beginnen kent u het totaal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {review && (
+    <section class="sectie sectie--vlak" aria-label="Wat klanten zeggen">
+      <div class="wrap">
+        <figure class="citaat">
+          <blockquote><p>“{review.citaat}”</p></blockquote>
+          <figcaption>{review.naam}, {review.plaats} · {review.dienst}</figcaption>
+        </figure>
+      </div>
+    </section>
+  )}
+
+  <section class="sectie sectie--vlak" aria-labelledby="werkgebied-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Werkgebied</span>
+      <h2 id="werkgebied-titel">Overal in West-Vlaanderen, en in Gent en omgeving</h2>
+      <p class="intro">We komen naar u toe. Staat uw gemeente er niet bij? <a href="/afspraak/">Vraag het gewoon</a> of <a href={telHref}>bel ons</a>.</p>
+      <ul class="stadlijst">
+        {steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Vragen vragen={algemeneVragen.slice(0, 4)} />
+  <Zustermerk />
+  <AfspraakBlok />
+</Base>

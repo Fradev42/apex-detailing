@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import AfspraakBlok from '../components/AfspraakBlok.astro';
+import { diensten } from '../data/diensten';
+/**
+ * PLAATSHOUDER: nog geen echte foto's. Zet foto's in src/assets/realisaties/ en vervang de vakken
+ * door <Image>. Per wagen een voor- en een na-foto, zelfde hoek en licht. Vraag de klant om toestemming
+ * en maak de nummerplaat onleesbaar.
+ */
+const voorbeelden = [
+  { wagen: 'Gezinswagen', plaats: 'Roeselare', dienst: diensten[1] },
+  { wagen: 'Donkere break', plaats: 'Brugge', dienst: diensten[3] },
+  { wagen: 'Leasewagen', plaats: 'Kortrijk', dienst: diensten[5] },
+  { wagen: 'Nieuwe SUV', plaats: 'Oostende', dienst: diensten[4] },
+];
+---
+<Base title="Realisaties: voor en na" description="Voor- en na-foto’s van wagens die we bij klanten thuis gereinigd, gepolijst en gecoat hebben in West- en Oost-Vlaanderen.">
+  <section class="paginakop">
+    <div class="wrap">
+      <span class="bovenschrift">Realisaties</span>
+      <h1>Voor en na</h1>
+      <p class="intro">Een greep uit wagens die we onder handen namen. Meer filmpjes en foto’s vindt u binnenkort op Instagram en TikTok.</p>
+    </div>
+  </section>
+  <section class="sectie">
+    <div class="wrap">
+      <ul class="kaarten" style="margin-top:0">
+        {voorbeelden.map((v) => (
+          <li class="kaart">
+            <figure class="voorna">
+              <div class="voorna__vak"><span><strong>Voor</strong>Foto volgt</span></div>
+              <div class="voorna__vak"><span><strong>Na</strong>Foto volgt</span></div>
+              <figcaption><a href={`/diensten/${v.dienst.slug}/`}>{v.dienst.titel}</a> · {v.wagen}, {v.plaats}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <AfspraakBlok />
+</Base>

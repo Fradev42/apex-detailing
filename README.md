@@ -1,0 +1,35 @@
+# APEX Detailing: website
+
+Website van **APEX Detailing**, de mobiele detailingtak van het team achter APEX Collection Care (Frades BV).
+Handwas, interieurreiniging, polijsten en keramische coating bij de klant thuis of op het werk, in West- en Oost-Vlaanderen.
+
+Zelfde techniek en stijl als www.apexcollectioncare.be: **Astro** (statische HTML), **Cloudflare Pages**, en een
+afspraakformulier dat via een **Pages Function** en **Resend** als e-mail binnenkomt. Geen cookies, geen database.
+
+## Waar staat wat
+
+| Wat | Bestand |
+|---|---|
+| Bedrijfsgegevens, prijzen, uurtarief, toeslagen, WhatsApp, reviews | `src/config.ts` |
+| Diensten (tekst, inbegrepen, vanaf-prijs, vragen) | `src/data/diensten.ts` |
+| Stadspagina's (Brugge, Kortrijk, Roeselare, Oostende, Gent) | `src/data/steden.ts` |
+| Algemene vragen | `src/data/vragen.ts` |
+| Afspraakformulier (pagina, controle, e-mail) | `src/components/Afspraakformulier.astro`, `src/lib/afspraak-logica.js`, `functions/api/afspraak.js` |
+| Kleuren en typografie | `src/styles/global.css`, `DESIGN.md` |
+
+Een dienst of stad toevoegen = een blok toevoegen in het databestand. De pagina, de menu's in de footer en de sitemap volgen vanzelf.
+Voeg een nieuwe dienst ook toe aan `DIENSTEN` in `src/lib/afspraak-logica.js` (de test controleert dat).
+
+## Lokaal werken
+
+```bash
+npm install
+npm run dev            # site op http://localhost:4321
+npm test               # test van de formulierlogica
+npm run build          # bouwt naar dist/
+npm run dev:functions  # site + formulier lokaal, zonder echt te mailen
+```
+
+## Wat nog moet voor de livegang
+
+Zie [TODO-LIVEGANG.md](TODO-LIVEGANG.md). Alles wat nog een voorstel is, staat in de code gemarkeerd met `PLAATSHOUDER`.

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import AfspraakBlok from '../../components/AfspraakBlok.astro';
+import Vragen from '../../components/Vragen.astro';
+import Dienstkaart from '../../components/Dienstkaart.astro';
+import { diensten, type Dienst } from '../../data/diensten';
+import { steden } from '../../data/steden';
+import { site, euro } from '../../config';
+
+export function getStaticPaths() {
+  return diensten.map((dienst) => ({ params: { slug: dienst.slug }, props: { dienst } }));
+}
+const { dienst } = Astro.props as { dienst: Dienst };
+const andere = diensten.filter((d) => d.slug !== dienst.slug).slice(0, 3);
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: dienst.titel, serviceType: dienst.titel, description: dienst.beschrijving,
+    provider: { '@id': `${site.url}/#bedrijf` },
+    areaServed: site.regio.map((r) => ({ '@type': 'AdministrativeArea', name: r })),
+    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: dienst.vanaf, priceSpecification: { '@type': 'PriceSpecification', minPrice: dienst.vanaf, priceCurrency: 'EUR', valueAddedTaxIncluded: true } },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: dienst.vragen.map((v) => ({ '@type': 'Question', name: v.vraag, acceptedAnswer: { '@type': 'Answer', text: v.antwoord } })),
+  },
+];
+---
+<Base title={dienst.seoTitel} description={dienst.beschrijving} schema={schema}>
+  <section class="paginakop">
+    <div class="wrap">
+      <p class="bovenschrift"><a href="/diensten/" style="color:inherit">Diensten</a> · {site.regioTekst}</p>
+      <h1>{dienst.titel}</h1>
+      <p class="intro">{dienst.intro}</p>
+      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>· {dienst.duur} · incl. btw, middelgrote personenwagen</small></p>
+      <div class="knoppen" style="margin-top:1.5rem">
+        <a class="knop knop--groot" href={`/afspraak/?dienst=${dienst.slug}`}>Afspraak aanvragen</a>
+        <a class="knop knop--groot knop--tweede" href="/prijzen/">Alle prijzen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap raster raster--2">
+      <div>
+        <h2>Wat zit erin?</h2>
+        <ul class="vinklijst">{dienst.inbegrepen.map((i) => <li>{i}</li>)}</ul>
+      </div>
+      <div>
+        <h2>Ideaal voor</h2>
+        <ul class="vinklijst">{dienst.voorWie.map((i) => <li>{i}</li>)}</ul>
+        <figure class="voorna" style="margin-top:2rem">
+          <div class="voorna__vak"><span><strong>Voor</strong>Foto volgt</span></div>
+          <div class="voorna__vak"><span><strong>Na</strong>Foto volgt</span></div>
+          <figcaption>Voor en na: {dienst.titel.toLowerCase()}. Meer in onze <a href="/realisaties/">realisaties</a>.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <Vragen vragen={dienst.vragen} />
+
+  <section class="sectie sectie--vlak" aria-labelledby="regio-titel">
+    <div class="wrap">
+      <h2 id="regio-titel">{dienst.titel} bij u in de buurt</h2>
+      <ul class="stadlijst">{steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="andere-titel">
+    <div class="wrap">
+      <h2 id="andere-titel">Andere diensten</h2>
+      <ul class="kaarten kaarten--3">{andere.map((d) => <Dienstkaart dienst={d} />)}</ul>
+    </div>
+  </section>
+
+  <AfspraakBlok dienst={dienst.slug} />
+</Base>

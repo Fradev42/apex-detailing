@@ -1,0 +1,94 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  ALLE BEDRIJFSGEGEVENS STAAN HIER.
+ *  Pas dit bestand aan; de rest van de site leest het automatisch.
+ *  Alles met "PLAATSHOUDER" is een voorstel dat nog bevestigd moet worden (zie TODO-LIVEGANG.md).
+ * ─────────────────────────────────────────────────────────────
+ */
+
+export const site = {
+  /** PLAATSHOUDER: merknaam van de detailingtak. */
+  naam: 'APEX Detailing',
+  baseline: 'Mobiele autopoets en polijstwerk',
+
+  /** PLAATSHOUDER: domein nog niet gekozen of geregistreerd. De enige plek waar het domein staat. */
+  url: 'https://www.apexdetailing.be',
+
+  /** PLAATSHOUDER: voorlopig het nummer van APEX Collection Care. Eigen nummer of hetzelfde? */
+  telefoon: { weergave: '+32 473 76 09 09', link: '+32473760909' },
+  /** PLAATSHOUDER: mailadres bestaat nog niet. */
+  email: 'info@apexdetailing.be',
+  /** PLAATSHOUDER: WhatsApp-nummer (internationaal, zonder + of spaties). Leeg = geen WhatsApp-knop. */
+  whatsapp: '32473760909',
+
+  /** Zelfde onderneming als APEX Collection Care. */
+  juridischeNaam: 'Frades BV',
+  btwNummer: 'BE 1022.876.282',
+  rpr: 'RPR Gent, afdeling Gent',
+  adres: { straat: 'Eedstraat 42A', postcode: '9052', gemeente: 'Zwijnaarde', land: 'België', landCode: 'BE' },
+
+  /** Instagram, TikTok, Google Bedrijfsprofiel ... zodra ze bestaan (voor schema.org sameAs en de footer). */
+  profielen: [] as { naam: string; url: string }[],
+
+  /** Werkgebied. West-Vlaanderen eerst. */
+  regio: ['West-Vlaanderen', 'Oost-Vlaanderen'],
+  regioTekst: 'West- en Oost-Vlaanderen',
+
+  /** PLAATSHOUDER: werkuren. */
+  openingsuren: { dagen: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], van: '08:00', tot: '18:00' },
+  werkurenTekst: 'Maandag tot zaterdag, van 8 tot 18 uur',
+} as const;
+
+/** Zustermerk: verwijzing voor klanten met een collectie of een bijzondere wagen. */
+export const zustermerk = {
+  naam: 'APEX Collection Care',
+  url: 'https://www.apexcollectioncare.be/',
+};
+
+/**
+ * PLAATSHOUDER: prijzen. Vertrekpunt €35 tot €50 per uur (Simon, 8 december 2026).
+ * Alle bedragen zijn VOORSTELLEN, inclusief 21 % btw, voor een middelgrote personenwagen.
+ */
+export const prijzen = {
+  uurtarief: { van: 35, tot: 50 },
+  /** Verplaatsing: gratis binnen dit aantal km van de dichtstbijzijnde ploeg, daarna per km. */
+  gratisKm: 25,
+  perKmDaarna: 0.5,
+  toeslagen: [
+    { wat: 'SUV, monovolume of 7-zitter', bedrag: '+ 15 %' },
+    { wat: 'Bestelwagen of camper', bedrag: 'op aanvraag' },
+    { wat: 'Hondenhaar of extreme vervuiling', bedrag: 'vanaf € 25' },
+  ],
+};
+
+/**
+ * Afspraakformulier op /afspraak/. Post naar functions/api/afspraak.js, die een e-mail stuurt via Resend.
+ * agendaUrl: als u later een online agenda gebruikt (bv. Cal.com of Calendly), zet de link hier;
+ * dan verschijnt op /afspraak/ een knop "Kies zelf een moment".
+ */
+export const formulier = {
+  actie: '/api/afspraak',
+  bedanktPagina: '/afspraak/bedankt/',
+  agendaUrl: '',
+};
+
+/**
+ * Echte reviews (met toestemming). LEEG = het blok wordt niet getoond.
+ * Voorbeeld: { citaat: '…', naam: 'Lies D.', plaats: 'Roeselare', dienst: 'Interieurreiniging' }
+ */
+export const reviews: { citaat: string; naam: string; plaats: string; dienst: string }[] = [];
+
+export const menu = [
+  { href: '/diensten/', label: 'Diensten' },
+  { href: '/prijzen/', label: 'Prijzen' },
+  { href: '/werkgebied/', label: 'Werkgebied' },
+  { href: '/realisaties/', label: 'Realisaties' },
+  { href: '/over-ons/', label: 'Over ons' },
+] as const;
+
+// Afgeleide waarden — hier hoeft u niets aan te passen.
+export const telHref = `tel:${site.telefoon.link}`;
+export const mailHref = `mailto:${site.email}`;
+export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '';
+export const zetelTekst = `${site.adres.straat}, ${site.adres.postcode} ${site.adres.gemeente}`;
+export const euro = (n: number) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import AfspraakBlok from '../components/AfspraakBlok.astro';
+import Zustermerk from '../components/Zustermerk.astro';
+import { site, zustermerk } from '../config';
+---
+<Base title="Over ons" description={`${site.naam} is de detailingtak van het team achter ${zustermerk.naam}: dezelfde zorg voor wagens, nu ook voor uw dagelijkse wagen.`}>
+  <section class="paginakop">
+    <div class="wrap">
+      <span class="bovenschrift">Over ons</span>
+      <h1>Dezelfde zorg, voor uw dagelijkse wagen</h1>
+      <p class="intro">{site.naam} is een merk van het team achter <a href={zustermerk.url}>{zustermerk.naam}</a>, waar we oldtimers en exclusieve wagens verzorgen en beheren.</p>
+    </div>
+  </section>
+  <section class="sectie">
+    <div class="wrap">
+      <p>Bij die wagens leerden we wat echt werkt: geduld, schone materialen, de juiste producten, en nooit een borstel op de lak. Die aanpak brengen we nu ook naar gewone wagens, bij u thuis, aan een eerlijke prijs.</p>
+      <p>We zijn een klein team uit {site.regioTekst}. U hebt altijd iemand van ons aan de lijn, geen callcenter.</p>
+      <!-- PLAATSHOUDER: foto van het team of de bestelwagen, en wie de detailing doet. -->
+    </div>
+  </section>
+  <Zustermerk />
+  <AfspraakBlok />
+</Base>

@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import AfspraakBlok from '../components/AfspraakBlok.astro';
+import Vragen from '../components/Vragen.astro';
+import { diensten } from '../data/diensten';
+import { prijzen, euro } from '../config';
+import { algemeneVragen } from '../data/vragen';
+---
+<Base title="Prijzen voor detailing aan huis" description={`Duidelijke prijzen voor mobiele detailing: handwas vanaf € ${diensten[0].vanaf}, interieur vanaf € ${diensten[1].vanaf}, polijsten vanaf € ${diensten[3].vanaf}. Uurtarief € ${prijzen.uurtarief.van} tot € ${prijzen.uurtarief.tot}, incl. btw.`}>
+  <section class="paginakop">
+    <div class="wrap">
+      <span class="bovenschrift">Prijzen</span>
+      <h1>Duidelijke prijzen, vooraf afgesproken</h1>
+      <p class="intro">Alle prijzen gelden voor een middelgrote personenwagen en zijn inclusief 21 % btw. Na uw aanvraag krijgt u een vaste prijs voor uw wagen.</p>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap">
+      <h2>Vanaf-prijzen per dienst</h2>
+      <table class="tabel">
+        <thead><tr><th scope="col">Dienst</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
+        <tbody>
+          {diensten.map((d) => (
+            <tr>
+              <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
+              <td class="duur">{d.duur}</td>
+              <td class="bedrag">{euro(d.vanaf)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Werk op maat of iets dat niet in de lijst staat, rekenen we aan een uurtarief van <strong>{euro(prijzen.uurtarief.van)} tot {euro(prijzen.uurtarief.tot)}</strong>, afhankelijk van het soort werk.</p>
+    </div>
+  </section>
+
+  <section class="sectie sectie--vlak">
+    <div class="wrap raster raster--2">
+      <div>
+        <h2>Toeslagen</h2>
+        <table class="tabel">
+          <tbody>
+            {prijzen.toeslagen.map((t) => <tr><td>{t.wat}</td><td class="bedrag">{t.bedrag}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Verplaatsing</h2>
+        <p>Binnen {prijzen.gratisKm} km van onze ploeg komen we gratis. Daarbuiten rekenen we {euro(prijzen.perKmDaarna)} per km. Dat staat altijd in uw prijs vooraf.</p>
+        <h2 style="margin-top:2rem">Regelmatig onderhoud</h2>
+        <p>Laat u uw wagen om de 4 tot 8 weken wassen, of hebt u een coating? Vraag naar een vaste prijs per beurt.</p>
+      </div>
+    </div>
+  </section>
+
+  <Vragen vragen={algemeneVragen} />
+  <AfspraakBlok />
+</Base>

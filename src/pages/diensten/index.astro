@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Dienstkaart from '../../components/Dienstkaart.astro';
+import AfspraakBlok from '../../components/AfspraakBlok.astro';
+import { diensten } from '../../data/diensten';
+import { site } from '../../config';
+---
+<Base title="Diensten: handwas, interieur, polijsten en coating" description={`Mobiele detailing in ${site.regioTekst}: exterieur handwas, interieurreiniging, volledige detailing, polijsten, keramische coating en leasewagens inleverklaar. Prijzen vanaf € ${diensten[0].vanaf}.`}>
+  <section class="paginakop">
+    <div class="wrap">
+      <span class="bovenschrift">Diensten</span>
+      <h1>Alles voor een propere, glanzende wagen</h1>
+      <p class="intro">Van een snelle handwas tot een keramische coating die jaren meegaat. Altijd bij u thuis of op het werk.</p>
+    </div>
+  </section>
+  <section class="sectie">
+    <div class="wrap">
+      <ul class="kaarten kaarten--3">
+        {diensten.map((d) => <Dienstkaart dienst={d} kop="h2" />)}
+      </ul>
+      <p style="margin-top:1.5rem">Twijfelt u welke beurt uw wagen nodig heeft? Stuur ons een paar foto’s via het <a href="/afspraak/?dienst=advies">afspraakformulier</a>, dan geven we advies.</p>
+    </div>
+  </section>
+  <AfspraakBlok />
+</Base>

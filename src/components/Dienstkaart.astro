@@ -1,0 +1,13 @@
+---
+import type { Dienst } from '../data/diensten';
+import { euro } from '../config';
+interface Props { dienst: Dienst; kop?: 'h2' | 'h3' }
+const { dienst, kop = 'h3' } = Astro.props;
+const Kop = kop;
+---
+<li class="kaart dienstkaart">
+  <Kop class="h3"><a href={`/diensten/${dienst.slug}/`}>{dienst.titel}</a></Kop>
+  <p>{dienst.kort}</p>
+  <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>· {dienst.duur}</small></p>
+</li>
+<style>.h3 { font-size: clamp(1.3rem, 2.2vw, 1.55rem); }</style>
