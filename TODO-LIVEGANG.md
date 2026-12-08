@@ -9,6 +9,8 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km). Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
+- [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel (bevestigd door Simon, 8 december 2026), `site.vertrekpunt` in `src/config.ts`.
+- [ ] **Contact**: zolang e-mail en telefoon leeg zijn, verwijst de site naar het vak "Nog iets dat we moeten weten?" in de planner en naar "antwoord op deze mail" in de bevestiging. Vul je `site.email` in, dan wordt het overal "mail naar …".
 - [ ] **Betaalmiddelen**: Payconiq, kaart of overschrijving (vraag "Hoe betaal ik?").
 - [ ] **Water en stroom**: kan de ploeg zonder (eigen watertank, generator)? Pas de vragen aan.
 - [ ] **Stadspagina's**: teksten nalezen. De tekst voor Roeselare zegt dat de ploeg vanuit Sint-Eloois-Winkel vertrekt. Sinds 8 december 2026 zijn er 13 stadspagina's (nieuw: Izegem, Tielt, Ieper, Torhout, Waregem, Menen, Knokke-Heist, Deinze). Izegem zegt "geen verplaatsing"; klopt dat met de echte vertrekplaats?

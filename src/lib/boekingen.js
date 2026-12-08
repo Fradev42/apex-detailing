@@ -7,6 +7,8 @@ import { naarUtc, klantItem, googleLink, icsLink } from './agenda-links.js';
 
 export { naarUtc };
 import { DIENSTEN, VELDEN } from './afspraak-logica.js';
+import { diensten } from '../data/diensten.ts';
+import { site, prijzen, contactKanaal } from '../config.ts';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS boekingen (
@@ -88,7 +90,8 @@ export async function komendeBoekingen(db, vanaf) {
 
 export const dienstNaam = (slug) => DIENSTEN[slug] || slug;
 
-const SOORT = { normaal: '', buiten: ' (na 18 uur, 200 %)', deel: ' (deel van een opgesplitste beurt)' };
+const SOORT = { normaal: '', buiten: ' (deels na 18 uur, dubbel uurtarief voor die uren)', deel: ' (deel van een opgesplitste beurt)' };
+const euroTekst = (n) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
 
 export function planTekst(blokken) {
   return blokken.map((b) => `- ${blokTekst(b)}${SOORT[b.soort] ?? ''}`).join('\n');
@@ -108,8 +111,13 @@ export function mailNaarTeam(g, blokken) {
   };
 }
 
-/** Bevestiging voor de klant: enkel de dienst en het moment, geen vrije tekst van de bezoeker. */
+/**
+ * Bevestiging voor de klant: dienst, moment, vanaf-prijs, plaats en wat we nodig hebben.
+ * Geen vrije tekst van de bezoeker, behalve het adres dat hij zelf opgaf. De mail heeft reply_to = MAIL_TO,
+ * dus "antwoord op deze mail" komt bij het team terecht.
+ */
 export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id = '' }) {
+  const vanaf = diensten.find((d) => d.slug === g.dienst)?.vanaf;
   const agenda = basis && id ? [
     'Zet je afspraak in je agenda:',
     `- Apple Agenda, Outlook of andere agenda: ${basis}${icsLink(id)}`,
@@ -124,12 +132,21 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id 
       `Je afspraak voor ${dienstNaam(g.dienst).toLowerCase()} is ingepland:`,
       planTekst(blokken),
       '',
-      blokken.some((b) => b.soort === 'buiten') ? 'Voor het deel na 18 uur rekenen we 200 % van het gewone tarief.\n' : '',
-      ...agenda,
-      'Zorg dat de wagen bereikbaar is, liefst met water en stroom in de buurt. Past het toch niet? Laat het ons zo snel mogelijk weten.',
-      ...(telefoon ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),
+      ...(vanaf ? [`Prijs: vanaf ${euroTekst(vanaf)} (incl. btw, middelgrote personenwagen). Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.`] : []),
+      blokken.some((b) => b.soort === 'buiten') ? 'Voor de uren na 18 uur rekenen we het dubbele uurtarief.' : '',
+      `Verplaatsing: gratis binnen ${prijzen.gratisKm} km van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km. Dat zeggen we je vooraf.`,
+      `Waar: ${eenRegel(g.gemeente)}`,
       '',
-      'Heb je deze afspraak niet zelf gemaakt? Laat het ons weten.',
+      'Wat we nodig hebben:',
+      '- de sleutel, bij het begin en op het einde even iemand aanwezig',
+      '- een plek waar we rond de wagen kunnen werken',
+      '- liefst een buitenkraan en een stopcontact in de buurt',
+      '',
+      ...agenda,
+      `Past het toch niet? Antwoord op deze mail${contactKanaal ? ` of ${contactKanaal}` : ''}, dan zoeken we samen een ander moment.`,
+      ...(telefoon && !site.telefoon.weergave ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),
+      '',
+      'Heb je deze afspraak niet zelf gemaakt? Antwoord dan op deze mail.',
       '',
       'Tot dan!',
       naam,

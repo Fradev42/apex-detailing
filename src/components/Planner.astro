@@ -1,6 +1,7 @@
 ---
 import { diensten } from '../data/diensten';
-import { prijzen, site, telHref, euro } from '../config';
+import { site, telHref, euro, prijsbelofte, contactKanaal } from '../config';
+const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk over een paar dagen opnieuw: een geannuleerde afspraak komt hier meteen weer vrij.${contactKanaal ? ` Of ${contactKanaal}.` : ''}`;
 ---
 <div class="planner" id="planner" hidden>
   <ol class="planner__stappen" aria-label="Stappen">
@@ -16,7 +17,7 @@ import { prijzen, site, telHref, euro } from '../config';
         <label for="p-dienst">Dienst</label>
         <select id="p-dienst">
           <option value="">Maak een keuze</option>
-          {diensten.map((d) => <option value={d.slug} data-onderdeel={`dienst:${d.slug}`}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
+          {diensten.map((d) => <option value={d.slug} data-vanaf={d.vanaf} data-onderdeel={`dienst:${d.slug}`}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
         </select>
       </div>
       <div class="veld">
@@ -33,8 +34,8 @@ import { prijzen, site, telHref, euro } from '../config';
 
   <section class="planner__blok" aria-labelledby="p-moment-titel" data-deel="moment" hidden>
     <h2 id="p-moment-titel">2. Kies een dag en een startuur</h2>
-    <p class="hint">Werkuren: {site.werkurenTekst.toLowerCase()}. Past je beurt niet meer in de dag, dan kies je zelf: doorwerken na 18 uur ({prijzen.buitenWerkuren * 100} % van het tarief) of opsplitsen over meerdere momenten.</p>
-    <div class="planner__dagen" role="group" aria-label="Dagen"></div>
+    <p class="hint">Werkuren: {site.werkurenTekst.toLowerCase()}. Past je beurt niet meer in de dag, dan kies je zelf: doorwerken na 18 uur (dubbel uurtarief voor de uren na 18 uur) of opsplitsen over meerdere momenten aan het gewone tarief.</p>
+    <div class="planner__dagen" role="group" aria-label="Dagen" data-volzet={volzetTekst}></div>
     <div class="planner__uren" role="group" aria-label="Startuur" aria-live="polite"></div>
     <fieldset class="planner__keuze" hidden>
       <legend>Je beurt past niet helemaal voor 18 uur. Wat wil je?</legend>
@@ -60,7 +61,7 @@ import { prijzen, site, telHref, euro } from '../config';
     <div class="veld"><label for="p-boodschap">Nog iets dat we moeten weten?</label><textarea id="p-boodschap" name="boodschap" rows="3" maxlength="3000" placeholder="Bv. hondenhaar, ondergrondse garage, code van de poort …"></textarea></div>
     <p class="formulier__fout" role="alert" hidden></p>
     <button class="knop knop--groot" type="submit">Bevestig mijn afspraak</button>
-    <p class="formulier__privacy">De prijs bevestigen we na de beurt op basis van de staat van de wagen. Zie onze <a href="/privacy/">privacyverklaring</a>.</p>
+    <p class="formulier__privacy">{prijsbelofte} Zie ook onze <a href="/privacy/">privacyverklaring</a>.</p>
   </form>
 
   <section class="planner__klaar" hidden tabindex="-1" aria-live="polite">
@@ -101,6 +102,13 @@ import { prijzen, site, telHref, euro } from '../config';
     const staat: { dienst: string; formaat: string; minuten: number; datum: string; optie: Optie | null; keuze: string } = { dienst: '', formaat: 'personenwagen', minuten: 0, datum: '', optie: null, keuze: 'past' };
 
     const duurUit = (m: number) => `${Math.floor(m / 60)} uur${m % 60 ? ` ${m % 60} min` : ''}`.replace(/^0 uur /, '');
+    /** Ruwe schatting van de meerprijs: het deel van de vanaf-prijs dat op die minuten valt (200 % = dat deel nog eens). */
+    const meerprijs = (minuten: number) => {
+      const vanaf = Number(dienstSel.selectedOptions[0]?.dataset.vanaf || 0);
+      if (!vanaf || !staat.minuten) return 'je ziet het bedrag op je factuur';
+      const extra = Math.max(5, Math.round((vanaf * minuten) / staat.minuten / 5) * 5);
+      return `ongeveer € ${extra} extra`;
+    };
     const blokTekst = (b: Blok) => `${datumTekst(b.datum)}, ${uur(b.start)} tot ${uur(b.eind)}`;
     const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     function toonAgendaKnoppen(id: string, blokken: Blok[], plaats: string) {
@@ -161,7 +169,7 @@ import { prijzen, site, telHref, euro } from '../config';
           knop.addEventListener('click', () => laadUren(d.datum, knop));
           dagenEl.append(knop);
         }
-        if (!data.dagen.some((d: { totaal: number }) => d.totaal)) dagenEl.innerHTML = '<p>Er zijn de komende weken geen vrije momenten meer. Neem contact met ons op.</p>';
+        if (!data.dagen.some((d: { totaal: number }) => d.totaal)) { dagenEl.innerHTML = ''; const p = document.createElement('p'); p.textContent = dagenEl.dataset.volzet || ''; dagenEl.append(p); }
       } catch (e) {
         if ((e as Error).message !== 'niet actief') dagenEl.innerHTML = '<p class="formulier__fout">De vrije momenten konden niet geladen worden. Probeer het later opnieuw.</p>';
       }
@@ -201,7 +209,7 @@ import { prijzen, site, telHref, euro } from '../config';
       const split = $<HTMLLabelElement>('[data-keuze="split"]', keuzeEl);
       buiten.hidden = !o.buiten;
       split.hidden = !o.split;
-      if (o.buiten) $('.keuze__uitleg', buiten).textContent = ` Van ${uur(o.start)} tot ${uur(o.buiten.eind)} in één keer. Voor de ${duurUit(o.buiten.minutenNa18)} na 18 uur betaal je 200 % van het tarief.`;
+      if (o.buiten) $('.keuze__uitleg', buiten).textContent = ` Van ${uur(o.start)} tot ${uur(o.buiten.eind)} in één keer. Voor de ${duurUit(o.buiten.minutenNa18)} na 18 uur rekenen we het dubbele uurtarief: ${meerprijs(o.buiten.minutenNa18)}.`;
       if (o.split) $('.keuze__uitleg', split).innerHTML = ` Aan het gewone tarief, in ${o.split.length} delen:<br>${o.split.map(blokTekst).join('<br>')}`;
       keuzeEl.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
       const enige = [o.buiten && 'buiten', o.split && 'split'].filter(Boolean);
@@ -219,7 +227,7 @@ import { prijzen, site, telHref, euro } from '../config';
 
     function toonGegevens() {
       const dienst = dienstSel.selectedOptions[0].textContent!.replace(/ \(vanaf.*\)$/, '');
-      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(blokTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, 200 %)' : ''}`;
+      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(blokTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, dubbel uurtarief)' : ''}`;
       form.hidden = false;
       zetStap(3);
       form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
