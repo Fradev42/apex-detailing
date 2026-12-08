@@ -52,10 +52,11 @@ function kop(titel) {
 <link rel="stylesheet" href="/beheer/beheer.css"><script src="/beheer/beheer.js" defer></script></head><body>
 <header class="balk"><div class="balk__in">
   <a class="merk" href="/beheer/"><img src="/logo/icoon.svg" alt="" width="36" height="36"><span><b>APEX</b> <small>BEHEER</small></span></a>
-  <nav><a href="/beheer/">Planning</a><a href="/beheer/?onderdelen">Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
+  <nav><a href="/beheer/"${titel === 'Onderdelen' ? '' : ' aria-current="page"'}>Planning</a><a href="/beheer/?onderdelen"${titel === 'Onderdelen' ? ' aria-current="page"' : ''}>Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
 </div></header><main class="inhoud">`;
 }
 const voet = '</main></body></html>';
+const LEEG = '<span class="zacht">niet ingevuld</span>';
 
 const melding = (m) => (MELDINGEN[m] ? `<p class="melding${m === 'conflict' || m === 'ongeldig' ? ' melding--fout' : ''}" role="status">${esc(MELDINGEN[m])}</p>` : '');
 
@@ -110,11 +111,10 @@ export function weekPagina({ maandag, vandaag, rijen, m = '', agendaActief = fal
       ${items.length ? items.map((r) => blokKaart(r)).join('') : '<p class="leeg">Niets gepland.</p>'}</section>`;
   }).join('');
 
-  const zondag = plusDagen(maandag, 6);
   return `${kop('Planning')}
   ${melding(m)}
   <div class="weekkop">
-    <div><p class="bovenschrift">Week van ${esc(datumTekst(maandag).replace(/^\S+ /, ''))} tot ${esc(datumTekst(zondag).replace(/^\S+ /, ''))}</p><h1>Planning</h1></div>
+    <div><p class="bovenschrift">${esc(datumTekst(dagen[0]))} tot ${esc(datumTekst(dagen[dagen.length - 1]))}</p><h1>Planning</h1></div>
     <nav class="weeknav" aria-label="Andere week">
       <a class="knop knop--tweede" href="/beheer/?week=${plusDagen(maandag, -7)}" aria-label="Vorige week">←</a>
       <a class="knop knop--tweede" href="/beheer/">Deze week</a>
@@ -186,10 +186,10 @@ export function boekingPagina({ rijen, m = '' }) {
         <dt>Telefoon</dt><dd><a href="tel:${esc(r.telefoon)}">${esc(r.telefoon)}</a></dd>
         ${r.email ? `<dt>E-mail</dt><dd><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></dd>` : ''}
         <dt>Gemeente</dt><dd>${esc(r.gemeente)}</dd>
-        <dt>Wagen</dt><dd>${esc(r.wagen || '-')}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>
-        <dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom || '-')}</dd>
+        <dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>
+        <dt>Water en stroom</dt><dd>${WATER[r.water_stroom] || r.water_stroom ? esc(WATER[r.water_stroom] || r.water_stroom) : LEEG}</dd>
         ${r.boodschap ? `<dt>Opmerking</dt><dd class="boodschap">${esc(r.boodschap)}</dd>` : ''}
-        <dt>Geboekt op</dt><dd>${r.aangemaakt ? esc(new Date(r.aangemaakt).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' })) : '-'}</dd>
+        <dt>Geboekt op</dt><dd>${r.aangemaakt ? esc(new Date(r.aangemaakt).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' })) : LEEG}</dd>
       </dl>
       <div class="knoppen">
         <a class="knop" href="tel:${esc(r.telefoon)}">Bellen</a>

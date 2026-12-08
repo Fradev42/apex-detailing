@@ -38,7 +38,7 @@ import { algemeneVragen } from '../data/vragen';
     <div class="wrap raster raster--2">
       <div>
         <h2>Toeslagen</h2>
-        <table class="tabel">
+        <table class="tabel tabel--stapel">
           <tbody>
             {prijzen.toeslagen.map((t) => <tr><td>{t.wat}</td><td class="bedrag">{t.bedrag}</td></tr>)}
             <tr><td>Buiten de werkuren: 's avonds, op zaterdag of zondag</td><td class="bedrag">{prijzen.buitenWerkuren * 100} % van het tarief</td></tr>

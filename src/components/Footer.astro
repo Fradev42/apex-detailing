@@ -8,7 +8,7 @@ const jaar = new Date().getFullYear();
   <div class="wrap">
     <div class="sitefooter__raster">
       <div>
-        <p class="sitefooter__naam"><img src="/logo/icoon.svg" alt="" width="36" height="36" /> {site.naam}</p>
+        <p class="sitefooter__naam"><img src="/logo/icoon.svg" alt="" width="40" height="40" /><span class="sitefooter__woord"><span>APEX</span> <small>Detailing</small></span></p>
         <p>{site.baseline} bij jou thuis of op het werk, in {site.regioTekst}.</p>
         <p>Een merk van hetzelfde team als <a href={zustermerk.url}>{zustermerk.naam}</a>.</p>
       </div>
@@ -19,23 +19,24 @@ const jaar = new Date().getFullYear();
           {whatsappHref && <><a href={whatsappHref} rel="noopener">WhatsApp</a><br /></>}
           {mailHref && <><a href={mailHref}>{site.email}</a><br /></>}
           <a href="/afspraak/">Plan je beurt online</a><br />
-          {site.werkurenTekst}
+          <span class="sitefooter__uren">Ma–vr, 8–18 u</span>
         </address>
         {site.profielen.length > 0 && <p>{site.profielen.map((p, i) => <>{i > 0 && ' · '}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
+        <nav aria-label="Meer">
+          <h2 class="sitefooter__kop sitefooter__kop--tweede">Meer</h2>
+          <ul>
+            {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li data-onderdeel={i.href === '/realisaties/' ? 'realisaties' : undefined}><a href={i.href}>{i.label}</a></li>)}
+            <li><a href="/privacy/">Privacyverklaring</a></li>
+          </ul>
+        </nav>
       </div>
       <nav aria-label="Diensten">
         <h2 class="sitefooter__kop">Diensten</h2>
         <ul>{diensten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}</ul>
       </nav>
-      <nav aria-label="Voettekst">
+      <nav aria-label="Werkgebied">
         <h2 class="sitefooter__kop">Werkgebied</h2>
         <ul>{steden.slice(0, 5).map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}<li><a href="/werkgebied/">Alle gemeenten</a></li></ul>
-        <h2 class="sitefooter__kop" style="margin-top:1.5rem">Meer</h2>
-        <ul>
-          {menu.filter((i) => !['/diensten/', '/werkgebied/'].includes(i.href)).map((i) => <li data-onderdeel={i.href === '/realisaties/' ? 'realisaties' : undefined}><a href={i.href}>{i.label}</a></li>)}
-          <li><a href="/afspraak/">Plan je beurt</a></li>
-          <li><a href="/privacy/">Privacyverklaring</a></li>
-        </ul>
       </nav>
     </div>
     <p class="sitefooter__klein">
@@ -50,10 +51,17 @@ const jaar = new Date().getFullYear();
   .sitefooter a:hover { color: var(--kleur-accent-2); text-decoration-thickness: 2px; }
   .sitefooter__raster { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
   @media (min-width: 48em) { .sitefooter__raster { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
-  .sitefooter__naam { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: -0.02em; font-size: 1.3rem; color: var(--kleur-tekst); margin-bottom: 0.4rem; }
+  /* Zelfde woordmerk als in de kop: APEX met DETAILING eronder. */
+  .sitefooter__naam { display: flex; align-items: center; gap: 0.6rem; color: var(--kleur-tekst); margin-bottom: 1rem; }
+  .sitefooter__woord { display: flex; flex-direction: column; gap: 0.25rem; line-height: 1; }
+  .sitefooter__woord > span { font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; }
+  .sitefooter__woord small { font-weight: 700; font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--kleur-accent); }
+  .sitefooter__kop--tweede { margin-top: 1.75rem; }
+  .sitefooter__uren { white-space: nowrap; }
   .sitefooter__kop { font-family: var(--font-tekst); font-size: 0.85rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kleur-accent-2); margin-bottom: 0.75rem; }
-  address { font-style: normal; line-height: 1.9; margin-bottom: 1rem; }
+  address { font-style: normal; margin-bottom: 1rem; line-height: 1.6; }
   ul { list-style: none; padding: 0; margin: 0; }
-  li a { display: inline-block; padding-block: 0.3rem; }
+  li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  address a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .sitefooter__klein { border-top: 1px solid var(--kleur-lijn); color: var(--kleur-tekst-zacht); padding-top: 1.5rem; margin: 0; max-width: none; font-size: 0.95rem; }
 </style>
