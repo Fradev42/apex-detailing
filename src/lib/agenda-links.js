@@ -22,7 +22,7 @@ export function klantItem(dienstNaam, blok, i, totaal) {
   const deel = totaal > 1 ? ` (deel ${i + 1} van ${totaal})` : '';
   return {
     titel: `APEX Detailing: ${dienstNaam}${deel}`,
-    omschrijving: `${dienstNaam} door APEX Detailing aan huis.${blok.soort === 'buiten' ? ' Het deel na 18 uur rekenen we aan 200 % van het uurtarief.' : ''} Zorg dat de wagen bereikbaar is.`,
+    omschrijving: `${dienstNaam} door APEX Detailing aan huis.${blok.soort === 'buiten' ? ' Het deel na 18 uur rekenen we aan 200 % van het gewone tarief.' : ''} Zorg dat de wagen bereikbaar is.`,
   };
 }
 

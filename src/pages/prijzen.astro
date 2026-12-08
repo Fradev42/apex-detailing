@@ -6,7 +6,7 @@ import { diensten } from '../data/diensten';
 import { prijzen, euro, site } from '../config';
 import { algemeneVragen } from '../data/vragen';
 ---
-<Base title="Prijzen voor detailing aan huis" description={`Duidelijke prijzen voor mobiele detailing: handwas vanaf € ${diensten[0].vanaf}, interieur vanaf € ${diensten[1].vanaf}, polijsten vanaf € ${diensten[3].vanaf}. Uurtarief € ${prijzen.uurtarief.van} tot € ${prijzen.uurtarief.tot}, incl. btw.`}>
+<Base title="Prijzen voor detailing aan huis" description={`Duidelijke prijzen voor mobiele detailing: handwas vanaf € ${diensten[0].vanaf}, interieur vanaf € ${diensten[1].vanaf}, polijsten vanaf € ${diensten[3].vanaf}. Alle prijzen incl. btw.`}>
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Prijzen</span>
@@ -30,7 +30,7 @@ import { algemeneVragen } from '../data/vragen';
           ))}
         </tbody>
       </table>
-      <p>Werk op maat of iets dat niet in de lijst staat, rekenen we aan een uurtarief van <strong>{euro(prijzen.uurtarief.van)} tot {euro(prijzen.uurtarief.tot)}</strong>, afhankelijk van het soort werk.</p>
+      <p>Werk op maat of iets dat niet in de lijst staat? Vraag een prijs aan: je krijgt vooraf een vaste prijs voor je wagen.</p>
     </div>
   </section>
 

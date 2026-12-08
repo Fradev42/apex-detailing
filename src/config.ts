@@ -49,7 +49,7 @@ export const zustermerk = {
 };
 
 /**
- * PLAATSHOUDER: prijzen. Vertrekpunt €35 tot €50 per uur (Simon, 8 december 2026).
+ * PLAATSHOUDER: prijzen. Intern richtuurtarief €35 tot €50 (Simon, 8 december 2026); niet meer op de site getoond.
  * Alle bedragen zijn VOORSTELLEN, inclusief 21 % btw, voor een middelgrote personenwagen.
  */
 export const prijzen = {

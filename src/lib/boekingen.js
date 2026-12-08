@@ -124,7 +124,7 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id 
       `Je afspraak voor ${dienstNaam(g.dienst).toLowerCase()} is ingepland:`,
       planTekst(blokken),
       '',
-      blokken.some((b) => b.soort === 'buiten') ? 'Voor het deel na 18 uur rekenen we 200 % van het uurtarief.\n' : '',
+      blokken.some((b) => b.soort === 'buiten') ? 'Voor het deel na 18 uur rekenen we 200 % van het gewone tarief.\n' : '',
       ...agenda,
       'Zorg dat de wagen bereikbaar is, liefst met water en stroom in de buurt. Past het toch niet? Laat het ons zo snel mogelijk weten.',
       ...(telefoon ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),

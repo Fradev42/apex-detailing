@@ -1,5 +1,6 @@
 ---
-import { site, prijzen } from '../config';
+import { site } from '../config';
+import { diensten } from '../data/diensten';
 import { steden } from '../data/steden';
 
 interface Props { title: string; description: string; noindex?: boolean }
@@ -19,7 +20,7 @@ const bedrijf = {
   ...(site.telefoon.link ? { telephone: site.telefoon.link } : {}),
   ...(site.email ? { email: site.email } : {}),
   vatID: site.btwNummer,
-  priceRange: `€${prijzen.uurtarief.van}-€${prijzen.uurtarief.tot} per uur`,
+  priceRange: `€${Math.min(...diensten.map((d) => d.vanaf))}-€${Math.max(...diensten.map((d) => d.vanaf))}`,
   address: { '@type': 'PostalAddress', addressLocality: site.adres.gemeente, addressCountry: site.adres.landCode },
   areaServed: [
     ...site.regio.map((r) => ({ '@type': 'AdministrativeArea', name: r })),
