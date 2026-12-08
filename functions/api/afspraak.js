@@ -13,6 +13,7 @@
  *   MAIL_DRYRUN = "1"          alleen voor lokaal testen: niets versturen, wel "gelukt" antwoorden
  */
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
+import { bezoekerSleutel, magProberen, noteerGeslaagd } from '../../src/lib/beveiliging.js';
 import { leesFormulier, controleer, isSpam, bouwEmail, bouwBevestiging, FOUTMELDINGEN } from '../../src/lib/afspraak-logica.js';
 
 const BEDANKT = '/afspraak/bedankt/';
@@ -87,6 +88,12 @@ export async function onRequestPost({ request, env }) {
   // Spam: doe alsof het gelukt is, maar verstuur niets.
   if (isSpam(gegevens)) return antwoord(request, env, { ok: true, status: 200 });
 
+  // Limiet per bezoeker (zie src/lib/beveiliging.js), enkel als de database gekoppeld is.
+  const bezoeker = env.DB ? await bezoekerSleutel(request) : '';
+  if (env.DB && !(await magProberen(env.DB, bezoeker, 'aanvraag')).ok) {
+    return antwoord(request, env, { ok: false, status: 429 });
+  }
+
   const fouten = controleer(gegevens);
   if (!fouten.includes('dienst') && dienstUit(await uitgeschakeld(env.DB), gegevens.dienst)) fouten.push('dienst');
   if (fouten.length) return antwoord(request, env, { ok: false, fouten, status: 400 });
@@ -94,6 +101,7 @@ export async function onRequestPost({ request, env }) {
   try {
     await verstuur(env, bouwEmail(gegevens));
     await bevestig(env, gegevens);
+    if (env.DB) await noteerGeslaagd(env.DB, bezoeker, 'aanvraag');
     return antwoord(request, env, { ok: true, status: 200 });
   } catch (fout) {
     // Nooit de inhoud van het formulier loggen, enkel de technische oorzaak.

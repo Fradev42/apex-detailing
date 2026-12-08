@@ -1,11 +1,17 @@
 ---
 import { telHref, whatsappHref } from '../config';
+// Op de afspraakpagina zelf geen knop "Plan je beurt": die linkt naar dezelfde pagina en dekt het formulier af.
+const opAfspraak = Astro.url.pathname.startsWith('/afspraak');
+const knoppen = [telHref, whatsappHref].filter(Boolean).length + (opAfspraak ? 0 : 1);
+const kolommen = [telHref && '1fr', whatsappHref && '1fr', !opAfspraak && '1.3fr'].filter(Boolean).join(' ');
 ---
-<div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={`grid-template-columns: ${[telHref, whatsappHref].filter(Boolean).map(() => '1fr ').join('')}1.3fr`}>
-  {telHref && <a class="mobiele-balk__knop" href={telHref}>Bel</a>}
-  {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener">WhatsApp</a>}
-  <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">{telHref || whatsappHref ? 'Plan je beurt' : 'Plan je beurt'}</a>
-</div>
+{knoppen > 0 && (
+  <div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={`grid-template-columns: ${kolommen}`}>
+    {telHref && <a class="mobiele-balk__knop" href={telHref}>Bel</a>}
+    {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener">WhatsApp</a>}
+    {!opAfspraak && <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">Plan je beurt</a>}
+  </div>
+)}
 
 <style>
   .mobiele-balk { display: none; }
@@ -32,6 +38,6 @@ import { telHref, whatsappHref } from '../config';
     .mobiele-balk__knop--hoofd { background: var(--kleur-accent); color: #fff; }
     .mobiele-balk__knop:hover { text-decoration: underline; }
     .mobiele-balk__knop--hoofd:hover { color: #fff; }
-    :global(body) { padding-bottom: calc(var(--mobiele-balk) + env(safe-area-inset-bottom)); }
+    :global(body:has(.mobiele-balk)) { padding-bottom: calc(var(--mobiele-balk) + env(safe-area-inset-bottom)); }
   }
 </style>
