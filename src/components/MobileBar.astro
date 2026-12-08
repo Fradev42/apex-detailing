@@ -1,10 +1,10 @@
 ---
 import { telHref, whatsappHref } from '../config';
 ---
-<div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={whatsappHref ? '' : 'grid-template-columns: 1fr 1fr'}>
-  <a class="mobiele-balk__knop" href={telHref}>Bel</a>
+<div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={`grid-template-columns: ${[telHref, whatsappHref].filter(Boolean).map(() => '1fr ').join('')}1.3fr`}>
+  {telHref && <a class="mobiele-balk__knop" href={telHref}>Bel</a>}
   {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener">WhatsApp</a>}
-  <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">Afspraak</a>
+  <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">{telHref || whatsappHref ? 'Afspraak' : 'Afspraak aanvragen'}</a>
 </div>
 
 <style>

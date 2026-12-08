@@ -2,12 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import { site, telHref } from '../../config';
 ---
-<Base title="Aanvraag ontvangen" description="Uw afspraakaanvraag is goed ontvangen." noindex>
+<Base title="Aanvraag ontvangen" description="Je afspraakaanvraag is goed ontvangen." noindex>
   <section class="paginakop" style="border:0">
     <div class="wrap">
       <span class="bovenschrift">Bedankt</span>
-      <h1>Uw aanvraag is goed ontvangen</h1>
-      <p class="intro">We nemen binnen één werkdag contact met u op om het moment en de prijs te bevestigen. Dringend? Bel <a href={telHref}>{site.telefoon.weergave}</a>.</p>
+      <h1>Je aanvraag is goed ontvangen</h1>
+      <p class="intro">We nemen binnen één werkdag contact met je op om het moment en de prijs te bevestigen.{telHref && <> Dringend? Bel <a href={telHref}>{site.telefoon.weergave}</a>.</>}</p>
       <p><a class="knop knop--tweede" href="/">Terug naar de startpagina</a></p>
     </div>
   </section>

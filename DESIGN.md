@@ -54,8 +54,14 @@ Verhouding: ± 80 % crème, 15 % racegroen en tekst, hooguit 5 % bordeaux.
 - Geen extra accentkleuren (blauw, oranje, ...). Een status of fout krijgt bordeaux en een duidelijke tekst.
 - Geen lichtgrijze tekst op crème.
 
-## Verschillen voor APEX Detailing (zustermerk)
+## Verschillen voor APEX Detailing (zustermerk, v2: moderner en jonger)
 
-- Extra kleur **Antraciet** `#141A17` voor de hero en de afspraakblokken: geeft het merk een iets krachtiger, "glanzende" uitstraling dan Collection Care.
-- Het logo is het APEX-monogram met de woorden APEX (Caslon) en DETAILING (bordeaux, hoofdletters).
-- Doelgroep is breder en jonger dan bij Collection Care; de regels voor leesbaarheid en contrast blijven dezelfde.
+Bovenstaande regels zijn die van APEX Collection Care. APEX Detailing houdt de merkkenmerken (racegroen `#1F3A2E`,
+bordeaux `#6B1E24`, het A-monogram en het woord APEX in Libre Caslon), maar oogt jonger:
+
+- **Lettertype:** Manrope (variabel) voor titels en tekst. Titels vet (780), strak (letterafstand -0,025 em). Caslon enkel nog voor "APEX" in het logo.
+- **Kleuren:** lichtere achtergrond `#F6F5F1`, witte kaarten, bijna-zwart groen `#0F1512` voor hero en donkere blokken, mintgroen `#B6E3C6` als accent enkel op donker.
+- **Vormen:** afgeronde hoeken (14 px), pilvormige knoppen met pijl, zachte schaduwen op kaarten, iconen per dienst, kleverige kop met vervaging.
+- **Beweging:** enkel korte hover-effecten; uit bij `prefers-reduced-motion`.
+- **Aanspreekvorm:** "je" (Collection Care gebruikt "u").
+- Toegankelijkheid blijft gelijk: AA-contrast of beter, zichtbare focus, knoppen minstens 52 px hoog.

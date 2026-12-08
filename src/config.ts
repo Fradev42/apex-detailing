@@ -14,12 +14,15 @@ export const site = {
   /** PLAATSHOUDER: domein nog niet gekozen of geregistreerd. De enige plek waar het domein staat. */
   url: 'https://www.apexdetailing.be',
 
-  /** PLAATSHOUDER: voorlopig het nummer van APEX Collection Care. Eigen nummer of hetzelfde? */
-  telefoon: { weergave: '+32 473 76 09 09', link: '+32473760909' },
-  /** PLAATSHOUDER: mailadres bestaat nog niet. */
-  email: 'info@apexdetailing.be',
-  /** PLAATSHOUDER: WhatsApp-nummer (internationaal, zonder + of spaties). Leeg = geen WhatsApp-knop. */
-  whatsapp: '32473760909',
+  /**
+   * Nog leeg (Simon, 8 december 2026). LEEG = de knoppen en vermeldingen verdwijnen vanzelf;
+   * bezoekers gebruiken dan enkel het afspraakformulier.
+   * Voorbeeld: telefoon: { weergave: '+32 470 12 34 56', link: '+32470123456' }, email: 'info@apexdetailing.be', whatsapp: '32470123456'
+   */
+  telefoon: { weergave: '', link: '' },
+  email: '',
+  /** WhatsApp-nummer, internationaal zonder + of spaties. */
+  whatsapp: '',
 
   /** Zelfde onderneming als APEX Collection Care. */
   juridischeNaam: 'Frades BV',
@@ -34,9 +37,9 @@ export const site = {
   regio: ['West-Vlaanderen', 'Oost-Vlaanderen'],
   regioTekst: 'West- en Oost-Vlaanderen',
 
-  /** PLAATSHOUDER: werkuren. */
-  openingsuren: { dagen: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], van: '08:00', tot: '18:00' },
-  werkurenTekst: 'Maandag tot zaterdag, van 8 tot 18 uur',
+  /** Gewone werkuren (PLAATSHOUDER: uren nog te bevestigen). Daarbuiten kan het, aan het tarief voor buiten de werkuren (zie prijzen). */
+  openingsuren: { dagen: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], van: '09:00', tot: '18:00' },
+  werkurenTekst: 'Maandag tot vrijdag, van 9 tot 18 uur',
 } as const;
 
 /** Zustermerk: verwijzing voor klanten met een collectie of een bijzondere wagen. */
@@ -54,6 +57,8 @@ export const prijzen = {
   /** Verplaatsing: gratis binnen dit aantal km van de dichtstbijzijnde ploeg, daarna per km. */
   gratisKm: 25,
   perKmDaarna: 0.5,
+  /** Buiten de werkuren (avond, zaterdag, zondag): dit veelvoud van het gewone tarief (Simon: 200 %). */
+  buitenWerkuren: 2,
   toeslagen: [
     { wat: 'SUV, monovolume of 7-zitter', bedrag: '+ 15 %' },
     { wat: 'Bestelwagen of camper', bedrag: 'op aanvraag' },
@@ -63,7 +68,7 @@ export const prijzen = {
 
 /**
  * Afspraakformulier op /afspraak/. Post naar functions/api/afspraak.js, die een e-mail stuurt via Resend.
- * agendaUrl: als u later een online agenda gebruikt (bv. Cal.com of Calendly), zet de link hier;
+ * agendaUrl: als je later een online agenda gebruikt (bv. Cal.com of Calendly), zet de link hier;
  * dan verschijnt op /afspraak/ een knop "Kies zelf een moment".
  */
 export const formulier = {
@@ -86,9 +91,9 @@ export const menu = [
   { href: '/over-ons/', label: 'Over ons' },
 ] as const;
 
-// Afgeleide waarden — hier hoeft u niets aan te passen.
-export const telHref = `tel:${site.telefoon.link}`;
-export const mailHref = `mailto:${site.email}`;
+// Afgeleide waarden — hier hoef je niets aan te passen.
+export const telHref = site.telefoon.link ? `tel:${site.telefoon.link}` : '';
+export const mailHref = site.email ? `mailto:${site.email}` : '';
 export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '';
 export const zetelTekst = `${site.adres.straat}, ${site.adres.postcode} ${site.adres.gemeente}`;
 export const euro = (n: number) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;

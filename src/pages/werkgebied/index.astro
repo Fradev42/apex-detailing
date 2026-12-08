@@ -5,12 +5,12 @@ import { steden } from '../../data/steden';
 import { prijzen, site } from '../../config';
 const provincies = ['West-Vlaanderen', 'Oost-Vlaanderen'] as const;
 ---
-<Base title="Werkgebied: West- en Oost-Vlaanderen" description="APEX Detailing komt naar u toe in heel West-Vlaanderen (Brugge, Kortrijk, Roeselare, Oostende) en in Gent en omgeving. Mobiele autopoets aan huis of op het werk.">
+<Base title="Werkgebied: West- en Oost-Vlaanderen" description="APEX Detailing komt naar je toe in heel West-Vlaanderen (Brugge, Kortrijk, Roeselare, Oostende) en in Gent en omgeving. Mobiele autopoets aan huis of op het werk.">
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
-      <h1>Wij komen naar u toe</h1>
-      <p class="intro">We werken volledig mobiel in {site.regioTekst}. Binnen {prijzen.gratisKm} km van onze ploeg betaalt u geen verplaatsing.</p>
+      <h1>Wij komen naar je toe</h1>
+      <p class="intro">We werken volledig mobiel in {site.regioTekst}. Binnen {prijzen.gratisKm} km van onze ploeg betaal je geen verplaatsing.</p>
     </div>
   </section>
   {provincies.map((p) => (
@@ -22,5 +22,5 @@ const provincies = ['West-Vlaanderen', 'Oost-Vlaanderen'] as const;
       </div>
     </section>
   ))}
-  <AfspraakBlok titel="Staat uw gemeente er niet bij?" tekst="Vraag het gewoon. Meestal komen we graag, eventueel met een kleine verplaatsingskost." />
+  <AfspraakBlok titel="Staat je gemeente er niet bij?" tekst="Vraag het gewoon. Meestal komen we graag, eventueel met een kleine verplaatsingskost." />
 </Base>

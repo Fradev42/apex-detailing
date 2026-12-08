@@ -4,16 +4,15 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 ## 1. Te beslissen of te bevestigen
 
-- [ ] **Merknaam**: "APEX Detailing" is een voorstel.
-- [ ] **Domein**: `apexdetailing.be` is een voorstel, nog niet gecontroleerd of geregistreerd. Staat enkel in `src/config.ts` (`site.url`).
-- [ ] **Telefoon en WhatsApp**: nu het nummer van APEX Collection Care. Eigen nummer of hetzelfde?
-- [ ] **E-mail**: `info@apexdetailing.be` bestaat nog niet (ook in `functions/api/afspraak.js`).
-- [ ] **Prijzen**: alle vanaf-prijzen, duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km) zijn voorstellen op basis van € 35 tot € 50 per uur. Inclusief of exclusief btw?
-- [ ] **Werkuren**: nu maandag tot zaterdag, 8 tot 18 uur.
+- [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
+- [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, maar nog niet gecontroleerd of geregistreerd. Staat enkel in `src/config.ts` (`site.url`).
+- [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
+- [ ] **Prijzen** (voorlopig goedgekeurd): alle vanaf-prijzen, duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km) zijn voorstellen op basis van € 35 tot € 50 per uur. Inclusief of exclusief btw?
+- [ ] **Werkuren**: gewone kantooruren, op de site nu maandag tot vrijdag 9 tot 18 uur (exacte uren bevestigen). Daarbuiten kan het aan 200 % van het uurtarief.
 - [ ] **Betaalmiddelen**: Payconiq, kaart of overschrijving (vraag "Hoe betaal ik?").
 - [ ] **Water en stroom**: kan de ploeg zonder (eigen watertank, generator)? Pas de vragen aan.
 - [ ] **Stadspagina's**: teksten nalezen. De tekst voor Roeselare zegt dat de ploeg vanuit Sint-Eloois-Winkel vertrekt.
-- [ ] **Aanspreekvorm**: de site gebruikt "u", zoals Collection Care. "Je" kan ook voor een jonger publiek.
+- [x] **Aanspreekvorm**: "je" (jonger publiek).
 - [ ] **Privacyverklaring** laten nalezen.
 
 ## 2. Inhoud aanleveren
@@ -26,7 +25,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 ## 3. Technisch
 
 - [ ] Domein registreren en een nieuw **Cloudflare Pages**-project koppelen aan deze repository (build: `npm run build`, map: `dist`).
-- [ ] In Resend het nieuwe domein verifiëren; in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (en eventueel `MAIL_BEVESTIGING=1`) zetten.
+- [ ] In Resend het nieuwe domein verifiëren; in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` en `TELEFOON` zetten.
 - [ ] Formulier live testen.
 - [ ] Optioneel: online agenda (Cal.com of Calendly). Link in `formulier.agendaUrl` en domein in `public/_headers`.
 

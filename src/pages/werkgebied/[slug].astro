@@ -19,7 +19,7 @@ const schema = [{
   areaServed: [{ '@type': 'City', name: stad.naam }, ...stad.omgeving.map((g) => ({ '@type': 'City', name: g }))],
 }];
 ---
-<Base title={`Autopoets aan huis in ${stad.naam}`} description={`Mobiele detailing in ${stad.naam} en omgeving (${stad.omgeving.slice(0, 4).join(', ')}): handwas, interieurreiniging, polijsten en coating bij u thuis of op het werk. Vanaf € ${diensten[0].vanaf}.`} schema={schema}>
+<Base title={`Autopoets aan huis in ${stad.naam}`} description={`Mobiele detailing in ${stad.naam} en omgeving (${stad.omgeving.slice(0, 4).join(', ')}): handwas, interieurreiniging, polijsten en coating bij jou thuis of op het werk. Vanaf € ${diensten[0].vanaf}.`} schema={schema}>
   <section class="paginakop">
     <div class="wrap">
       <p class="bovenschrift"><a href="/werkgebied/" style="color:inherit">Werkgebied</a> · {stad.provincie}</p>

@@ -2,34 +2,38 @@
    Kleuren, maten en typografie. Pas kleuren hier aan.
    ───────────────────────────────────────────────────────────── */
 :root {
-  --kleur-achtergrond: #f7f4ee;   /* crème */
-  --kleur-vlak: #efeae0;          /* iets donkerder crème voor afwisselende secties */
-  --kleur-wit: #fffdf9;           /* kaarten */
-  --kleur-tekst: #1e1e1e;         /* bijna-zwart  — 15,9:1 op crème (AAA) */
-  --kleur-tekst-zacht: #3d3a35;   /* secundaire tekst — 10,6:1 (AAA), nooit lichter */
-  --kleur-accent: #1f3a2e;        /* donker racegroen — 11,6:1 */
+  /* APEX Detailing: modern zustermerk van APEX Collection Care. Zelfde racegroen en bordeaux, frisser gebruikt. */
+  --kleur-achtergrond: #f6f5f1;   /* licht, warm gebroken wit */
+  --kleur-vlak: #ecebe4;          /* afwisselende secties */
+  --kleur-wit: #ffffff;           /* kaarten */
+  --kleur-tekst: #141a17;         /* bijna-zwart groen */
+  --kleur-tekst-zacht: #46504a;   /* secundaire tekst (8:1) */
+  --kleur-accent: #1f3a2e;        /* racegroen (APEX) */
   --kleur-accent-donker: #15281f;
-  --kleur-accent-2: #6b1e24;      /* bordeaux, spaarzaam — 10,4:1 */
-  --kleur-lijn: #d9d3c7;          /* warm grijs, alleen voor lijnen */
-  --kleur-lijn-sterk: #8a8170;    /* randen van formuliervelden (3:1+) */
+  --kleur-accent-2: #6b1e24;      /* bordeaux (APEX), spaarzaam */
+  --kleur-glans: #b6e3c6;         /* mintgroen accent, enkel op donkere vlakken */
+  --kleur-lijn: #dcdad2;
+  --kleur-lijn-sterk: #868b85;
   --kleur-focus: #6b1e24;
-  --kleur-donker: #141a17;        /* bijna-zwart groen: donkere vlakken van APEX Detailing */
+  --kleur-donker: #0f1512;        /* bijna-zwart groen: hero en donkere blokken */
 
-  --font-titel: 'Libre Caslon Text', 'Caslon Fallback', 'Georgia', 'Times New Roman', serif;
-  --font-tekst: 'Source Sans 3 Variable', 'Source Sans Fallback', 'Segoe UI', system-ui, sans-serif;
+  --font-titel: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-merk: 'Libre Caslon Text', 'Georgia', serif; /* enkel voor het woord APEX in het logo */
+  --font-tekst: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --maat-tekst: 112.5%;           /* 18px op mobiel (1rem = basistekst) */
+  --maat-tekst: 106.25%;          /* 17px */
   --regel: 1.6;
-  --leesbreedte: 68ch;            /* ± 70 tekens per regel */
-  --paginabreedte: 72rem;
+  --leesbreedte: 66ch;
+  --paginabreedte: 76rem;
   --rand: clamp(1.25rem, 4vw, 2.5rem);
   --sectie: clamp(3.5rem, 8vw, 6.5rem);
-  --radius: 4px;
+  --radius: 14px;
+  --radius-klein: 10px;
   --mobiele-balk: 4.5rem;
 }
 
 @media (min-width: 48em) {
-  :root { --maat-tekst: 118.75%; } /* 19px op tablet en desktop */
+  :root { --maat-tekst: 112.5%; } /* 18px op tablet en desktop */
 }
 
 /* Fallback-lettertypes met aangepaste maten, zodat tekst niet verspringt als de webfont binnenkomt. */
@@ -358,3 +362,88 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 
 .zuster { display: grid; gap: 1.5rem; align-items: center; }
 @media (min-width: 48em) { .zuster { grid-template-columns: 1fr auto; } }
+
+/* ═══ Moderne laag (v2): strakker, jonger, meer contrast ═══ */
+h1, h2, h3, h4 { font-weight: 780; letter-spacing: -0.025em; line-height: 1.1; color: var(--kleur-tekst); }
+h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); letter-spacing: -0.035em; }
+h2 { font-size: clamp(1.8rem, 3.8vw, 2.75rem); }
+h3 { font-size: clamp(1.15rem, 2vw, 1.3rem); letter-spacing: -0.015em; line-height: 1.25; }
+strong { font-weight: 700; }
+
+.bovenschrift {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--kleur-accent-2);
+}
+.bovenschrift::before { content: ''; width: 1.5rem; height: 2px; background: currentColor; }
+
+.knop { border-radius: 999px; font-weight: 700; padding-inline: 1.75rem; }
+.knop:hover { box-shadow: 0 6px 20px rgba(15, 21, 18, 0.18); text-decoration: none; transform: translateY(-1px); }
+.knop { transition: background-color .2s ease, box-shadow .2s ease, color .2s ease, transform .2s ease; }
+.knop::after { content: '→'; transition: transform .2s ease; }
+.knop:hover::after { transform: translateX(3px); }
+.knop--tweede::after, .knop--geenpijl::after { content: none; }
+.sectie--donker .knop, .hero .knop { background: var(--kleur-glans); border-color: var(--kleur-glans); color: var(--kleur-donker); }
+.sectie--donker .knop:hover, .hero .knop:hover { background: #d3f0dd; color: var(--kleur-donker); box-shadow: 0 6px 24px rgba(182, 227, 198, 0.25); }
+.sectie--donker .knop--tweede, .hero .knop--tweede { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+.sectie--donker .knop--tweede:hover, .hero .knop--tweede:hover { background: rgba(255,255,255,.08); color: #fff; border-color: #fff; }
+
+.kaart { border-radius: var(--radius); border-color: transparent; box-shadow: 0 1px 2px rgba(15,21,18,.06), 0 8px 24px rgba(15,21,18,.05); }
+.dienstkaart { transition: transform .2s ease, box-shadow .2s ease; }
+.dienstkaart:hover { transform: translateY(-3px); border-color: transparent; box-shadow: 0 2px 4px rgba(15,21,18,.06), 0 16px 40px rgba(15,21,18,.12); }
+.dienstkaart h3 a { color: var(--kleur-tekst); }
+.dienstkaart__icoon { width: 2.75rem; height: 2.75rem; border-radius: 12px; background: var(--kleur-accent); color: var(--kleur-glans); display: grid; place-items: center; margin-bottom: 1.1rem; }
+.dienstkaart__icoon svg { width: 1.4rem; height: 1.4rem; }
+.prijs { color: var(--kleur-tekst); font-weight: 600; font-size: 0.95rem; display: flex; align-items: baseline; gap: 0.35rem; flex-wrap: wrap; }
+.prijs__bedrag { font-family: var(--font-titel); font-weight: 800; font-size: 1.7rem; letter-spacing: -0.03em; color: var(--kleur-accent); }
+
+/* Hero */
+.hero { background: var(--kleur-donker); border-bottom: 0; padding-block: clamp(3rem, 8vw, 6.5rem); position: relative; isolation: isolate; overflow: hidden; }
+.hero__lijnen { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .9; }
+.hero__raster { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 64em) { .hero__raster { grid-template-columns: 1.35fr 1fr; gap: 4rem; } }
+.hero h1 { color: #fff; max-width: 14ch; }
+.hero h1 em { font-style: normal; color: var(--kleur-glans); }
+.hero .bovenschrift { color: var(--kleur-glans); }
+.hero__sub { color: #c9d1cc; font-size: 1.15rem; }
+.hero__punten li::before { color: var(--kleur-glans); }
+.hero__punten { color: #c9d1cc; font-size: 0.95rem; }
+.hero__kaart { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: clamp(1.25rem, 3vw, 2rem); color: #e6ece8; backdrop-filter: blur(6px); }
+.hero__kaart h2 { color: #fff; font-size: 1.15rem; margin-bottom: 1rem; letter-spacing: -0.01em; }
+.hero__kaart ul { list-style: none; padding: 0; margin: 0; max-width: none; }
+.hero__kaart li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid rgba(255,255,255,.1); }
+.hero__kaart li:first-child { border-top: 0; }
+.hero__kaart a { color: #fff; text-decoration: none; font-weight: 600; }
+.hero__kaart a:hover { text-decoration: underline; }
+.hero__kaart b { color: var(--kleur-glans); font-weight: 800; white-space: nowrap; }
+.hero__kaart p { margin: 1rem 0 0; font-size: 0.9rem; color: #a9b3ad; }
+
+/* Donkere secties */
+.sectie--donker { background: var(--kleur-donker); }
+.sectie--donker .bovenschrift { color: var(--kleur-glans); }
+.sectie--donker .intro { color: #c9d1cc; }
+
+/* Stappen */
+.stappen > li { padding-top: 4rem; }
+.stappen > li::before { border: 0; background: var(--kleur-accent); color: var(--kleur-glans); font-family: var(--font-titel); font-weight: 800; font-size: 1.15rem; border-radius: 12px; width: 2.75rem; height: 2.75rem; }
+
+.belofte { border-top: 0; padding: 1.5rem; background: var(--kleur-wit); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(15,21,18,.06); }
+
+.stadlijst a { border-width: 1px; border-color: var(--kleur-lijn-sterk); font-weight: 650; color: var(--kleur-tekst); }
+.stadlijst a:hover { background: var(--kleur-accent); color: #fff; border-color: var(--kleur-accent); text-decoration: none; }
+
+.tabel { border-radius: var(--radius); overflow: hidden; border: 0; box-shadow: 0 1px 2px rgba(15,21,18,.06), 0 8px 24px rgba(15,21,18,.05); }
+.tabel td.bedrag { color: var(--kleur-accent); font-weight: 800; }
+.tabel tr:last-child td { border-bottom: 0; }
+
+.faq details { background: var(--kleur-wit); border: 0; border-radius: var(--radius-klein); margin-bottom: 0.6rem; padding-inline: 1.25rem; }
+.faq summary { color: var(--kleur-tekst); }
+.faq summary::after { right: 0; color: var(--kleur-accent); }
+
+.voorna__vak { border-radius: var(--radius-klein); }
+.paginakop { border-bottom: 0; background: var(--kleur-vlak); }
+.paginakop .prijs { margin-top: 1rem; }
+.citaat blockquote p { font-family: var(--font-titel); font-weight: 600; color: var(--kleur-tekst); letter-spacing: -0.02em; }
+.vinklijst li::before { content: ''; top: 0.45em; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--kleur-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23b6e3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat; }
+
+@media (prefers-reduced-motion: reduce) { .knop:hover, .dienstkaart:hover { transform: none; } }

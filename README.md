@@ -3,7 +3,7 @@
 Website van **APEX Detailing**, de mobiele detailingtak van het team achter APEX Collection Care (Frades BV).
 Handwas, interieurreiniging, polijsten en keramische coating bij de klant thuis of op het werk, in West- en Oost-Vlaanderen.
 
-Zelfde techniek en stijl als www.apexcollectioncare.be: **Astro** (statische HTML), **Cloudflare Pages**, en een
+Zelfde techniek als www.apexcollectioncare.be, met een modernere, jongere stijl (zie `DESIGN.md`): **Astro** (statische HTML), **Cloudflare Pages**, en een
 afspraakformulier dat via een **Pages Function** en **Resend** als e-mail binnenkomt. Geen cookies, geen database.
 
 ## Waar staat wat

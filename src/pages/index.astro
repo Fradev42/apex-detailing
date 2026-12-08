@@ -4,7 +4,7 @@ import Dienstkaart from '../components/Dienstkaart.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Zustermerk from '../components/Zustermerk.astro';
 import Vragen from '../components/Vragen.astro';
-import { site, prijzen, reviews, telHref } from '../config';
+import { site, prijzen, reviews, euro } from '../config';
 import { diensten } from '../data/diensten';
 import { steden } from '../data/steden';
 import { algemeneVragen } from '../data/vragen';
@@ -12,30 +12,49 @@ const review = reviews[0];
 ---
 <Base
   title="mobiele autopoets aan huis in West-Vlaanderen"
-  description={`Uw wagen gepoetst, gepolijst of gecoat bij u thuis of op het werk. Mobiele detailing in Brugge, Kortrijk, Roeselare, Oostende en Gent. Vanaf € ${diensten[0].vanaf}.`}
+  description={`Je wagen gepoetst, gepolijst of gecoat bij jou thuis of op het werk. Mobiele detailing in Brugge, Kortrijk, Roeselare, Oostende en Gent. Vanaf € ${diensten[0].vanaf}.`}
 >
   <section class="hero" aria-labelledby="hero-titel">
-    <div class="wrap">
-      <span class="bovenschrift">Mobiele detailing · {site.regioTekst}</span>
-      <h1 id="hero-titel">Uw wagen weer als nieuw, gewoon bij u voor de deur</h1>
-      <p class="hero__sub">Handwas, interieur, polijsten en keramische coating. Wij komen naar u thuis of naar uw werk, met alles wat nodig is.</p>
-      <div class="knoppen">
-        <a class="knop knop--groot" href="/afspraak/">Afspraak aanvragen</a>
-        <a class="knop knop--groot knop--tweede" href="/prijzen/">Bekijk de prijzen</a>
+    <svg class="hero__lijnen" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#b6e3c6" stroke-linecap="round">
+        <path d="M640 620 C 760 420, 940 300, 1260 260" stroke-opacity=".18" stroke-width="1.5" />
+        <path d="M700 640 C 820 460, 990 350, 1260 320" stroke-opacity=".12" stroke-width="1" />
+        <path d="M580 620 C 700 380, 900 230, 1260 190" stroke-opacity=".08" stroke-width="1" />
+        <path d="M900 -20 L 1240 340" stroke-opacity=".06" stroke-width="60" />
+      </g>
+    </svg>
+    <div class="wrap hero__raster">
+      <div>
+        <span class="bovenschrift">Mobiele detailing · {site.regioTekst}</span>
+        <h1 id="hero-titel">Je wagen weer <em>als nieuw</em>. Gewoon bij jou voor de deur.</h1>
+        <p class="hero__sub">Handwas, interieur, polijsten en keramische coating. Wij komen naar jou thuis of naar je werk, met alles wat nodig is.</p>
+        <div class="knoppen">
+          <a class="knop knop--groot" href="/afspraak/">Plan je beurt</a>
+          <a class="knop knop--groot knop--tweede" href="/prijzen/">Bekijk de prijzen</a>
+        </div>
+        <ul class="hero__punten">
+          <li>Bij jou thuis of op het werk</li>
+          <li>Vaste prijs vooraf</li>
+          <li>Van het team achter APEX Collection Care</li>
+        </ul>
       </div>
-      <ul class="hero__punten">
-        <li>Bij u thuis of op het werk</li>
-        <li>Vaste prijzen vooraf</li>
-        <li>Hetzelfde team als APEX Collection Care</li>
-      </ul>
+      <div class="hero__kaart">
+        <h2>Populair</h2>
+        <ul>
+          {[diensten[0], diensten[1], diensten[2], diensten[3]].map((d) => (
+            <li><a href={`/diensten/${d.slug}/`}>{d.titel}</a><span>vanaf <b>{euro(d.vanaf)}</b></span></li>
+          ))}
+        </ul>
+        <p>Incl. btw, middelgrote personenwagen. Bevestiging binnen één werkdag.</p>
+      </div>
     </div>
   </section>
 
   <section class="sectie" aria-labelledby="diensten-titel">
     <div class="wrap">
       <span class="bovenschrift">Diensten</span>
-      <h2 id="diensten-titel">Wat mogen we voor uw wagen doen?</h2>
-      <p class="intro">Elke beurt met de hand, met professionele producten. U kent de prijs voor we beginnen.</p>
+      <h2 id="diensten-titel">Wat mogen we voor jouw wagen doen?</h2>
+      <p class="intro">Elke beurt met de hand, met professionele producten. Je kent de prijs voor we beginnen.</p>
       <ul class="kaarten kaarten--3">
         {diensten.map((d) => <Dienstkaart dienst={d} />)}
       </ul>
@@ -49,16 +68,16 @@ const review = reviews[0];
       <h2 id="werkwijze-titel">In drie stappen een propere wagen</h2>
       <ol class="stappen stappen--rij" style="margin-top: 2.5rem;">
         <li>
-          <h3>U vraagt een afspraak aan</h3>
-          <p>Online in twee minuten, of via telefoon of WhatsApp. Stuur gerust een paar foto’s mee.</p>
+          <h3>Je vraagt een afspraak aan</h3>
+          <p>Online in twee minuten. Kies je dienst, je gemeente en een moment dat jou past.</p>
         </li>
         <li>
           <h3>Wij bevestigen moment en prijs</h3>
-          <p>Binnen één werkdag. Geen verrassingen achteraf: wat we afspreken, betaalt u.</p>
+          <p>Binnen één werkdag. Geen verrassingen achteraf: wat we afspreken, betaal je.</p>
         </li>
         <li>
-          <h3>Wij komen naar u toe</h3>
-          <p>U geeft de sleutel en gaat verder met uw dag. Na afloop bekijken we samen het resultaat.</p>
+          <h3>Wij komen naar je toe</h3>
+          <p>Je geeft de sleutel en gaat verder met je dag. Na afloop bekijken we samen het resultaat.</p>
         </li>
       </ol>
     </div>
@@ -69,16 +88,16 @@ const review = reviews[0];
       <h2 id="waarom-titel">Waarom APEX Detailing</h2>
       <div class="raster raster--3" style="margin-top: 2rem;">
         <div class="belofte">
-          <h3>U verliest geen tijd</h3>
-          <p>Geen rit naar de wasstraat, geen wachtrij. Wij werken terwijl u thuis bent, werkt of gewoon iets anders doet.</p>
+          <h3>Je verliest geen tijd</h3>
+          <p>Geen rit naar de wasstraat, geen wachtrij. Wij werken terwijl je thuis bent, werkt of gewoon iets anders doet.</p>
         </div>
         <div class="belofte">
-          <h3>Zacht voor uw lak</h3>
+          <h3>Zacht voor je lak</h3>
           <p>Geen borstels, geen hogedruk van dichtbij. Handwas met schone microvezel, zoals bij de duurste wagens die we verzorgen.</p>
         </div>
         <div class="belofte">
           <h3>Eerlijke prijzen</h3>
-          <p>Vaste "vanaf"-prijzen en een uurtarief van € {prijzen.uurtarief.van} tot € {prijzen.uurtarief.tot}. Voor we beginnen kent u het totaal.</p>
+          <p>Vaste "vanaf"-prijzen en een uurtarief van € {prijzen.uurtarief.van} tot € {prijzen.uurtarief.tot}. Voor we beginnen ken je het totaal.</p>
         </div>
       </div>
     </div>
@@ -99,7 +118,7 @@ const review = reviews[0];
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
       <h2 id="werkgebied-titel">Overal in West-Vlaanderen, en in Gent en omgeving</h2>
-      <p class="intro">We komen naar u toe. Staat uw gemeente er niet bij? <a href="/afspraak/">Vraag het gewoon</a> of <a href={telHref}>bel ons</a>.</p>
+      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Vraag het gewoon</a>.</p>
       <ul class="stadlijst">
         {steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}
       </ul>

@@ -9,15 +9,16 @@ const jaar = new Date().getFullYear();
     <div class="sitefooter__raster">
       <div>
         <p class="sitefooter__naam">{site.naam}</p>
-        <p>{site.baseline} bij u thuis of op het werk, in {site.regioTekst}.</p>
+        <p>{site.baseline} bij jou thuis of op het werk, in {site.regioTekst}.</p>
         <p>Een merk van hetzelfde team als <a href={zustermerk.url}>{zustermerk.naam}</a>.</p>
       </div>
       <div>
         <h2 class="sitefooter__kop">Contact</h2>
         <address>
-          <a href={telHref}>{site.telefoon.weergave}</a><br />
+          {telHref && <><a href={telHref}>{site.telefoon.weergave}</a><br /></>}
           {whatsappHref && <><a href={whatsappHref} rel="noopener">WhatsApp</a><br /></>}
-          <a href={mailHref}>{site.email}</a><br />
+          {mailHref && <><a href={mailHref}>{site.email}</a><br /></>}
+          <a href="/afspraak/">Afspraak aanvragen</a><br />
           {site.werkurenTekst}
         </address>
         {site.profielen.length > 0 && <p>{site.profielen.map((p, i) => <>{i > 0 && ' · '}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
@@ -49,7 +50,7 @@ const jaar = new Date().getFullYear();
   .sitefooter a:hover { color: var(--kleur-accent-2); text-decoration-thickness: 2px; }
   .sitefooter__raster { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
   @media (min-width: 48em) { .sitefooter__raster { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
-  .sitefooter__naam { font-family: var(--font-titel); font-size: 1.4rem; color: var(--kleur-accent); margin-bottom: 0.4rem; }
+  .sitefooter__naam { font-family: var(--font-merk); font-size: 1.4rem; color: var(--kleur-tekst); margin-bottom: 0.4rem; }
   .sitefooter__kop { font-family: var(--font-tekst); font-size: 0.85rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kleur-accent-2); margin-bottom: 0.75rem; }
   address { font-style: normal; line-height: 1.9; margin-bottom: 1rem; }
   ul { list-style: none; padding: 0; margin: 0; }

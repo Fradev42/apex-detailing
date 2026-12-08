@@ -34,10 +34,12 @@ const m = bouwEmail(leesFormulier(fd({ ...basis, naam: 'Eve\r\nBcc: x@y.z', emai
 assert.equal(m.onderwerp, 'Afspraakaanvraag Keramische coating: Eve Bcc: x@y.z, 8800 Roeselare');
 assert.equal(m.antwoordAan, 'a@b.be');
 assert.match(m.tekst, /Voorkeursdatum: -/);
-const info = { naam: 'APEX Detailing', telefoon: '+32 473 76 09 09', email: 'info@apexdetailing.be' };
+const info = { naam: 'APEX Detailing', telefoon: '' };
 assert.equal(bouwBevestiging(leesFormulier(fd(basis)), info), undefined);
 const b = bouwBevestiging(leesFormulier(fd({ ...basis, email: 'jan@voorbeeld.be' })), info);
 assert.equal(b.aan, 'jan@voorbeeld.be');
 assert.doesNotMatch(b.tekst, /Jan Peeters/);
 
+assert.doesNotMatch(b.tekst, /Bel ons/, 'geen telefoonregel zonder nummer');
+assert.match(bouwBevestiging(leesFormulier(fd({ ...basis, email: 'jan@voorbeeld.be' })), { naam: 'X', telefoon: '0470 12 34 56' }).tekst, /Bel ons op 0470 12 34 56/);
 console.log('Formuliertests geslaagd.');

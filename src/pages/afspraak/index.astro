@@ -3,12 +3,12 @@ import Base from '../../layouts/Base.astro';
 import Afspraakformulier from '../../components/Afspraakformulier.astro';
 import { site, telHref, whatsappHref, formulier } from '../../config';
 ---
-<Base title="Afspraak aanvragen" description="Vraag online een afspraak aan voor detailing bij u thuis of op het werk. We bevestigen moment en prijs binnen één werkdag.">
+<Base title="Afspraak aanvragen" description="Vraag online een afspraak aan voor detailing bij jou thuis of op het werk. We bevestigen moment en prijs binnen één werkdag.">
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Afspraak</span>
       <h1>Afspraak aanvragen</h1>
-      <p class="intro">Vul het formulier in. We bevestigen het moment en de prijs binnen één werkdag. Liever praten? Bel <a href={telHref}>{site.telefoon.weergave}</a>{whatsappHref && <> of stuur een bericht via <a href={whatsappHref} rel="noopener">WhatsApp</a>, gerust met een paar foto’s</>}.</p>
+      <p class="intro">Vul het formulier in. We bevestigen het moment en de prijs binnen één werkdag.{telHref && <> Liever praten? Bel <a href={telHref}>{site.telefoon.weergave}</a>{whatsappHref && <> of stuur een bericht via <a href={whatsappHref} rel="noopener">WhatsApp</a>, gerust met een paar foto’s</>}.</>}</p>
       {formulier.agendaUrl && <p><a class="knop knop--tweede" href={formulier.agendaUrl} rel="noopener">Kies zelf een moment in onze agenda</a></p>}
     </div>
   </section>

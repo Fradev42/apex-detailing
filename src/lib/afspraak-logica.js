@@ -30,10 +30,10 @@ export const VELDEN = {
 };
 
 export const FOUTMELDINGEN = {
-  naam: 'Vul uw naam in.',
-  telefoon: 'Vul een telefoonnummer in waarop we u kunnen bereiken, bijvoorbeeld 0470 12 34 56.',
-  email: 'Dit e-mailadres lijkt niet te kloppen. Laat het veld leeg als u liever geen e-mailadres opgeeft.',
-  gemeente: 'Vul uw postcode of gemeente in, zodat we weten waar we moeten zijn.',
+  naam: 'Vul je naam in.',
+  telefoon: 'Vul een telefoonnummer in waarop we je kunnen bereiken, bijvoorbeeld 0470 12 34 56.',
+  email: 'Dit e-mailadres lijkt niet te kloppen. Laat het veld leeg als je liever geen e-mailadres opgeeft.',
+  gemeente: 'Vul je postcode of gemeente in, zodat we weten waar we moeten zijn.',
   dienst: 'Kies een dienst, of "Ik weet het nog niet".',
   formaat: 'Kies een van de mogelijkheden in de lijst.',
   datum: 'Kies een datum vanaf vandaag.',
@@ -46,7 +46,7 @@ const MAX = { naam: 120, telefoon: 40, email: 160, gemeente: 80, dienst: 40, wag
 export const KEUZES = {
   dienst: Object.keys(DIENSTEN),
   formaat: ['', 'personenwagen', 'suv', 'bestelwagen'],
-  dagdeel: ['', 'voormiddag', 'namiddag', 'zaterdag'],
+  dagdeel: ['', 'voormiddag', 'namiddag', 'buiten-werkuren'],
   water_stroom: ['', 'beide', 'enkel-stroom', 'geen', 'weet-niet'],
 };
 
@@ -101,23 +101,21 @@ export function bouwEmail(g) {
 }
 
 /** Bevestiging voor de aanvrager, bewust zonder ingevulde tekst (geen misbruik als spamkanaal). */
-export function bouwBevestiging(g, { naam, telefoon, email }) {
+export function bouwBevestiging(g, { naam, telefoon = '' }) {
   if (!g.email || !emailGeldig(g.email)) return undefined;
   return {
     aan: eenRegel(g.email),
-    onderwerp: `Uw aanvraag bij ${naam} is goed ontvangen`,
+    onderwerp: `Je aanvraag bij ${naam} is goed ontvangen`,
     tekst: [
       'Goedendag,',
       '',
-      `Bedankt voor uw aanvraag bij ${naam}. We nemen binnen één werkdag contact met u op om een moment vast te leggen en de prijs te bevestigen.`,
+      `Bedankt voor je aanvraag bij ${naam}. We nemen binnen één werkdag contact met je op om een moment vast te leggen en de prijs te bevestigen.`,
+      ...(telefoon ? ['', `Liever meteen iemand spreken? Bel ons op ${telefoon}.`] : []),
       '',
-      `Liever meteen iemand spreken? Bel ons op ${telefoon}.`,
-      '',
-      'Hebt u deze aanvraag niet zelf gedaan? Dan mag u deze e-mail negeren.',
+      'Heb je deze aanvraag niet zelf gedaan? Dan mag je deze e-mail negeren.',
       '',
       'Met vriendelijke groeten,',
       naam,
-      email,
       '',
     ].join('\n'),
   };
