@@ -17,7 +17,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 ## 2. Inhoud aanleveren
 
-- [ ] **Eigen foto's**: de stockfoto's (zie `src/data/fotos.ts`) vervangen door eigen werk. **Voor- en na-foto's** per dienst (zelfde hoek en licht, nummerplaat onleesbaar, toestemming klant). Nu staan er lege vakken "Foto volgt" op de dienstpagina's en op /realisaties/.
+- [ ] **Eigen foto's**: de stockfoto's (zie `src/data/fotos.ts`) vervangen door eigen werk. **Voor- en na-foto's** per dienst (zelfde hoek en licht, nummerplaat onleesbaar, toestemming klant). Nu staan er lege vakken "Foto volgt" op /realisaties/.
 - [ ] Een foto van het team of de bestelwagen voor Over ons.
 - [ ] Echte reviews (met toestemming) in `reviews` in `src/config.ts`.
 - [ ] Deelafbeelding (Open Graph) voor sociale media.
