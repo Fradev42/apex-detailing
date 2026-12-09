@@ -6,7 +6,7 @@ import { plusDagen, blokTekst, uur, datumTekst } from './planning.js';
 import { naarUtc, klantItem, googleLink, icsLink } from './agenda-links.js';
 
 export { naarUtc };
-import { DIENSTEN, VELDEN } from './afspraak-logica.js';
+import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
 import { diensten } from '../data/diensten.ts';
 import { site, prijzen, contactKanaal } from '../config.ts';
 
@@ -33,7 +33,7 @@ export async function zorgVoorSchema(db) {
   if (schemaKlaar) return;
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   // Latere kolommen: toevoegen als ze nog niet bestaan.
-  for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT']) {
+  for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT', 'ALTER TABLE boekingen ADD COLUMN herkomst TEXT', 'ALTER TABLE boekingen ADD COLUMN bron TEXT']) {
     try { await db.prepare(sql).run(); } catch { /* bestaat al */ }
   }
   schemaKlaar = true;
@@ -55,11 +55,11 @@ export async function slaBoekingOp(db, gegevens, blokken) {
   const nu = new Date().toISOString();
   // Bewaartermijn (privacyverklaring): afspraken ouder dan 12 maanden wissen.
   await db.prepare('DELETE FROM boekingen WHERE datum < ?').bind(plusDagen(nu.slice(0, 10), -366)).run();
-  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
   await db.batch(blokken.map((b) => db.prepare(sql).bind(
     groep, b.datum, b.start, b.eind, b.soort, gegevens.dienst, gegevens.formaat, gegevens.naam, gegevens.telefoon,
-    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu,
+    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '',
   )));
   return groep;
 }
@@ -103,7 +103,7 @@ const eenRegel = (t) => String(t ?? '').replace(/[\r\n]+/g, ' ');
 export function mailNaarTeam(g, blokken) {
   const velden = Object.entries(VELDEN)
     .filter(([v]) => !['datum', 'dagdeel'].includes(v))
-    .map(([v, label]) => `${label}: ${(v === 'dienst' ? dienstNaam(g[v]) : g[v]) || '-'}`)
+    .map(([v, label]) => `${label}: ${(v === 'dienst' ? dienstNaam(g[v]) : v === 'herkomst' ? HERKOMST[g[v]] : g[v]) || '-'}`)
     .join('\n');
   return {
     onderwerp: eenRegel(`Nieuwe boeking: ${dienstNaam(g.dienst)}, ${datumTekst(blokken[0].datum)} ${uur(blokken[0].start)}, ${g.gemeente}`),

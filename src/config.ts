@@ -16,9 +16,9 @@ export const site = {
    * Wisselen kan zonder code: zet in Cloudflare Pages (Settings > Variables and Secrets, Production)
    * de variabele SITE_URL, bv. https://www.apexdetailing.be, en start een nieuwe deploy.
    * Zonder SITE_URL geldt de waarde hieronder. Zie TODO-LIVEGANG.md, "Domein".
-   * PLAATSHOUDER: apexdetailing.be is nog niet geregistreerd.
+   * apexdetailing.be is live sinds 9 december 2026, zonder www (www stuurt door naar hier).
    */
-  url: ((globalThis as any).process?.env?.SITE_URL || 'https://www.apexdetailing.be').trim().replace(/\/+$/, ''),
+  url: ((globalThis as any).process?.env?.SITE_URL || 'https://apexdetailing.be').trim().replace(/\/+$/, ''),
 
   /**
    * Het enige telefoonnummer op de site, hetzelfde als op het visitekaartje (Simon, 9 december 2026).

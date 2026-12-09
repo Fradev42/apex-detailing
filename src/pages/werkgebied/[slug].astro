@@ -30,14 +30,14 @@ kruimelpad([['Werkgebied', '/werkgebied/'], [stad.naam, `/werkgebied/${stad.slug
 }] : []),
 ];
 ---
-<Base title={`Autopoets aan huis in ${stad.naam}`} description={`Autopoets aan huis in ${stad.naam} en omgeving (${stad.omgeving.slice(0, 2).join(', ')}): handwas, interieur en detailing op je oprit of het werk. Vanaf € ${diensten[0].vanaf}.`} schema={schema}>
+<Base title={`Autopoets aan huis in ${stad.naam}`} description={`Autopoets aan huis in ${stad.naam} en omgeving (${stad.omgeving.slice(0, 2).join(', ')}): handwas, interieur en detailing op je oprit of het werk. Vanaf € ${diensten[0].vanaf}.`} schema={schema} waOnderwerp={`een beurt in ${stad.naam}`}>
   <section class="paginakop">
     <div class="wrap">
       <p class="bovenschrift"><a href="/werkgebied/" style="color:inherit">Werkgebied</a> · {stad.provincie}</p>
       <h1>Autopoets aan huis in {stad.naam}</h1>
       <p class="intro">{stad.intro}</p>
       <div class="knoppen" style="margin-top:1.5rem">
-        <a class="knop knop--groot" href="/afspraak/">Plan je beurt in {stad.naam}</a>
+        <a class="knop knop--groot" href={`/afspraak/?gemeente=${encodeURIComponent(stad.naam)}`}>Plan je beurt in {stad.naam}</a>
         <a class="knop knop--groot knop--tweede" href="/prijzen/">Prijzen</a>
       </div>
     </div>

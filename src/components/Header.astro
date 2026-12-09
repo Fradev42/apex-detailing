@@ -1,5 +1,6 @@
 ---
-import { site, menu } from '../config';
+import { site, menu, whatsappHref, whatsappKnopTekst } from '../config';
+import WhatsAppIcoon from './WhatsAppIcoon.astro';
 const pad = Astro.url.pathname;
 const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(href));
 ---
@@ -25,6 +26,7 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
       </ul>
     </nav>
 
+    {whatsappHref && <a class="sitekop__wa" href={whatsappHref} rel="noopener" aria-label={`${whatsappKnopTekst} (${site.telefoon.weergave})`}><WhatsAppIcoon /><span class="sitekop__wa-nr">{site.telefoon.weergave}</span></a>}
     <a class="sitekop__tel" href="/afspraak/">Plan je beurt</a>
   </div>
 </header>
@@ -105,6 +107,20 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
   .menuknop[aria-expanded='true'] .menuknop__dicht { display: inline; }
   /* Donkere knop: focusrand iets verder weg, zodat hij op de lichte kop valt. */
   .sitekop__tel:focus-visible { outline-offset: 4px; }
+
+  /* WhatsApp in de kop, enkel op brede schermen (vanaf 1152 px; smaller is de kop vol). Op gsm en tablet staat hij in de vaste balk onderaan. */
+  .sitekop__wa { display: none; }
+  @media (min-width: 72em) {
+    .sitekop__wa {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      min-height: 3rem; min-width: 3rem; padding: 0.5rem 0.8rem;
+      border: 2px solid var(--kleur-accent); border-radius: 999px;
+      color: var(--kleur-accent); font-weight: 650; text-decoration: none; white-space: nowrap;
+    }
+    .sitekop__wa:hover { box-shadow: 0 0 0 3px var(--kleur-lijn); }
+    .sitekop__wa-nr { display: none; }
+  }
+  @media (min-width: 80em) { .sitekop__wa-nr { display: inline; } .sitekop__wa { padding-inline: 1rem; } }
 
   /* Desktop (vanaf 1024 px): alles op één regel, menu rechts tegen de knop. */
   @media (min-width: 64em) {

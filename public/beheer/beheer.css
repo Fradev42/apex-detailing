@@ -162,3 +162,9 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .schakel__tekst .zacht { font-size: 0.85rem; }
 .schakel__link { font-size: 0.9rem; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .schakel__baan, .schakel__baan::after { transition: none; } }
+
+/* Herkomst: eenvoudige tabellen */
+.tabel { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.95rem; }
+.tabel th, .tabel td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--lijn, #e3e1da); vertical-align: top; }
+.tabel th:last-child, .tabel td:last-child { text-align: right; width: 5rem; font-variant-numeric: tabular-nums; }
+.tabel th { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }

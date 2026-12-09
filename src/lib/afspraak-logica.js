@@ -27,7 +27,23 @@ export const VELDEN = {
   dagdeel: 'Voorkeur dagdeel',
   water_stroom: 'Water en stroom ter plaatse',
   boodschap: 'Boodschap',
+  herkomst: 'Hoe kent de klant ons',
+  bron: 'Eerste bezoek (bron | pagina)',
 };
+
+/** Antwoorden op "Hoe ken je ons?" in de planner. De sleutel komt in de database, het label in mails en /beheer/. */
+export const HERKOMST = {
+  google: 'Google zoeken',
+  'google-maps': 'Google Maps',
+  kaartje: 'Visitekaartje',
+  'via-iemand': 'Via iemand die ons kent',
+  'sociale-media': 'Sociale media',
+  'collection-care': 'APEX Collection Care',
+  anders: 'Anders',
+};
+
+/** Bron van het bezoek, zoals de site die bij de eerste pagina noteert (src/layouts/Base.astro): "kaart | /afspraak/". */
+export const schoneBron = (t) => String(t ?? '').replace(/[^a-z0-9 ./:_|?=&-]/gi, '').trim().slice(0, 200);
 
 export const FOUTMELDINGEN = {
   naam: 'Vul je naam in.',
@@ -41,7 +57,7 @@ export const FOUTMELDINGEN = {
   water_stroom: 'Kies een van de mogelijkheden in de lijst.',
 };
 
-const MAX = { naam: 120, telefoon: 40, email: 160, gemeente: 80, dienst: 40, wagen: 120, formaat: 30, datum: 10, dagdeel: 20, water_stroom: 20, boodschap: 3000 };
+const MAX = { naam: 120, telefoon: 40, email: 160, gemeente: 80, dienst: 40, wagen: 120, formaat: 30, datum: 10, dagdeel: 20, water_stroom: 20, boodschap: 3000, herkomst: 30, bron: 200 };
 
 export const KEUZES = {
   dienst: Object.keys(DIENSTEN),
@@ -58,6 +74,8 @@ export function leesFormulier(formData) {
     if (veld !== 'boodschap') tekst = tekst.replace(/\n+/g, ' ');
     g[veld] = tekst.trim().slice(0, MAX[veld]);
   }
+  if (!(g.herkomst in HERKOMST)) g.herkomst = '';
+  g.bron = schoneBron(g.bron);
   const lokaas = formData.get('website');
   g._lokaas = typeof lokaas === 'string' ? lokaas : '';
   return g;
@@ -91,7 +109,7 @@ export const isSpam = (g) => g._lokaas.trim() !== '';
 const eenRegel = (t) => t.replace(/[\r\n]+/g, ' ');
 
 export function bouwEmail(g) {
-  const weergave = { ...g, dienst: DIENSTEN[g.dienst] || g.dienst };
+  const weergave = { ...g, dienst: DIENSTEN[g.dienst] || g.dienst, herkomst: HERKOMST[g.herkomst] || '' };
   const regels = Object.entries(VELDEN).map(([veld, label]) => `${label}: ${weergave[veld] || '-'}`).join('\n');
   return {
     onderwerp: eenRegel(`Afspraakaanvraag ${weergave.dienst}: ${g.naam}, ${g.gemeente}`),

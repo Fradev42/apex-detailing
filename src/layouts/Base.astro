@@ -13,8 +13,10 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD voor deze pagina (bv. Service of FAQPage). */
   schema?: object[];
+  /** Waarover gaat de vraag als iemand hier op WhatsApp klikt? Bv. "interieurreiniging" of "een beurt in Roeselare". */
+  waOnderwerp?: string;
 }
-const { title, description, noindex, schema = [] } = Astro.props;
+const { title, description, noindex, schema = [], waOnderwerp = '' } = Astro.props;
 ---
 <!doctype html>
 <html lang="nl-BE">
@@ -29,10 +31,34 @@ const { title, description, noindex, schema = [] } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Bron van dit bezoek, één keer per tabblad: ?bron=, ?utm_source= of de vorige website, plus de eerste pagina.
+      // Blijft in deze browser (sessionStorage, geen cookie) en gaat enkel mee als de bezoeker een afspraak boekt.
+      (function () {
+        try {
+          var k = 'apex-bron';
+          if (sessionStorage.getItem(k)) return;
+          var q = new URLSearchParams(location.search);
+          var b = q.get('bron') || q.get('utm_source') || '';
+          var r = '';
+          try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+          if (r === location.hostname) r = '';
+          if (!b) {
+            b = !r ? 'direct'
+              : /(^|\.)google\./.test(r) ? 'google'
+              : /bing\.|duckduckgo|ecosia|yahoo|qwant/.test(r) ? 'andere-zoekmachine'
+              : /facebook|instagram|tiktok|linkedin|^t\.co$|whatsapp/.test(r) ? 'sociale-media:' + r
+              : /apexcollectioncare/.test(r) ? 'collection-care'
+              : r;
+          }
+          sessionStorage.setItem(k, (b + ' | ' + location.pathname).slice(0, 200));
+        } catch (e) {}
+      })();
+    </script>
     <SEO title={title} description={description} noindex={noindex} />
     {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   </head>
-  <body>
+  <body data-wa-onderwerp={waOnderwerp || undefined}>
     <a class="skiplink" href="#inhoud">Naar de inhoud</a>
     <Header />
     <main id="inhoud" tabindex="-1">
@@ -40,5 +66,28 @@ const { title, description, noindex, schema = [] } = Astro.props;
     </main>
     <Footer />
     <MobileBar />
+    <script is:inline>
+      (function () {
+        // WhatsApp-bericht met de context van deze pagina, zodat we meteen weten waarover het gaat.
+        var onderwerp = document.body.getAttribute('data-wa-onderwerp');
+        if (onderwerp) {
+          document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (a) {
+            try {
+              var u = new URL(a.href);
+              var t = u.searchParams.get('text') || '';
+              // Zelf coderen: met searchParams worden spaties "+", en dat toont WhatsApp soms letterlijk.
+              if (/over $/.test(t)) a.href = u.origin + u.pathname + '?text=' + encodeURIComponent(t + onderwerp + ': ');
+            } catch (e) {}
+          });
+        }
+        // Klikken op WhatsApp, bellen en mailen tellen (enkel het aantal per pagina, zie /beheer/?herkomst).
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="https://wa.me/"], a[href^="tel:"], a[href^="mailto:"]');
+          if (!a || !navigator.sendBeacon) return;
+          var soort = a.href.indexOf('tel:') === 0 ? 'bel' : a.href.indexOf('mailto:') === 0 ? 'mail' : 'whatsapp';
+          try { navigator.sendBeacon('/api/klik', new Blob([JSON.stringify({ soort: soort, pagina: location.pathname })], { type: 'application/json' })); } catch (e2) {}
+        });
+      })();
+    </script>
   </body>
 </html>
