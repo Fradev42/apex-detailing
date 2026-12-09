@@ -1,5 +1,5 @@
 ---
-import { site, telHref, mailHref, whatsappHref, menu, zetelTekst, zustermerk } from '../config';
+import { site, telHref, mailHref, whatsappHref, whatsappKnopTekst, menu, zetelTekst, zustermerk } from '../config';
 import { diensten } from '../data/diensten';
 import { steden } from '../data/steden';
 const jaar = new Date().getFullYear();
@@ -16,7 +16,7 @@ const jaar = new Date().getFullYear();
         <h2 class="sitefooter__kop">Contact</h2>
         <address>
           {telHref && <><a href={telHref}>{site.telefoon.weergave}</a><br /></>}
-          {whatsappHref && <><a href={whatsappHref} rel="noopener">WhatsApp</a><br /></>}
+          {whatsappHref && <><a href={whatsappHref} rel="noopener">{whatsappKnopTekst}</a><br /></>}
           {mailHref && <><a href={mailHref}>{site.email}</a><br /></>}
           <a href="/afspraak/">Plan je beurt online</a><br />
           <span class="sitefooter__uren">Ma–vr, 8–18 u</span>

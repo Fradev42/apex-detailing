@@ -8,11 +8,11 @@
  *   RESEND_API_KEY   (secret)  API-sleutel van de e-maildienst (Resend, https://resend.com)
  *   MAIL_FROM                  afzender op een geverifieerd domein, bv. "Website APEX Detailing <website@apexdetailing.be>"
  *   MAIL_TO                    ontvanger van de aanvragen (verplicht)
- *   TELEFOON                   optioneel: nummer dat in foutmeldingen en de bevestiging verschijnt, bv. "+32 470 12 34 56"
  *   MAIL_BEVESTIGING = "1"     ook een korte bevestiging sturen naar de aanvrager, als die een e-mailadres opgaf
  *   MAIL_DRYRUN = "1"          alleen voor lokaal testen: niets versturen, wel "gelukt" antwoorden
  */
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
+import { site } from '../../src/config.ts';
 import { bezoekerSleutel, magProberen, noteerGeslaagd } from '../../src/lib/beveiliging.js';
 import { leesFormulier, controleer, isSpam, bouwEmail, bouwBevestiging, FOUTMELDINGEN } from '../../src/lib/afspraak-logica.js';
 
@@ -22,7 +22,7 @@ const wilJson = (request) => (request.headers.get('Accept') || '').includes('app
 
 /** Eenvoudige foutpagina voor bezoekers zonder JavaScript. */
 function foutPagina(titel, items, status, telefoon = '') {
-  const bel = telefoon ? `, of bel ons gerust op <a href="tel:${telefoon.replace(/[^0-9+]/g, '')}">${telefoon}</a>` : '';
+  const bel = telefoon ? `, of bel ons gerust op <a href="tel:${site.telefoon.link}">${telefoon}</a>` : '';
   const lijst = items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>` : '';
   const html = `<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>${titel} | APEX Detailing</title>
@@ -35,7 +35,7 @@ h1{font-family:Georgia,serif;font-weight:400;color:#1f3a2e}a{color:#1f3a2e}.knop
 }
 
 function antwoord(request, env, { ok, fouten = [], status }) {
-  const tel = env.TELEFOON || '';
+  const tel = site.telefoon.weergave;
   if (wilJson(request)) {
     return new Response(JSON.stringify({ ok, fouten }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
@@ -65,7 +65,7 @@ const verstuur = (env, mail) => stuurMail(env, {
 /** Bevestiging naar de aanvrager; een fout hierbij laat de aanvraag zelf niet mislukken. */
 async function bevestig(env, gegevens) {
   if (env.MAIL_BEVESTIGING !== '1') return;
-  const b = bouwBevestiging(gegevens, { naam: 'APEX Detailing', telefoon: env.TELEFOON || '' });
+  const b = bouwBevestiging(gegevens, { naam: 'APEX Detailing', telefoon: site.telefoon.weergave });
   if (!b) return;
   try {
     await stuurMail(env, { to: [b.aan], subject: b.onderwerp, text: b.tekst, reply_to: env.MAIL_TO });

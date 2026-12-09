@@ -21,14 +21,14 @@ export const site = {
   url: ((globalThis as any).process?.env?.SITE_URL || 'https://www.apexdetailing.be').trim().replace(/\/+$/, ''),
 
   /**
-   * Nog leeg (Simon, 8 december 2026). LEEG = de knoppen en vermeldingen verdwijnen vanzelf;
-   * bezoekers gebruiken dan enkel het afspraakformulier.
-   * Voorbeeld: telefoon: { weergave: '+32 470 12 34 56', link: '+32470123456' }, email: 'info@apexdetailing.be', whatsapp: '32470123456'
+   * Het enige telefoonnummer op de site, hetzelfde als op het visitekaartje (Simon, 9 december 2026).
+   * Telefoon en WhatsApp gebruiken hetzelfde nummer. LEEG = de knoppen en vermeldingen verdwijnen vanzelf.
+   * E-mail is nog leeg.
    */
-  telefoon: { weergave: '', link: '' },
+  telefoon: { weergave: '0495 81 60 07', link: '+32495816007' },
   email: '',
   /** WhatsApp-nummer, internationaal zonder + of spaties. */
-  whatsapp: '',
+  whatsapp: '32495816007',
 
   /** Zelfde onderneming als APEX Collection Care. */
   juridischeNaam: 'Frades BV',
@@ -110,7 +110,10 @@ export const menu = [
 // Afgeleide waarden — hier hoef je niets aan te passen.
 export const telHref = site.telefoon.link ? `tel:${site.telefoon.link}` : '';
 export const mailHref = site.email ? `mailto:${site.email}` : '';
-export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '';
+/** Opent WhatsApp met een begroeting die de klant zelf nog kan aanpassen. */
+export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hallo APEX Detailing, ik heb een vraag over ')}` : '';
+/** Tekst van de WhatsApp-knop, overal dezelfde. */
+export const whatsappKnopTekst = 'Contacteer ons via WhatsApp';
 export const zetelTekst = `${site.adres.straat}, ${site.adres.postcode} ${site.adres.gemeente}`;
 /** De verplaatsingsregel in één zin, overal dezelfde. */
 export const verplaatsingTekst = `Binnen ${prijzen.gratisKm} km van ${site.vertrekpunt} komen we gratis. Daarbuiten rekenen we € ${prijzen.perKmDaarna.toFixed(2).replace('.', ',')} per km.`;
@@ -119,10 +122,13 @@ export const prijsbelofte = 'Je betaalt de vanaf-prijs. Zien we ter plaatse iets
 /** De regel voor werk buiten de werkuren in één zin. */
 export const buitenWerkurenTekst = 'Na 18 uur rekenen we het dubbele uurtarief, enkel voor de uren na 18 uur. In de planner zie je vooraf ongeveer hoeveel dat is.';
 /**
- * Hoe een klant ons bereikt, als zinsdeel ("mail naar … of bel …"). LEEG zolang er geen e-mail of telefoon is:
+ * Hoe een klant ons bereikt, als zinsdeel ("mail naar … of stuur een WhatsApp of bel naar …"). LEEG zolang er geen e-mail of telefoon is:
  * dan verwijzen de teksten naar het vak "Nog iets dat we moeten weten?" in de planner.
  */
-export const contactKanaal = [site.email && `mail naar ${site.email}`, site.telefoon.weergave && `bel ${site.telefoon.weergave}`].filter(Boolean).join(' of ');
+export const contactKanaal = [
+  site.email && `mail naar ${site.email}`,
+  site.whatsapp && site.telefoon.weergave ? `stuur een WhatsApp of bel naar ${site.telefoon.weergave}` : site.telefoon.weergave && `bel ${site.telefoon.weergave}`,
+].filter(Boolean).join(' of ');
 /** Begin van een zin als "…, dan spreken we een prijs af." Zonder kanaal: het vak in de planner. */
 export const vraagHetTekst = contactKanaal
   ? `${contactKanaal[0].toUpperCase()}${contactKanaal.slice(1)}`
