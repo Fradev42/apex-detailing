@@ -1,5 +1,6 @@
 ---
-import { site, telHref, whatsappHref } from '../config';
+import { site, telHref, whatsappHref, whatsappKnopTekst } from '../config';
+import WhatsAppIcoon from './WhatsAppIcoon.astro';
 interface Props { titel?: string; tekst?: string; dienst?: string }
 const { titel = 'Zin in een wagen die weer glanst?', tekst = 'Kies je dienst en een vrij moment. Je afspraak staat meteen ingepland.', dienst } = Astro.props;
 const href = dienst ? `/afspraak/?dienst=${dienst}` : '/afspraak/';
@@ -10,8 +11,14 @@ const href = dienst ? `/afspraak/?dienst=${dienst}` : '/afspraak/';
     <p class="intro">{tekst}</p>
     <div class="knoppen">
       <a class="knop knop--groot" href={href}>Plan je beurt</a>
-      {telHref && <a class="knop knop--groot knop--tweede" href={telHref}>Bel {site.telefoon.weergave}</a>}
-      {whatsappHref && <a class="knop knop--groot knop--tweede" href={whatsappHref} rel="noopener">WhatsApp</a>}
+      {whatsappHref && <a class="knop knop--groot knop--tweede" href={whatsappHref} rel="noopener"><WhatsAppIcoon />{whatsappKnopTekst}</a>}
+      {!whatsappHref && telHref && <a class="knop knop--groot knop--tweede" href={telHref}>Bel {site.telefoon.weergave}</a>}
     </div>
+    {whatsappHref && telHref && <p class="afspraakblok__bel">Liever bellen? <a href={telHref}>{site.telefoon.weergave}</a></p>}
   </div>
 </section>
+
+<style>
+  .afspraakblok__bel { margin-top: 1.25rem; }
+  .afspraakblok__bel a { color: inherit; font-weight: 700; white-space: nowrap; }
+</style>

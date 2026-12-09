@@ -1,14 +1,15 @@
 ---
-import { telHref, whatsappHref } from '../config';
+import { telHref, whatsappHref, whatsappKnopTekst } from '../config';
+import WhatsAppIcoon from './WhatsAppIcoon.astro';
 // Op de afspraakpagina zelf geen knop "Plan je beurt": die linkt naar dezelfde pagina en dekt het formulier af.
 const opAfspraak = Astro.url.pathname.startsWith('/afspraak');
 const knoppen = [telHref, whatsappHref].filter(Boolean).length + (opAfspraak ? 0 : 1);
-const kolommen = [telHref && '1fr', whatsappHref && '1fr', !opAfspraak && '1.3fr'].filter(Boolean).join(' ');
+const kolommen = [telHref && 'minmax(0, 0.75fr)', whatsappHref && 'minmax(0, 1.25fr)', !opAfspraak && 'minmax(0, 1.25fr)'].filter(Boolean).join(' ');
 ---
 {knoppen > 0 && (
   <div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={`grid-template-columns: ${kolommen}`}>
     {telHref && <a class="mobiele-balk__knop" href={telHref}>Bel</a>}
-    {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener">WhatsApp</a>}
+    {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener" aria-label={whatsappKnopTekst}><WhatsAppIcoon />WhatsApp</a>}
     {!opAfspraak && <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">Plan je beurt</a>}
   </div>
 )}
@@ -29,12 +30,13 @@ const kolommen = [telHref && '1fr', whatsappHref && '1fr', !opAfspraak && '1.3fr
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
     }
     .mobiele-balk__knop {
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; gap: 0.4rem;
       min-height: 3.25rem;
       border: 2px solid var(--kleur-accent); border-radius: 999px;
       background: var(--kleur-wit); color: var(--kleur-accent);
-      font-weight: 650; font-size: 1.05rem; text-decoration: none;
+      font-weight: 650; font-size: 1.05rem; text-decoration: none; white-space: nowrap; padding-inline: 0.5rem;
     }
+    @media (max-width: 24em) { .mobiele-balk__knop { font-size: 0.98rem; padding-inline: 0.35rem; gap: 0.3rem; } }
     .mobiele-balk__knop--hoofd { background: var(--kleur-accent); color: #fff; }
     .mobiele-balk__knop:hover { text-decoration: underline; }
     .mobiele-balk__knop--hoofd:hover { color: #fff; }

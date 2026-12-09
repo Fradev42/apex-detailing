@@ -5,18 +5,18 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 ## 0. Eerst te doen (Simon, 8 december 2026)
 
 - [ ] 🔑 **Domein kopen** (`apexdetailing.be` of een ander) en laten weten welk. 🤖 Claude koppelt het daarna (Custom domain in Cloudflare Pages, `SITE_URL`, zie "Domein wisselen" in deel 3) en zet **Google Search Console** en **Bing Webmaster Tools** op met de sitemap. Jij bevestigt enkel de eigendom van het domein.
-- [ ] 🔑 **E-mailadres en eventueel telefoonnummer** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet ze in `src/config.ts`; de knoppen en vermeldingen verschijnen dan vanzelf.
+- [ ] 🔑 **E-mailadres** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet het in `src/config.ts`; de vermeldingen verschijnen dan vanzelf. (Telefoon en WhatsApp: 0495 81 60 07, ingevuld 9 december 2026.)
 - [ ] 🔑 **Resend**: na het domein een gratis account aanmaken op resend.com en het domein daar verifiëren (Claude helpt met de DNS-records). Daarna werken de bevestigingsmails naar klanten en de meldingen naar jou. 🤖 Daarna bouwt Claude ook de mail naar de klant bij verplaatsen of annuleren in /beheer/ (nu nog niet).
 
 ## 1. Te beslissen of te bevestigen
 
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
 - [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, nog niet geregistreerd (zie deel 0). Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
-- [ ] **Telefoon, WhatsApp en e-mail**: voorlopig leeg (beslist 8 december 2026; aanleveren, zie deel 0). Bezoekers gebruiken enkel het formulier. Invullen in `src/config.ts`; de knoppen verschijnen dan vanzelf. Zet het nummer ook als variabele `TELEFOON` in Cloudflare.
+- [x] **Telefoon en WhatsApp**: 0495 81 60 07, hetzelfde nummer als op het visitekaartje en het enige nummer op de site (9 december 2026). Staat in `src/config.ts`; ook de mails en foutmeldingen nemen het daar over. E-mail is nog leeg.
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, toeslagen en de verplaatsingsregel (gratis binnen 25 km, daarna € 0,50/km). Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel (bevestigd door Simon, 8 december 2026), `site.vertrekpunt` in `src/config.ts`.
-- [ ] **Contact**: zolang e-mail en telefoon leeg zijn, verwijst de site naar het vak "Nog iets dat we moeten weten?" in de planner en naar "antwoord op deze mail" in de bevestiging. Vul je `site.email` in, dan wordt het overal "mail naar …".
+- [ ] **Contact**: de teksten zeggen nu overal "stuur een WhatsApp of bel naar 0495 81 60 07". Vul je `site.email` in, dan komt daar "mail naar …" bij.
 - [ ] **Betaalmiddelen**: Payconiq, kaart of overschrijving (vraag "Hoe betaal ik?").
 - [ ] **Water en stroom**: kan de ploeg zonder (eigen watertank, generator)? Pas de vragen aan.
 - [ ] **Stadspagina's**: teksten nalezen. De tekst voor Roeselare zegt dat de ploeg vanuit Sint-Eloois-Winkel vertrekt. Sinds 8 december 2026 zijn er 13 stadspagina's (nieuw: Izegem, Tielt, Ieper, Torhout, Waregem, Menen, Knokke-Heist, Deinze). Izegem zegt "geen verplaatsing"; klopt dat met de echte vertrekplaats?
@@ -53,7 +53,7 @@ Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding ge
 
 ### Overige
 
-- [ ] In Resend het nieuwe domein verifiëren (zie deel 0); in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` en `TELEFOON` zetten.
+- [ ] In Resend het nieuwe domein verifiëren (zie deel 0); in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` zetten.
 - [ ] Formulier live testen.
 - [ ] Optioneel: online agenda (Cal.com of Calendly). Link in `formulier.agendaUrl` en domein in `public/_headers`.
 

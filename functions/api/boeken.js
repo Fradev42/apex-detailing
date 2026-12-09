@@ -8,6 +8,7 @@ import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen,
 import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
 import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailNaarKlant, klantIcs } from '../../src/lib/boekingen.js';
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
+import { site } from '../../src/config.ts';
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, turnstileOk, LIMIETEN } from '../../src/lib/beveiliging.js';
 
@@ -66,7 +67,7 @@ export async function onRequestPost({ request, env }) {
     const ics = klantIcs(groep, g.dienst, g.gemeente, blokken);
     const taken = [stuurMail(env, { to: [env.MAIL_TO], subject: team.onderwerp, text: team.tekst, ...(g.email ? { reply_to: g.email } : {}) })];
     if (g.email) {
-      const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: env.TELEFOON || '', basis: new URL(request.url).origin, id: groep });
+      const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: site.telefoon.weergave, basis: new URL(request.url).origin, id: groep });
       taken.push(stuurMail(env, {
         to: [g.email], subject: klant.onderwerp, text: klant.tekst, reply_to: env.MAIL_TO,
         attachments: [{ filename: 'afspraak.ics', content: base64(ics) }],
