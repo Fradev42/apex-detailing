@@ -36,7 +36,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 
   <section class="planner__blok" aria-labelledby="p-moment-titel" data-deel="moment" hidden>
     <h2 id="p-moment-titel">2. Kies een dag en een startuur</h2>
-    <p class="hint">Werkuren: {site.werkurenTekst.toLowerCase()}. Past je beurt niet meer in de dag, dan kies je zelf: doorwerken na 18 uur (dubbel uurtarief voor de uren na 18 uur) of opsplitsen over meerdere momenten aan het gewone tarief.</p>
+    <p class="hint">Werkuren: {site.werkurenTekst.toLowerCase()}. Past je beurt niet meer in de dag? Dan kies je straks zelf: doorwerken na 18 uur of opsplitsen.</p>
     <div class="planner__dagen" role="group" aria-label="Dagen" data-volzet={volzetTekst}></div>
     <p class="planner__melding planner__melding--moment" role="alert" tabindex="-1" hidden></p>
     <div class="planner__uren" role="group" aria-label="Startuur" aria-live="polite"></div>
@@ -366,7 +366,14 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       ts()?.reset(turnstileId);
     }
 
-    dienstSel.addEventListener('change', laadDagen);
+    // Op gsm verschijnt stap 2 onder de vouw: na een gekozen dienst schuiven we zo ver dat de dagen
+    // in beeld komen, met stap 1 (soort wagen, duur) nog net zichtbaar.
+    const naarMoment = async () => {
+      await laadDagen();
+      if (moment.hidden || moment.getBoundingClientRect().top < innerHeight * 0.55) return;
+      planner.querySelector('.planner__blok')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    dienstSel.addEventListener('change', naarMoment);
     formaatSel.addEventListener('change', laadDagen);
 
     // Start: planner tonen als de database werkt, anders het gewone aanvraagformulier.
@@ -400,8 +407,9 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   .planner { display: grid; gap: 2rem; max-width: 48rem; }
   .planner h2 { font-size: 1.35rem; margin-bottom: 1rem; }
   .planner__stappen { list-style: none; padding: 0; margin: 0; display: flex; gap: 0.5rem; max-width: none; counter-reset: s; }
-  .planner__stappen li { counter-increment: s; flex: 1; padding: 0.5rem 0.75rem; border-radius: 999px; background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-weight: 700; font-size: 0.9rem; text-align: center; }
+  .planner__stappen li { counter-increment: s; flex: 1; white-space: nowrap; padding: 0.5rem 0.75rem; border-radius: 999px; background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-weight: 700; font-size: 0.9rem; text-align: center; }
   .planner__stappen li::before { content: counter(s) '. '; }
+  @media (max-width: 29.99em) { .planner__stappen { gap: 0.35rem; } .planner__stappen li { padding: 0.45rem 0.3rem; font-size: 0.85rem; } }
   .planner__stappen li.is-actief { background: var(--kleur-accent); color: #fff; }
   .planner__blok { background: var(--kleur-wit); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 0 1px 2px rgba(15,21,18,.06), 0 8px 24px rgba(15,21,18,.05); }
   .planner__blok > :last-child { margin-bottom: 0; }

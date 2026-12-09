@@ -51,6 +51,8 @@ const jaar = new Date().getFullYear();
   .sitefooter a:hover { color: var(--kleur-accent-2); text-decoration-thickness: 2px; }
   .sitefooter__raster { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
   @media (min-width: 48em) { .sitefooter__raster { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+  /* Gsm: diensten en werkgebied naast elkaar, zodat de footer half zo lang is. */
+  @media (max-width: 47.99em) { .sitefooter__raster { grid-template-columns: 1fr 1fr; column-gap: 1rem; } .sitefooter__raster > :nth-child(-n+2) { grid-column: 1 / -1; } }
   /* Zelfde woordmerk als in de kop: APEX met DETAILING eronder. */
   .sitefooter__naam { display: flex; align-items: center; gap: 0.6rem; color: var(--kleur-tekst); margin-bottom: 1rem; }
   .sitefooter__woord { display: flex; flex-direction: column; gap: 0.25rem; line-height: 1; }
