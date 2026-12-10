@@ -18,6 +18,9 @@ export const fotos = {
   overOns: { id: '1771491237218-cbd4a707497e', alt: 'Detailer reinigt het dashboard van een klassieke wagen met een fijn penseel' },
 } satisfies Record<string, Foto>;
 
-/** URL van een Unsplash-foto in een bepaalde breedte (en optioneel hoogte, bijgesneden). */
-export const fotoUrl = (id: string, w: number, h?: number) =>
-  `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}&fit=crop` : ''}&q=70&auto=format`;
+/**
+ * URL van een Unsplash-foto in een bepaalde breedte (en optioneel hoogte, bijgesneden).
+ * Kwaliteit 60 (was 70): PageSpeed toonde 90 tot 230 KiB besparing per pagina, zonder zichtbaar verschil.
+ */
+export const fotoUrl = (id: string, w: number, h?: number, q = 60) =>
+  `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}&fit=crop` : ''}&q=${q}&auto=format`;
