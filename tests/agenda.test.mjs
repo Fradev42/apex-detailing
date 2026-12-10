@@ -29,6 +29,11 @@ assert.match(ics, /DTSTART:20261210T070000Z/);
 const mail = mailNaarKlant({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
 assert.match(mail.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
 assert.match(mail.tekst, /calendar\.google\.com/);
+assert.match(mail.html, /href="https:\/\/x\.be\/api\/mijn-afspraak\?id=id1"/, 'knop voor Apple/Outlook');
+assert.match(mail.html, />Google Agenda</);
+assert.match(mail.html, /outlook\.live\.com/);
+const xss = mailNaarKlant({ dienst: 'polijsten', gemeente: '<script>x</script>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+assert.ok(!xss.html.includes('<script>'), 'invoer wordt ontsnapt in de HTML-mail');
 
 console.log('Agendatests geslaagd.');
 
