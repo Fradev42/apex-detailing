@@ -5,7 +5,8 @@ import Vragen from '../../components/Vragen.astro';
 import Dienstkaart from '../../components/Dienstkaart.astro';
 import { tips, type Tip } from '../../data/tips';
 import { diensten } from '../../data/diensten';
-import { site } from '../../config';
+import { site, euro, whatsappHref } from '../../config';
+import WhatsAppIcoon from '../../components/WhatsAppIcoon.astro';
 import { kruimelpad } from '../../lib/kruimelpad';
 
 export function getStaticPaths() {
@@ -32,7 +33,7 @@ const schema = [
   kruimelpad([['Tips', '/tips/'], [tip.titel, `/tips/${tip.slug}/`]]),
 ];
 ---
-<Base title={tip.seoTitel} description={tip.beschrijving} schema={schema}>
+<Base title={tip.seoTitel} description={tip.beschrijving} schema={schema} waOnderwerp={`jullie tip "${tip.titel}"`}>
   <section class="paginakop">
     <div class="wrap artikel">
       <p class="bovenschrift"><a href="/tips/" style="color:inherit">Tips</a> · {tip.leestijd} min lezen</p>
@@ -44,11 +45,28 @@ const schema = [
 
   <article class="sectie">
     <div class="wrap artikel">
-      {tip.secties.map((s) => (
-        <section>
-          <h2>{s.kop}</h2>
-          <Fragment set:html={s.html} />
-        </section>
+      {tip.secties.map((s, i) => (
+        <>
+          <section>
+            <h2>{s.kop}</h2>
+            <Fragment set:html={s.html} />
+          </section>
+          {i === 0 && passend.length > 0 && (
+            // Eén knop midden in het artikel, voor wie na het eerste antwoord al overtuigd is. Per dienst een kaart;
+            // de site verbergt kaarten van uitgeschakelde diensten, en de CSS toont enkel de eerste die overblijft.
+            <aside class="tipcta-rij" aria-label="Afspraak maken">
+              {passend.slice(0, 3).map((d) => (
+                <div class="tipcta" data-onderdeel={`dienst:${d!.slug}`}>
+                  <p><strong>Liever laten doen?</strong> {d!.titel} bij jou thuis, vanaf {euro(d!.vanaf)}.</p>
+                  <div class="tipcta__knoppen">
+                    <a class="knop" href={`/afspraak/?dienst=${d!.slug}`}>Plan je beurt</a>
+                    {whatsappHref && <a class="knop knop--tweede" href={whatsappHref} rel="noopener"><WhatsAppIcoon />Vraag het via WhatsApp</a>}
+                  </div>
+                </div>
+              ))}
+            </aside>
+          )}
+        </>
       ))}
     </div>
   </article>
@@ -76,6 +94,12 @@ const schema = [
   <AfspraakBlok dienst={tip.diensten[0]} />
 </Base>
 <style>
+  .tipcta-rij { margin: 2rem 0 2.5rem; }
+  .tipcta ~ .tipcta { display: none; }
+  .tipcta { padding: 1.25rem 1.4rem; border-radius: var(--radius); background: var(--kleur-vlak); border-left: 4px solid var(--kleur-accent); }
+  .tipcta p { margin: 0 0 0.9rem; }
+  .tipcta__knoppen { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tipcta__knoppen .knop { display: inline-flex; align-items: center; gap: 0.4rem; }
   .tiptitel { max-width: 24ch; font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
   .tipdatum { color: var(--kleur-tekst-zacht); font-size: 0.95rem; margin: 1rem 0 0; }
   /* Kop en tekst in dezelfde leeskolom, zodat ze links op één lijn staan. */

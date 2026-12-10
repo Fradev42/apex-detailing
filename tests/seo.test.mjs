@@ -15,6 +15,11 @@ assert.equal(doorsturenNaar(u('https://apexdetailing.be/'), hoofd), 'https://www
 assert.equal(doorsturenNaar(u('https://www.apexdetailing.be/'), hoofd), null);
 assert.equal(doorsturenNaar(u('https://claude-x.apex-detailing-6xm.pages.dev/'), hoofd), null);
 assert.equal(doorsturenNaar(u('https://apex-detailing-6xm.pages.dev/api/boeken'), hoofd), null);
+// Hoofddomein zonder www (zo staat het live): pages.dev en www gaan erheen, het domein zelf blijft.
+const kaal = 'https://apexdetailing.be';
+assert.equal(doorsturenNaar(u('https://apex-detailing-6xm.pages.dev/tips/?a=1'), kaal), 'https://apexdetailing.be/tips/?a=1');
+assert.equal(doorsturenNaar(u('https://www.apexdetailing.be/prijzen/'), kaal), 'https://apexdetailing.be/prijzen/');
+assert.equal(doorsturenNaar(u('https://apexdetailing.be/prijzen/'), kaal), null);
 
 assert.equal(await geheimGelijk('geheim', 'geheim'), true);
 assert.equal(await geheimGelijk('geheiM', 'geheim'), false);

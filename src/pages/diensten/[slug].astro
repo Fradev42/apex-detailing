@@ -31,7 +31,7 @@ const schema = [
   },
 ];
 ---
-<Base title={dienst.seoTitel} description={dienst.beschrijving} schema={schema}>
+<Base title={dienst.seoTitel} description={dienst.beschrijving} schema={schema} waOnderwerp={dienst.titel.toLowerCase()}>
   <section class="paginakop">
     <div class="wrap">
       <p class="bovenschrift"><a href="/diensten/" style="color:inherit">Diensten</a> · {site.regioTekst}</p>

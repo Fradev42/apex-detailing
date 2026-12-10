@@ -4,7 +4,19 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 ## 0. Eerst te doen (Simon, 8 december 2026)
 
-- [ ] 🔑 **Domein kopen** (`apexdetailing.be` of een ander) en laten weten welk. 🤖 Claude koppelt het daarna (Custom domain in Cloudflare Pages, `SITE_URL`, zie "Domein wisselen" in deel 3) en zet **Google Search Console** en **Bing Webmaster Tools** op met de sitemap. Jij bevestigt enkel de eigendom van het domein.
+**Uit de funnelaudit van 10 december 2026** (rapport: https://claude.ai/artifact/XrftoW9Q6VgNHBEiTixKmC). Belangrijkste eerst:
+
+- [ ] 🔑 **Meldingen van boekingen (dringend).** Nu krijg jij geen mail bij een nieuwe boeking en de klant geen bevestiging: de boeking staat enkel in /beheer/. Zet Resend op (zie de punten hieronder: Resend en "Overige"). Tot dan: abonneer je gsm-agenda op `https://apexdetailing.be/api/agenda?sleutel=<AGENDA_SLEUTEL>` (zie "Afsprakenplanner"), zodat nieuwe boekingen vanzelf in je agenda verschijnen. Het bevestigingsscherm belooft klanten nu **een WhatsApp of sms binnen de werkdag**: stuur die dus bij elke nieuwe boeking, tot de mails werken.
+- [ ] 🔑 **`SITE_URL` in Cloudflare** (Production) op `https://apexdetailing.be` zetten, of leeg laten (de code gebruikt dat adres nu standaard). Staat er nog `https://www.apexdetailing.be`, pas het dan aan en doe **Retry deployment**: anders wijzen canonical en sitemap naar www, terwijl www doorstuurt.
+- [ ] 🔑 **Google Search Console**: apexdetailing.be toevoegen als domeineigendom (verificatie via Cloudflare-DNS, één klik) en `https://apexdetailing.be/sitemap.xml` indienen.
+- [ ] 🔑 **Google Bedrijfsprofiel voor APEX Detailing** aanmaken (zie deel 4). Als website: `https://apexdetailing.be/?bron=google-profiel`, zodat je in /beheer/?herkomst ziet wat het oplevert.
+- [ ] 🔑 **Visitekaartjes**: de QR op het Detailing-kaartje gaat nu naar `apexdetailing.be/afspraak/?bron=kaart` (nieuwe PDF in de projectbestanden, visitekaartjes/). Laat die versie drukken.
+- [ ] 🔑 **Reviews vragen** na elke beurt (via WhatsApp, met de reviewlink van het bedrijfsprofiel). Bij 3 echte reviews: in `reviews` in `src/config.ts`, dan verschijnt het blok vanzelf.
+- [ ] 🔑 **Keramische coating** staat uit in /beheer/ > Onderdelen, maar veel teksten en een tipartikel gaan erover. De startpagina en de tips passen zich nu aan; beslis of coating weer aan mag. Wie nu over coating leest, krijgt een knop "Vraag het via WhatsApp".
+- [ ] Optioneel: **Cloudflare Web Analytics** voor apexdetailing.be aanzetten (gratis, zonder cookies; Cloudflare → Analytics & Logs → Web Analytics → Add a site, automatische injectie). Dan zie je ook bezoekersaantallen per pagina. Pas daarna de privacyverklaring aan.
+- [x] Gebouwd (10 december 2026): bron per boeking (`?bron=`, zoekmachine of website waar de bezoeker vandaan kwam, plus eerste pagina), vraag "Hoe ken je ons?" in de planner, teller voor klikken op WhatsApp/bellen/mailen, overzicht in **/beheer/?herkomst**. Knop midden in elk tipartikel, gemeente vooraf ingevuld vanuit de stadspagina's, WhatsApp-bericht met het onderwerp van de pagina, WhatsApp-knop in de kop op desktop.
+
+- [x] **Domein**: apexdetailing.be gekocht en gekoppeld (9 december 2026). Search Console: zie hierboven.
 - [ ] 🔑 **E-mailadres** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet het in `src/config.ts`; de vermeldingen verschijnen dan vanzelf. (Telefoon en WhatsApp: 0495 81 60 07, ingevuld 9 december 2026.)
 - [ ] 🔑 **Resend**: na het domein een gratis account aanmaken op resend.com en het domein daar verifiëren (Claude helpt met de DNS-records). Daarna werken de bevestigingsmails naar klanten en de meldingen naar jou. 🤖 Daarna bouwt Claude ook de mail naar de klant bij verplaatsen of annuleren in /beheer/ (nu nog niet).
 
@@ -47,9 +59,9 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 ### Domein wisselen
 Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding gebruiken één adres. Zo zet je het om:
-1. Cloudflare → Workers & Pages → apex-detailing → Settings → Variables and Secrets → bij **Production** de variabele `SITE_URL` toevoegen of aanpassen (bv. `https://www.apexdetailing.be`, zonder `/` op het einde).
+1. Cloudflare → Workers & Pages → apex-detailing → Settings → Variables and Secrets → bij **Production** de variabele `SITE_URL` toevoegen of aanpassen (nu `https://apexdetailing.be`, zonder `/` op het einde).
 2. Deployments → laatste deploy → ⋯ → **Retry deployment** (de waarde wordt bij het bouwen ingelezen).
-3. Staat `SITE_URL` op een eigen domein, dan stuurt de site `apex-detailing-6xm.pages.dev` en het adres zonder `www` vanzelf met een 301 door naar dat domein (voorbeeldversies per branch niet). Het domein moet dus eerst als **Custom domain** gekoppeld zijn (Pages → Custom domains), anders wordt de site onbereikbaar.
+3. Staat `SITE_URL` (of anders `site.url`) op een eigen domein, dan stuurt de site `apex-detailing-6xm.pages.dev` en de andere variant (met of zonder `www`) vanzelf met een 301 door naar dat domein (voorbeeldversies per branch niet). Het domein moet dus eerst als **Custom domain** gekoppeld zijn (Pages → Custom domains), anders wordt de site onbereikbaar.
 
 ### Overige
 
@@ -61,7 +73,7 @@ Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding ge
 
 In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = kan Claude doen.
 
-- [ ] 🔑 **Eigen domein** (zie deel 0): `apexdetailing.be` registreren en koppelen aan het Cloudflare Pages-project. Op een pages.dev-adres rank je amper; dit is stap één. Daarna `SITE_URL` zetten (zie "Domein wisselen" in deel 3).
+- [x] **Eigen domein**: `apexdetailing.be` live sinds 9 december 2026 (www stuurt door naar het adres zonder www).
 - [ ] 🔑 **Google Bedrijfsprofiel** als servicegebied-bedrijf rond Roeselare (adres verbergen, werkgebied West- en Oost-Vlaanderen), met foto's, diensten en prijzen. Bepaalt of je in Google Maps verschijnt. Link daarna in `site.profielen`.
 - [ ] 🔑 **Reviews**: elke tevreden klant om een Google-review vragen. 🤖 Zodra het profiel bestaat: vaste reviewlink in de bevestigingsmail en op de site.
 - [ ] 🔑🤖 **Google Search Console en Bing Webmaster Tools** (zie deel 0) instellen (zoals bij Collection Care) en `/sitemap.xml` indienen. Jij verifieert het domein, Claude helpt met de rest.

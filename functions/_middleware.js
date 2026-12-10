@@ -6,18 +6,19 @@
  * - links naar de planner met die dienst vooraf gekozen gaan naar de gewone planner;
  * - de sitemap laat de pagina weg.
  *
- * Daarnaast: staat SITE_URL op een eigen domein, dan stuurt de site het pages.dev-adres en het adres
+ * Daarnaast: staat SITE_URL (of anders site.url in src/config.ts) op een eigen domein, dan stuurt de site het pages.dev-adres en het adres
  * zonder www met een 301 door naar dat domein (src/lib/domein.js).
  */
 import { uitgeschakeld, padUit, ONDERDELEN } from '../src/lib/onderdelen.js';
 import { doorsturenNaar } from '../src/lib/domein.js';
+import { site } from '../src/config.ts';
 
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
-  const doel = doorsturenNaar(url, env.SITE_URL);
+  const doel = doorsturenNaar(url, env.SITE_URL || site.url);
   if (doel) return Response.redirect(doel, 301);
 
   if (url.pathname.startsWith('/beheer') || url.pathname.startsWith('/api/')) return next();

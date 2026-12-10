@@ -6,6 +6,8 @@
 import { uur, datumTekst, weekdag, plusDagen, PLANNING } from './planning.js';
 import { dienstNaam } from './boekingen.js';
 import { ONDERDELEN } from './onderdelen.js';
+import { HERKOMST } from './afspraak-logica.js';
+import { SOORTEN } from './kliks.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -52,7 +54,7 @@ function kop(titel) {
 <link rel="stylesheet" href="/beheer/beheer.css"><script src="/beheer/beheer.js" defer></script></head><body>
 <header class="balk"><div class="balk__in">
   <a class="merk" href="/beheer/"><img src="/logo/icoon.svg" alt="" width="36" height="36"><span><b>APEX</b> <small>BEHEER</small></span></a>
-  <nav><a href="/beheer/"${titel === 'Onderdelen' ? '' : ' aria-current="page"'}>Planning</a><a href="/beheer/?onderdelen"${titel === 'Onderdelen' ? ' aria-current="page"' : ''}>Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
+  <nav><a href="/beheer/"${['Onderdelen', 'Herkomst'].includes(titel) ? '' : ' aria-current="page"'}>Planning</a><a href="/beheer/?herkomst"${titel === 'Herkomst' ? ' aria-current="page"' : ''}>Herkomst</a><a href="/beheer/?onderdelen"${titel === 'Onderdelen' ? ' aria-current="page"' : ''}>Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
 </div></header><main class="inhoud">`;
 }
 const voet = '</main></body></html>';
@@ -189,6 +191,8 @@ export function boekingPagina({ rijen, m = '' }) {
         <dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>
         <dt>Water en stroom</dt><dd>${WATER[r.water_stroom] || r.water_stroom ? esc(WATER[r.water_stroom] || r.water_stroom) : LEEG}</dd>
         ${r.boodschap ? `<dt>Opmerking</dt><dd class="boodschap">${esc(r.boodschap)}</dd>` : ''}
+        ${r.herkomst ? `<dt>Kent ons via</dt><dd>${esc(HERKOMST[r.herkomst] || r.herkomst)}</dd>` : ''}
+        ${r.bron ? `<dt>Eerste bezoek</dt><dd>${esc(bronTekst(r.bron))}</dd>` : ''}
         <dt>Geboekt op</dt><dd>${r.aangemaakt ? esc(new Date(r.aangemaakt).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' })) : LEEG}</dd>
       </dl>
       <div class="knoppen">
@@ -257,5 +261,58 @@ export function onderdelenPagina({ uit, m = '' }) {
       <ul>${diensten.map(schakelaar).join('')}</ul></section>
     <button class="knop opslaan">Opslaan</button>
   </form>
+  ${voet}`;
+}
+
+/** "kaart | /afspraak/" → { kanaal: 'kaart', pagina: '/afspraak/' } */
+export function splitsBron(bron) {
+  const [kanaal = '', pagina = ''] = String(bron || '').split('|').map((t) => t.trim());
+  return { kanaal: kanaal || 'onbekend', pagina: pagina || '' };
+}
+const KANAAL = {
+  direct: 'Direct (adres getypt, bladwijzer, QR zonder bron, WhatsApp-link)',
+  google: 'Google',
+  'google-profiel': 'Google Bedrijfsprofiel',
+  kaart: 'Visitekaartje (QR)',
+  'collection-care': 'Site APEX Collection Care',
+  'andere-zoekmachine': 'Andere zoekmachine',
+  onbekend: 'Onbekend (geboekt voor de meting bestond)',
+};
+const kanaalNaam = (k) => KANAAL[k] || (k.startsWith('sociale-media:') ? `Sociale media (${k.slice(14)})` : k);
+export const bronTekst = (bron) => { const { kanaal, pagina } = splitsBron(bron); return `${kanaalNaam(kanaal)}${pagina ? `, eerste pagina ${pagina}` : ''}`; };
+
+function telOp(lijst, sleutel) {
+  const m = new Map();
+  for (const x of lijst) { const k = sleutel(x); m.set(k, (m.get(k) || 0) + (x.aantal ?? 1)); }
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+const tabel = (kop, rijen, leeg) => rijen.length
+  ? `<table class="tabel"><thead><tr><th>${esc(kop)}</th><th>Aantal</th></tr></thead><tbody>${rijen.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')}</tbody></table>`
+  : `<p class="leeg">${esc(leeg)}</p>`;
+
+/** Waar komen de boekingen en de contactklikken vandaan? boekingen: één rij per boeking (groep). */
+export function herkomstPagina({ boekingen, kliks, dagen }) {
+  const perKanaal = telOp(boekingen, (b) => kanaalNaam(splitsBron(b.bron).kanaal));
+  const perAntwoord = telOp(boekingen, (b) => HERKOMST[b.herkomst] || 'Niet ingevuld');
+  const perPagina = telOp(boekingen.filter((b) => splitsBron(b.bron).pagina), (b) => splitsBron(b.bron).pagina).slice(0, 15);
+  const klikSoort = telOp(kliks, (k) => SOORTEN[k.soort] || k.soort);
+  const klikPagina = telOp(kliks, (k) => `${k.pagina} (${SOORTEN[k.soort] || k.soort})`).slice(0, 15);
+  return `${kop('Herkomst')}
+  <p class="bovenschrift">Laatste ${dagen} dagen</p><h1>Herkomst van klanten</h1>
+  <p class="intro zacht">Welke kanalen leveren boekingen en contact op? De site noteert bij het eerste bezoek van waar iemand komt (zonder cookies) en geeft dat mee met de boeking. Klanten kunnen in de planner ook zelf zeggen hoe ze ons kennen: dat is de enige manier om mond-tot-mond te zien.</p>
+  <div class="cijfers">
+    <div class="cijfer"><b>${boekingen.length}</b><span>online boekingen</span></div>
+    <div class="cijfer"><b>${kliks.filter((k) => k.soort === 'whatsapp').reduce((s, k) => s + k.aantal, 0)}</b><span>klikken op WhatsApp</span></div>
+    <div class="cijfer"><b>${kliks.filter((k) => k.soort === 'bel').reduce((s, k) => s + k.aantal, 0)}</b><span>klikken op bellen</span></div>
+  </div>
+  <div class="tweekol">
+    <section class="kaart"><h2>Boekingen per kanaal</h2>${tabel('Kanaal', perKanaal, 'Nog geen boekingen.')}</section>
+    <section class="kaart"><h2>"Hoe ken je ons?"</h2>${tabel('Antwoord', perAntwoord, 'Nog geen boekingen.')}</section>
+  </div>
+  <div class="tweekol">
+    <section class="kaart"><h2>Eerste pagina van wie boekte</h2>${tabel('Pagina', perPagina, 'Nog geen gegevens.')}</section>
+    <section class="kaart"><h2>Klikken op contact</h2>${tabel('Soort', klikSoort, 'Nog geen klikken.')}<h3>Per pagina</h3>${tabel('Pagina', klikPagina, 'Nog geen klikken.')}</section>
+  </div>
+  <p class="zacht">Tip: geef elk kanaal een eigen link met <code>?bron=</code>, bv. <code>apexdetailing.be/?bron=google-profiel</code> als website in je Google Bedrijfsprofiel, of <code>?bron=instagram</code> in je bio. Het visitekaartje gebruikt <code>?bron=kaart</code>.</p>
   ${voet}`;
 }

@@ -1,6 +1,7 @@
 ---
 import { diensten } from '../data/diensten';
 import { site, telHref, euro, prijsbelofte, contactKanaal } from '../config';
+import { HERKOMST } from '../lib/afspraak-logica.js';
 const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk over een paar dagen opnieuw: een geannuleerde afspraak komt hier meteen weer vrij.${contactKanaal ? ` Of ${contactKanaal}.` : ''}`;
 ---
 <div class="planner" id="planner" hidden data-wacht>
@@ -60,6 +61,9 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       <div class="veld"><label for="p-water">Buitenkraan en stopcontact?</label>
         <select id="p-water" name="water_stroom"><option value="">Maak een keuze</option><option value="beide">Ja, water en stroom</option><option value="enkel-stroom">Enkel stroom</option><option value="geen">Geen van beide</option><option value="weet-niet">Weet ik niet</option></select></div>
     </div>
+    <div class="veld"><label for="p-herkomst">Hoe ken je ons? <span class="hint">(optioneel)</span></label>
+      <select id="p-herkomst" name="herkomst"><option value="">Maak een keuze</option>{Object.entries(HERKOMST).map(([w, l]) => <option value={w}>{l}</option>)}</select></div>
+    <input type="hidden" name="bron" value="" />
     <div class="veld"><label for="p-boodschap">Nog iets dat we moeten weten?</label><textarea id="p-boodschap" name="boodschap" rows="3" maxlength="3000" placeholder="Bv. hondenhaar, ondergrondse garage, code van de poort …"></textarea></div>
     <div class="planner__controle" hidden></div>
     <p class="formulier__fout" role="alert" hidden></p>
@@ -98,6 +102,10 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     const urenEl = $('.planner__uren', planner);
     const keuzeEl = $<HTMLFieldSetElement>('.planner__keuze', planner);
     const form = $<HTMLFormElement>('[data-deel="gegevens"]', planner);
+    // Bron van het bezoek (zie Base.astro) en de gemeente van een stadspagina (?gemeente=Roeselare) vooraf meegeven.
+    try { (form.elements.namedItem('bron') as HTMLInputElement).value = sessionStorage.getItem('apex-bron') || ''; } catch { /* geen opslag */ }
+    const gemeenteVooraf = (new URLSearchParams(location.search).get('gemeente') || '').replace(/[^\p{L} '\-]/gu, '').slice(0, 60);
+    if (gemeenteVooraf) (form.elements.namedItem('gemeente') as HTMLInputElement).value = gemeenteVooraf;
     const samenvatting = $('.planner__samenvatting', planner);
     const klaar = $('.planner__klaar', planner);
     const momentMelding = $('.planner__melding--moment', planner);
@@ -295,7 +303,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
           toonAgendaKnoppen(String(data.id || ''), data.blokken as Blok[], String(fd.get('gemeente') || ''));
           $('.planner__mailtekst', klaar).textContent = data.mail
             ? `We stuurden een bevestiging naar ${String(fd.get('email') || '')}.`
-            : 'Je krijgt geen aparte bevestiging per e-mail: zet de afspraak hierboven in je agenda of maak een schermafbeelding van deze pagina.';
+            : 'We bevestigen je afspraak binnen de werkdag met een WhatsApp of sms. Zet ze intussen hierboven in je agenda of maak een schermafbeelding van deze pagina.';
           planner.querySelectorAll('.planner__blok, .planner__stappen').forEach((el) => ((el as HTMLElement).hidden = true));
           klaar.hidden = false;
           klaar.focus();

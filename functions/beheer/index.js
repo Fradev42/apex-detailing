@@ -6,7 +6,8 @@
 import { zorgVoorSchema } from '../../src/lib/boekingen.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
-import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina } from '../../src/lib/beheer.js';
+import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina, herkomstPagina } from '../../src/lib/beheer.js';
+import { klikOverzicht } from '../../src/lib/kliks.js';
 import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
 import { geheimGelijk } from '../../src/lib/veilig.js';
 
@@ -99,6 +100,14 @@ export async function onRequest({ request, env }) {
 
   const url = new URL(request.url);
   const m = url.searchParams.get('m') || '';
+  if (url.searchParams.has('herkomst')) {
+    const dagen = 90;
+    const vanaf = plusDagen(vandaagInBelgie(), -dagen);
+    await zorgVoorSchema(env.DB);
+    const { results: boekingen } = await env.DB.prepare(`SELECT groep, MIN(herkomst) AS herkomst, MIN(bron) AS bron FROM boekingen
+      WHERE soort <> 'blokkering' AND substr(aangemaakt, 1, 10) >= ? GROUP BY groep`).bind(vanaf).all();
+    return html(herkomstPagina({ boekingen, kliks: await klikOverzicht(env.DB, vanaf), dagen }));
+  }
   if (url.searchParams.has('onderdelen')) return html(onderdelenPagina({ uit: await uitgeschakeld(env.DB, { vers: true }), m }));
   const groep = url.searchParams.get('boeking');
   if (groep !== null) {

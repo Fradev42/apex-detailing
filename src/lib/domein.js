@@ -1,6 +1,6 @@
 /**
  * Waar moet deze aanvraag naartoe? Enkel het vaste pages.dev-adres (apex-detailing-6xm.pages.dev, niet de
- * voorbeeldversies per branch) en de variant zonder www gaan door naar het hoofddomein. API-aanroepen niet,
+ * voorbeeldversies per branch) en de variant met of zonder www (de andere dan het hoofddomein) gaan door naar het hoofddomein. API-aanroepen niet,
  * want die volgen een doorsturing niet altijd.
  */
 export function doorsturenNaar(url, siteUrl) {
@@ -11,6 +11,7 @@ export function doorsturenNaar(url, siteUrl) {
   if (host === hoofd.hostname || hoofd.hostname.endsWith('.pages.dev')) return null;
   const isPagesDev = host.endsWith('.pages.dev') && host.split('.').length === 3;
   const isZonderWww = `www.${host}` === hoofd.hostname;
-  if (!isPagesDev && !isZonderWww) return null;
+  const isMetWww = host === `www.${hoofd.hostname}`;
+  if (!isPagesDev && !isZonderWww && !isMetWww) return null;
   return `${hoofd.origin}${url.pathname}${url.search}`;
 }
