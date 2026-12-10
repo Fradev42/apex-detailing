@@ -403,7 +403,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   html.js #aanvraag[data-wacht] { display: none; }
   /* Met JavaScript staat de planner meteen op zijn plaats (geen verspringende pagina, CLS);
      enkel als de planner niet werkt, wisselt hij voor het aanvraagformulier. */
-  html.js #planner[hidden][data-wacht] { display: grid; }
+  /* !important: global.css zet [hidden] op display:none !important; zonder dit sprong de pagina alsnog (CLS 0,25 op gsm). */
+  html.js #planner[hidden][data-wacht] { display: grid !important; }
   .planner { display: grid; gap: 2rem; max-width: 48rem; }
   .planner h2 { font-size: 1.35rem; margin-bottom: 1rem; }
   .planner__stappen { list-style: none; padding: 0; margin: 0; display: flex; gap: 0.5rem; max-width: none; counter-reset: s; }

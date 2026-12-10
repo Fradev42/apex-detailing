@@ -17,7 +17,7 @@ const review = reviews[0];
   description={`Je wagen gepoetst, gepolijst of gecoat bij jou thuis of op het werk. Mobiele detailing in Brugge, Kortrijk, Roeselare, Oostende en Gent. Vanaf € ${diensten[0].vanaf}.`}
 >
   <section class="hero" aria-labelledby="hero-titel">
-    <Foto class="hero__foto" foto={fotos.hero} breedte={1600} verhouding={0.6} sizes="100vw" eager />
+    <Foto class="hero__foto" foto={fotos.hero} breedte={1600} verhouding={0.6} kwaliteit={45} sizes="(max-width: 63.99em) 60vw, 100vw" eager />
     <svg class="hero__lijnen" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="#b6e3c6" stroke-linecap="round">
         <path d="M640 620 C 760 420, 940 300, 1260 260" stroke-opacity=".18" stroke-width="1.5" />
@@ -122,7 +122,7 @@ const review = reviews[0];
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
       <h2 id="werkgebied-titel">Overal in West-Vlaanderen en in het Gentse</h2>
-      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Plan gewoon je afspraak</a>. Ligt ze verder dan {prijzen.gratisKm} km van ons vertrekpunt, dan rekenen we {euro(prijzen.perKmDaarna)} per km en zeggen we je dat vooraf.</p>
+      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Plan gewoon je afspraak</a>. Ligt ze verder dan {prijzen.gratisKm} km over de weg van ons vertrekpunt, dan rekenen we {euro(prijzen.perKmDaarna)} per extra km, heen en terug, en zeggen we je dat vooraf.</p>
       <ul class="stadlijst">
         {steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}
       </ul>

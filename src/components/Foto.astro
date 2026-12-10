@@ -1,14 +1,14 @@
 ---
 import { fotoUrl, type Foto } from '../data/fotos';
-interface Props { foto: Foto; breedte?: number; verhouding?: number; sizes?: string; class?: string; eager?: boolean }
-const { foto, breedte = 1200, verhouding = 10 / 16, sizes = '(min-width: 64em) 33vw, 100vw', class: klasse, eager = false } = Astro.props;
+interface Props { foto: Foto; breedte?: number; verhouding?: number; sizes?: string; class?: string; eager?: boolean; kwaliteit?: number }
+const { foto, breedte = 1200, verhouding = 10 / 16, sizes = '(min-width: 64em) 33vw, 100vw', class: klasse, eager = false, kwaliteit } = Astro.props;
 const breedtes = [400, 640, 960, 1280, 1600].filter((b) => b <= breedte * 1.4);
 const h = (b: number) => Math.round(b * verhouding);
 ---
 <img
   class={klasse}
-  src={fotoUrl(foto.id, breedte, h(breedte))}
-  srcset={breedtes.map((b) => `${fotoUrl(foto.id, b, h(b))} ${b}w`).join(', ')}
+  src={fotoUrl(foto.id, breedte, h(breedte), kwaliteit)}
+  srcset={breedtes.map((b) => `${fotoUrl(foto.id, b, h(b), kwaliteit)} ${b}w`).join(', ')}
   sizes={sizes}
   width={breedte}
   height={h(breedte)}
