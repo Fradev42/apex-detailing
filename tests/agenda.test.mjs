@@ -1,7 +1,7 @@
 // Test van de "zet in je agenda"-links: npm test
 import assert from 'node:assert/strict';
 import { naarUtc, googleLink, outlookLink, klantItem, isBoekingId, icsLink } from '../src/lib/agenda-links.js';
-import { klantIcs, mailNaarKlant } from '../src/lib/boekingen.js';
+import { klantIcs, mailNaarKlant, mailVerplaatst, mailGeannuleerd } from '../src/lib/boekingen.js';
 
 // Winter- en zomertijd.
 assert.equal(naarUtc('2026-12-09', 14 * 60).toISOString(), '2026-12-09T13:00:00.000Z');
@@ -29,6 +29,21 @@ assert.match(ics, /DTSTART:20261210T070000Z/);
 const mail = mailNaarKlant({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
 assert.match(mail.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
 assert.match(mail.tekst, /calendar\.google\.com/);
+assert.match(mail.html, /href="https:\/\/x\.be\/api\/mijn-afspraak\?id=id1"/, 'knop voor Apple/Outlook');
+assert.match(mail.html, />Google Agenda</);
+assert.match(mail.html, /outlook\.live\.com/);
+const xss = mailNaarKlant({ dienst: 'polijsten', gemeente: '<script>x</script>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+assert.ok(!xss.html.includes('<script>'), 'invoer wordt ontsnapt in de HTML-mail');
+
+const verplaatst = mailVerplaatst({ dienst: 'polijsten', gemeente: '<b>Brugge</b>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+assert.match(verplaatst.onderwerp, /verplaatst/);
+assert.match(verplaatst.html, />Google Agenda</);
+assert.match(verplaatst.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
+assert.ok(!verplaatst.html.includes('<b>Brugge'), 'invoer wordt ontsnapt');
+const geannuleerd = mailGeannuleerd({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be' });
+assert.match(geannuleerd.onderwerp, /geannuleerd/);
+assert.match(geannuleerd.html, /href="https:\/\/x\.be\/afspraak\/"/);
+assert.ok(!/calendar\.google\.com/.test(geannuleerd.html), 'geen agendaknoppen bij annuleren');
 
 console.log('Agendatests geslaagd.');
 
@@ -50,5 +65,9 @@ const html = weekPagina({ maandag: '2026-12-07', vandaag: '2026-12-08', rijen })
 assert.ok(html.includes('An &lt;b&gt;') && !html.includes('An <b>'), 'namen worden ontsnapt');
 assert.ok(html.includes('Geblokkeerd: verlof'));
 const detail = boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', telefoon: '0470', email: '', water_stroom: 'beide' }] });
+assert.ok(!detail.includes('name="mail"'), 'geen mailvinkje zonder e-mailadres');
+const metMail = boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', telefoon: '0470', email: 'a@b.be' }], mailActief: true });
+assert.equal((metMail.match(/name="mail" value="1" checked/g) || []).length, 2, 'mailvinkje bij verplaatsen en annuleren');
+assert.ok(!boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', email: 'a@b.be' }] }).includes('name="mail"'), 'geen vinkje als Resend niet ingesteld is');
 assert.ok(detail.includes('Markeer als afgewerkt') && detail.includes('na 18 u, 200 %'));
 console.log('Beheertests geslaagd.');
