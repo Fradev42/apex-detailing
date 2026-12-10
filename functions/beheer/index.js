@@ -3,7 +3,8 @@
  * en momenten blokkeren. Beveiligd met een wachtwoord: secret BEHEER_WACHTWOORD in Cloudflare
  * (gebruikersnaam: apex). Opbouw van de HTML: src/lib/beheer.js, stijl: public/beheer/beheer.css.
  */
-import { zorgVoorSchema } from '../../src/lib/boekingen.js';
+import { zorgVoorSchema, blokkenVanGroep, mailVerplaatst, mailGeannuleerd, klantIcs } from '../../src/lib/boekingen.js';
+import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
 import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina, herkomstPagina } from '../../src/lib/beheer.js';
@@ -40,6 +41,29 @@ async function overlapt(db, { id, groep, datum, start, eind }) {
   return results.length > 0;
 }
 
+/** Mail naar de klant na verplaatsen of annuleren. Geeft de meldingscode terug. */
+async function mailKlant(env, request, groep, soort, blokken, klant) {
+  if (!klant?.email || !blokken.length || !mailIngesteld(env)) return '';
+  const basis = new URL(request.url).origin;
+  const naam = 'APEX Detailing';
+  try {
+    if (soort === 'verplaatst') {
+      const m = mailVerplaatst(klant, blokken, { naam, basis, id: groep });
+      await stuurMail(env, { to: [klant.email], subject: m.onderwerp, text: m.tekst, html: m.html, reply_to: env.MAIL_TO,
+        attachments: [{ filename: 'afspraak.ics', content: base64(klantIcs(groep, klant.dienst, klant.gemeente, blokken)) }] });
+    } else {
+      const m = mailGeannuleerd(klant, blokken, { naam, basis });
+      await stuurMail(env, { to: [klant.email], subject: m.onderwerp, text: m.tekst, html: m.html, reply_to: env.MAIL_TO });
+    }
+    return `${soort}-gemaild`;
+  } catch (fout) {
+    console.error('Mail naar klant niet verstuurd:', fout instanceof Error ? fout.message : 'onbekend');
+    return 'mail-mislukt';
+  }
+}
+
+const klantVan = (db, groep) => db.prepare("SELECT dienst, gemeente, email FROM boekingen WHERE groep = ? AND soort <> 'blokkering' LIMIT 1").bind(groep).first();
+
 async function verwerk(request, env) {
   const f = await request.formData();
   const actie = String(f.get('actie') || '');
@@ -65,9 +89,11 @@ async function verwerk(request, env) {
 
   if (actie === 'annuleer') {
     const { results } = await db.prepare('SELECT soort, datum FROM boekingen WHERE groep = ? LIMIT 1').bind(groep).all();
+    const blokken = f.get('mail') ? await blokkenVanGroep(db, groep) : [];
     await db.prepare("UPDATE boekingen SET status = 'geannuleerd' WHERE groep = ?").bind(groep).run();
     if (results[0]?.soort === 'blokkering') return terug(new URL(`/beheer/?week=${maandagVan(results[0].datum)}`, request.url), 'vrijgegeven');
-    return terug(naarBoeking, 'geannuleerd');
+    const gemaild = blokken.length ? await mailKlant(env, request, groep, 'geannuleerd', blokken, await klantVan(db, groep)) : '';
+    return terug(naarBoeking, gemaild || 'geannuleerd');
   }
   if (actie === 'afgewerkt' || actie === 'heropen') {
     await db.prepare('UPDATE boekingen SET afgewerkt = ? WHERE groep = ?').bind(actie === 'afgewerkt' ? new Date().toISOString() : null, groep).run();
@@ -83,7 +109,8 @@ async function verwerk(request, env) {
     const soort = (await db.prepare('SELECT soort FROM boekingen WHERE id = ?').bind(id).first())?.soort;
     const nieuweSoort = soort === 'deel' ? 'deel' : eind > PLANNING.sluit ? 'buiten' : 'normaal';
     await db.prepare('UPDATE boekingen SET datum = ?, start = ?, eind = ?, soort = ? WHERE id = ?').bind(datum, start, eind, nieuweSoort, id).run();
-    return terug(naarBoeking, 'verplaatst');
+    const gemaild = f.get('mail') ? await mailKlant(env, request, groep, 'verplaatst', await blokkenVanGroep(db, groep), await klantVan(db, groep)) : '';
+    return terug(naarBoeking, gemaild || 'verplaatst');
   }
   return terug(request.url, 'ongeldig');
 }
@@ -113,7 +140,7 @@ export async function onRequest({ request, env }) {
   if (groep !== null) {
     if (!isBoekingId(groep)) return html(nietGevonden(), 404);
     const { results } = await env.DB.prepare('SELECT * FROM boekingen WHERE groep = ? ORDER BY datum, start').bind(groep).all();
-    return results.length ? html(boekingPagina({ rijen: results, m })) : html(nietGevonden(), 404);
+    return results.length ? html(boekingPagina({ rijen: results, m, mailActief: mailIngesteld(env) })) : html(nietGevonden(), 404);
   }
 
   const vandaag = vandaagInBelgie();

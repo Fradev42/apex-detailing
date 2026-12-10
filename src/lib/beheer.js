@@ -16,6 +16,9 @@ export const WATER = { beide: 'Water en stroom', 'enkel-stroom': 'Enkel stroom',
 
 export const MELDINGEN = {
   geannuleerd: 'De boeking is geannuleerd. Laat het de klant zelf weten.',
+  'geannuleerd-gemaild': 'De boeking is geannuleerd en de klant kreeg een mail.',
+  'verplaatst-gemaild': 'Verplaatst. De klant kreeg een mail met het nieuwe moment.',
+  'mail-mislukt': 'Opgeslagen, maar de mail naar de klant is niet vertrokken. Laat het de klant zelf weten.',
   afgewerkt: 'Gemarkeerd als afgewerkt.',
   heropend: 'Weer op "gepland" gezet.',
   verplaatst: 'Verplaatst. Laat het de klant zelf weten.',
@@ -60,7 +63,7 @@ function kop(titel) {
 const voet = '</main></body></html>';
 const LEEG = '<span class="zacht">niet ingevuld</span>';
 
-const melding = (m) => (MELDINGEN[m] ? `<p class="melding${m === 'conflict' || m === 'ongeldig' ? ' melding--fout' : ''}" role="status">${esc(MELDINGEN[m])}</p>` : '');
+const melding = (m) => (MELDINGEN[m] ? `<p class="melding${m === 'conflict' || m === 'ongeldig' || m === 'mail-mislukt' ? ' melding--fout' : ''}" role="status">${esc(MELDINGEN[m])}</p>` : '');
 
 const SOORTLABEL = { buiten: 'na 18 u', deel: 'deel', blokkering: 'geblokkeerd' };
 
@@ -157,8 +160,10 @@ export function weekPagina({ maandag, vandaag, rijen, m = '', agendaActief = fal
 }
 
 /** Details van één boeking (alle delen), met acties. */
-export function boekingPagina({ rijen, m = '' }) {
+export function boekingPagina({ rijen, m = '', mailActief = false }) {
   const r = rijen[0];
+  const kanMailen = mailActief && Boolean(r.email) && r.soort !== 'blokkering';
+  const mailVink = (tekst) => (kanMailen ? `<label class="vink"><input type="checkbox" name="mail" value="1" checked> ${tekst}</label>` : '');
   const blok = r.soort === 'blokkering';
   const geannuleerd = r.status === 'geannuleerd';
   const klaar = rijen.every((x) => x.afgewerkt);
@@ -175,6 +180,7 @@ export function boekingPagina({ rijen, m = '' }) {
           <label>Datum<input type="date" name="datum" required value="${esc(x.datum)}"></label>
           <label>Start<select name="start">${tijdOpties(x.start)}</select></label>
           <label class="vink"><input type="checkbox" name="toch" value="1"> toch verplaatsen bij overlap</label>
+          ${mailVink('mail de klant het nieuwe moment')}
           <button class="knop knop--klein">Opslaan</button>
           <p class="zacht">De duur (${duurTekst(x.eind - x.start)}) blijft gelijk.</p>
         </form></details>`}
@@ -209,7 +215,8 @@ export function boekingPagina({ rijen, m = '' }) {
         ${blok ? '' : `<form method="post"><input type="hidden" name="actie" value="${klaar ? 'heropen' : 'afgewerkt'}"><input type="hidden" name="groep" value="${esc(r.groep)}"><button class="knop">${klaar ? 'Toch niet afgewerkt' : 'Markeer als afgewerkt'}</button></form>`}
         <details class="bevestig"><summary class="knop knop--gevaar">${blok ? 'Vrijgeven' : 'Annuleren'}</summary>
           <form method="post"><input type="hidden" name="actie" value="annuleer"><input type="hidden" name="groep" value="${esc(r.groep)}">
-          <p>${blok ? 'Het moment wordt weer vrij voor klanten.' : 'Alle delen van deze boeking worden geannuleerd en het moment komt vrij. De klant krijgt geen bericht; laat het zelf weten.'}</p>
+          <p>${blok ? 'Het moment wordt weer vrij voor klanten.' : `Alle delen van deze boeking worden geannuleerd en het moment komt vrij.${kanMailen ? '' : ' De klant krijgt geen bericht; laat het zelf weten.'}`}</p>
+          ${mailVink('mail de klant dat de afspraak geannuleerd is')}
           <button class="knop knop--gevaar">Ja, ${blok ? 'vrijgeven' : 'annuleren'}</button></form></details>
       </div>
     </section>`;

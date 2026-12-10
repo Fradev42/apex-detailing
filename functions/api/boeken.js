@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
     if (g.email) {
       const klant = mailNaarKlant(g, blokken, { naam: 'APEX Detailing', telefoon: site.telefoon.weergave, basis: new URL(request.url).origin, id: groep });
       taken.push(stuurMail(env, {
-        to: [g.email], subject: klant.onderwerp, text: klant.tekst, reply_to: env.MAIL_TO,
+        to: [g.email], subject: klant.onderwerp, text: klant.tekst, html: klant.html, reply_to: env.MAIL_TO,
         attachments: [{ filename: 'afspraak.ics', content: base64(ics) }],
       }));
     }

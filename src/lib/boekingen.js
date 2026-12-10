@@ -3,7 +3,7 @@
  * Gedeeld door functions/api/boeken.js, functions/api/beschikbaarheid.js, functions/api/agenda.js en functions/beheer/.
  */
 import { plusDagen, blokTekst, uur, datumTekst } from './planning.js';
-import { naarUtc, klantItem, googleLink, icsLink } from './agenda-links.js';
+import { naarUtc, klantItem, googleLink, outlookLink, icsLink } from './agenda-links.js';
 
 export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
@@ -116,43 +116,211 @@ export function mailNaarTeam(g, blokken) {
  * Geen vrije tekst van de bezoeker, behalve het adres dat hij zelf opgaf. De mail heeft reply_to = MAIL_TO,
  * dus "antwoord op deze mail" komt bij het team terecht.
  */
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** Huisstijl voor de HTML-mail (zelfde kleuren als de site, alles inline voor mailprogramma's). */
+const MAILKLEUR = { achtergrond: '#f6f5f1', kaart: '#ffffff', tekst: '#141a17', zacht: '#46504a', accent: '#1f3a2e', lijn: '#dcdad2' };
+const LETTER = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+/** Alinea in de HTML-mail. */
+const p = (inhoud, extra = '') => `<p style="margin:0 0 14px;${LETTER};font-size:15px;line-height:1.55;color:${MAILKLEUR.tekst};${extra}">${inhoud}</p>`;
+const planLijst = (blokken) => blokken.map((b) => `<li style="margin:0 0 4px">${esc(blokTekst(b))}${esc(SOORT[b.soort] ?? '')}</li>`).join('');
+const vetteLijst = (items, extra = '') => `<ul style="margin:0 0 16px;padding-left:20px;${LETTER};font-size:15px;line-height:1.55;font-weight:700;color:${MAILKLEUR.tekst};${extra}">${items}</ul>`;
+
+/** Omkadering van elke klantmail: logo, witte kaart, huisstijl. */
+function mailOpmaak({ naam, titel, inhoud }) {
+  const k = MAILKLEUR;
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(titel)}</title></head>`
+    + `<body style="margin:0;padding:0;background:${k.achtergrond}">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${k.achtergrond}"><tr><td align="center" style="padding:24px 12px">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">`
+    + `<tr><td style="padding:0 4px 16px;${LETTER};font-size:20px;font-weight:800;letter-spacing:.5px;color:${k.accent}">APEX <span style="font-size:11px;font-weight:600;letter-spacing:3px;color:${k.zacht}">DETAILING</span></td></tr>`
+    + `<tr><td style="background:${k.kaart};border:1px solid ${k.lijn};border-top:4px solid ${k.accent};border-radius:12px;padding:28px 24px">`
+    + `<h1 style="margin:0 0 16px;${LETTER};font-size:22px;line-height:1.3;color:${k.tekst}">${esc(titel)}</h1>`
+    + inhoud
+    + `</td></tr></table></td></tr></table></body></html>`;
+}
+
+/** Agendaknoppen: .ics (Apple, Outlook), Google en Outlook.com per deel. */
+function agendaKnoppen(ics, blokken, items) {
+  const deel = (i) => (blokken.length > 1 ? ` (deel ${i + 1})` : '');
+  return [
+    mailKnop(ics, 'Apple Agenda / Outlook', { primair: true }),
+    ...blokken.map((b, i) => mailKnop(googleLink(b, items[i]), `Google Agenda${deel(i)}`)),
+    ...blokken.map((b, i) => mailKnop(outlookLink(b, items[i]), `Outlook.com${deel(i)}`)),
+  ].join('');
+}
+
+/** Knop die ook in Outlook en Gmail als knop verschijnt (tabel met achtergrondkleur). */
+function mailKnop(href, label, { primair = false } = {}) {
+  const k = MAILKLEUR;
+  const vlak = primair ? k.accent : k.kaart;
+  const kleur = primair ? '#ffffff' : k.accent;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;margin:0 8px 8px 0"><tr>`
+    + `<td style="background:${vlak};border:2px solid ${k.accent};border-radius:999px">`
+    + `<a href="${esc(href)}" target="_blank" style="display:inline-block;padding:11px 20px;${LETTER};font-size:15px;font-weight:700;line-height:1;color:${kleur};text-decoration:none;border-radius:999px">${esc(label)}</a>`
+    + `</td></tr></table>`;
+}
+
+/** Bevestiging naar de klant: platte tekst en HTML met agendaknoppen. */
 export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id = '' }) {
   const vanaf = diensten.find((d) => d.slug === g.dienst)?.vanaf;
-  const agenda = basis && id ? [
-    'Zet je afspraak in je agenda:',
-    `- Apple Agenda, Outlook of andere agenda: ${basis}${icsLink(id)}`,
-    ...blokken.map((b, i) => `- Google Agenda${blokken.length > 1 ? ` (deel ${i + 1})` : ''}: ${googleLink(b, { ...klantItem(dienstNaam(g.dienst), b, i, blokken.length), plaats: g.gemeente })}`),
+  const dienst = dienstNaam(g.dienst);
+  const deel = (i) => (blokken.length > 1 ? ` (deel ${i + 1})` : '');
+  const items = blokken.map((b, i) => ({ ...klantItem(dienst, b, i, blokken.length), plaats: g.gemeente }));
+  const metAgenda = Boolean(basis && id);
+  const ics = metAgenda ? `${basis}${icsLink(id)}` : '';
+
+  const prijsRegels = [
+    ...(vanaf ? [`Prijs: vanaf ${euroTekst(vanaf)} (incl. btw, middelgrote personenwagen). Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.`] : []),
+    ...(blokken.some((b) => b.soort === 'buiten') ? ['Voor de uren na 18 uur rekenen we het dubbele uurtarief.'] : []),
+    `Verplaatsing: gratis binnen ${prijzen.gratisKm} km van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km. Dat zeggen we je vooraf.`,
+  ];
+  const nodig = [
+    'de sleutel, bij het begin en op het einde even iemand aanwezig',
+    'een plek waar we rond de wagen kunnen werken',
+    'liefst een buitenkraan en een stopcontact in de buurt',
+  ];
+  const verplaatsen = `Past het toch niet? Antwoord op deze mail${contactKanaal ? ` of ${contactKanaal}` : ''}, dan zoeken we samen een ander moment.`;
+  const bellen = telefoon && !site.telefoon.weergave ? `Vragen? Bel ons op ${telefoon}.` : '';
+  const nietZelf = 'Heb je deze afspraak niet zelf gemaakt? Antwoord dan op deze mail.';
+
+  const tekst = [
+    'Goedendag,',
     '',
-  ] : [];
+    `Je afspraak voor ${dienst.toLowerCase()} is ingepland:`,
+    planTekst(blokken),
+    '',
+    ...prijsRegels,
+    `Waar: ${eenRegel(g.gemeente)}`,
+    '',
+    'Wat we nodig hebben:',
+    ...nodig.map((n) => `- ${n}`),
+    '',
+    ...(metAgenda ? [
+      'Zet je afspraak in je agenda:',
+      `- Apple Agenda, Outlook of andere agenda: ${ics}`,
+      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(b, items[i])}`),
+      '',
+    ] : []),
+    verplaatsen,
+    ...(bellen ? ['', bellen] : []),
+    '',
+    nietZelf,
+    '',
+    'Tot dan!',
+    naam,
+    '',
+  ].join('\n');
+
+  const k = MAILKLEUR;
+  const knoppen = metAgenda ? agendaKnoppen(ics, blokken, items) : '';
+  const planHtml = planLijst(blokken);
+
+  const html = mailOpmaak({
+    naam,
+    titel: 'Je afspraak staat ingepland',
+    inhoud: p('Goedendag,')
+      + p(`Je afspraak voor ${esc(dienst.toLowerCase())} is ingepland:`, 'margin-bottom:6px')
+      + `<ul style="margin:0 0 16px;padding-left:20px;${LETTER};font-size:15px;line-height:1.55;font-weight:700;color:${k.tekst}">${planHtml}</ul>`
+      + (metAgenda ? `<p style="margin:0 0 10px;${LETTER};font-size:15px;font-weight:700;color:${k.tekst}">Zet je afspraak in je agenda</p><div style="margin:0 0 18px">${knoppen}</div>` : '')
+      + `<hr style="border:0;border-top:1px solid ${k.lijn};margin:4px 0 18px">`
+      + prijsRegels.map((r) => p(esc(r), `color:${k.zacht}`)).join('')
+      + p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`)
+      + p('<strong>Wat we nodig hebben:</strong>', 'margin-bottom:6px')
+      + `<ul style="margin:0 0 16px;padding-left:20px;${LETTER};font-size:15px;line-height:1.55;color:${k.tekst}">${nodig.map((n) => `<li style="margin:0 0 4px">${esc(n)}</li>`).join('')}</ul>`
+      + p(esc(verplaatsen))
+      + (bellen ? p(esc(bellen)) : '')
+      + p(esc(nietZelf), `color:${k.zacht};font-size:14px`)
+      + p(`Tot dan!<br>${esc(naam)}`, 'margin:0'),
+  });
+
   return {
     onderwerp: `Je afspraak bij ${naam}: ${datumTekst(blokken[0].datum)} om ${uur(blokken[0].start)}`,
-    tekst: [
-      'Goedendag,',
-      '',
-      `Je afspraak voor ${dienstNaam(g.dienst).toLowerCase()} is ingepland:`,
-      planTekst(blokken),
-      '',
-      ...(vanaf ? [`Prijs: vanaf ${euroTekst(vanaf)} (incl. btw, middelgrote personenwagen). Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.`] : []),
-      blokken.some((b) => b.soort === 'buiten') ? 'Voor de uren na 18 uur rekenen we het dubbele uurtarief.' : '',
-      `Verplaatsing: gratis binnen ${prijzen.gratisKm} km van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km. Dat zeggen we je vooraf.`,
-      `Waar: ${eenRegel(g.gemeente)}`,
-      '',
-      'Wat we nodig hebben:',
-      '- de sleutel, bij het begin en op het einde even iemand aanwezig',
-      '- een plek waar we rond de wagen kunnen werken',
-      '- liefst een buitenkraan en een stopcontact in de buurt',
-      '',
-      ...agenda,
-      `Past het toch niet? Antwoord op deze mail${contactKanaal ? ` of ${contactKanaal}` : ''}, dan zoeken we samen een ander moment.`,
-      ...(telefoon && !site.telefoon.weergave ? ['', `Vragen? Bel ons op ${telefoon}.`] : []),
-      '',
-      'Heb je deze afspraak niet zelf gemaakt? Antwoord dan op deze mail.',
-      '',
-      'Tot dan!',
-      naam,
-      '',
-    ].join('\n'),
+    tekst,
+    html,
   };
+}
+
+const contactZin = (begin) => `${begin}${contactKanaal ? ` of ${contactKanaal}` : ''}`;
+
+/** Mail naar de klant als we de afspraak verplaatsen (in /beheer/). Blokken: de nieuwe planning. */
+export function mailVerplaatst(g, blokken, { naam, basis = '', id = '' }) {
+  const dienst = dienstNaam(g.dienst);
+  const items = blokken.map((b, i) => ({ ...klantItem(dienst, b, i, blokken.length), plaats: g.gemeente }));
+  const metAgenda = Boolean(basis && id);
+  const ics = metAgenda ? `${basis}${icsLink(id)}` : '';
+  const deel = (i) => (blokken.length > 1 ? ` (deel ${i + 1})` : '');
+  const nietGoed = contactZin('Past dit nieuwe moment niet? Antwoord op deze mail') + ', dan zoeken we samen iets anders.';
+  const agendaUitleg = 'Stond de afspraak al in je agenda? Zet ze er opnieuw in met de knoppen hieronder en verwijder het oude moment. In Apple Agenda en Outlook wordt het bestaande item meestal vanzelf bijgewerkt.';
+  const tekst = [
+    'Goedendag,',
+    '',
+    `Je afspraak voor ${dienst.toLowerCase()} is verplaatst. Het nieuwe moment:`,
+    planTekst(blokken),
+    '',
+    `Waar: ${eenRegel(g.gemeente)}`,
+    '',
+    ...(metAgenda ? [
+      agendaUitleg,
+      `- Apple Agenda, Outlook of andere agenda: ${ics}`,
+      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(b, items[i])}`),
+      '',
+    ] : []),
+    nietGoed,
+    '',
+    'Tot dan!',
+    naam,
+    '',
+  ].join('\n');
+  const k = MAILKLEUR;
+  const html = mailOpmaak({
+    naam,
+    titel: 'Je afspraak is verplaatst',
+    inhoud: p('Goedendag,')
+      + p(`Je afspraak voor ${esc(dienst.toLowerCase())} is verplaatst. Het nieuwe moment:`, 'margin-bottom:6px')
+      + vetteLijst(planLijst(blokken))
+      + p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`)
+      + (metAgenda ? p(esc(agendaUitleg), `color:${k.zacht}`) + `<div style="margin:0 0 18px">${agendaKnoppen(ics, blokken, items)}</div>` : '')
+      + p(esc(nietGoed))
+      + p(`Tot dan!<br>${esc(naam)}`, 'margin:0'),
+  });
+  return { onderwerp: `Je afspraak bij ${naam} is verplaatst: ${datumTekst(blokken[0].datum)} om ${uur(blokken[0].start)}`, tekst, html };
+}
+
+/** Mail naar de klant als we de afspraak annuleren (in /beheer/). Blokken: de geannuleerde planning. */
+export function mailGeannuleerd(g, blokken, { naam, basis = '' }) {
+  const dienst = dienstNaam(g.dienst);
+  const nieuw = basis ? `${basis}/afspraak/` : '';
+  const vraag = contactZin('Vragen? Antwoord op deze mail') + '.';
+  const tekst = [
+    'Goedendag,',
+    '',
+    `Je afspraak voor ${dienst.toLowerCase()} is geannuleerd:`,
+    planTekst(blokken),
+    '',
+    'Stond ze in je agenda, dan mag je ze daar verwijderen.',
+    ...(nieuw ? ['', `Wil je een nieuw moment kiezen? Dat kan hier: ${nieuw}`] : []),
+    '',
+    vraag,
+    '',
+    'Groeten,',
+    naam,
+    '',
+  ].join('\n');
+  const k = MAILKLEUR;
+  const html = mailOpmaak({
+    naam,
+    titel: 'Je afspraak is geannuleerd',
+    inhoud: p('Goedendag,')
+      + p(`Je afspraak voor ${esc(dienst.toLowerCase())} is geannuleerd:`, 'margin-bottom:6px')
+      + vetteLijst(planLijst(blokken), 'text-decoration:line-through;color:' + k.zacht)
+      + p('Stond ze in je agenda, dan mag je ze daar verwijderen.', `color:${k.zacht}`)
+      + (nieuw ? p('Wil je een nieuw moment kiezen?', 'margin-bottom:10px') + `<div style="margin:0 0 18px">${mailKnop(nieuw, 'Plan een nieuwe afspraak', { primair: true })}</div>` : '')
+      + p(esc(vraag))
+      + p(`Groeten,<br>${esc(naam)}`, 'margin:0'),
+  });
+  return { onderwerp: `Je afspraak bij ${naam} op ${datumTekst(blokken[0].datum)} is geannuleerd`, tekst, html };
 }
 
 const icsTijd = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
