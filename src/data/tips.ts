@@ -136,7 +136,7 @@ export const tips: Tip[] = [
     vragen: [
       { vraag: 'Hoeveel dagen voor de inspectie laat ik de wagen best reinigen?', antwoord: 'Een tot drie dagen vooraf is ideaal. Dan is de wagen nog proper en hebben stoffen zetels tijd om volledig te drogen.' },
       { vraag: 'Rekent de leasemaatschappij een vuile wagen aan?', antwoord: 'Vaak wel: een reinigingskost, en soms schade die onder het vuil niet goed te beoordelen was. Kijk in je inleverhandleiding wat jouw maatschappij vraagt.' },
-      { vraag: 'Kan de reiniging op de parking van mijn werk?', antwoord: 'Ja. We werken volledig mobiel; zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat en of er water en stroom in de buurt zijn.' },
+      { vraag: 'Kan de reiniging op de parking van mijn werk?', antwoord: 'Ja. We werken volledig mobiel; water en stroom brengen we zelf mee. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat.' },
     ],
   },
   {
@@ -156,7 +156,7 @@ export const tips: Tip[] = [
 <li><strong>De grootte van de wagen:</strong> een SUV of 7-zitter vraagt meer werk dan een stadswagen.</li>
 <li><strong>Hoe vuil hij is:</strong> hondenhaar, zand of vlekken van kinderen kosten extra tijd.</li>
 <li><strong>De producten:</strong> een keramische coating kost op zich al meer dan een wax.</li>
-<li><strong>Aan huis of in een studio:</strong> een mobiele detailer brengt het materiaal mee en werkt bij jou voor de deur, jij hoeft je niet te verplaatsen.</li>
+<li><strong>Aan huis of in een studio:</strong> een mobiele detailer brengt water, stroom en materiaal mee en werkt bij jou voor de deur, jij hoeft je niet te verplaatsen.</li>
 </ul>`,
       },
       {

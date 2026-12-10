@@ -60,7 +60,7 @@ export const steden: Stad[] = [
     tips: ['krassen-wasstraat-verwijderen', 'auto-strooizout-winter'],
     vragen: [
       { vraag: 'Betaal ik verplaatsingskosten in Roeselare?', antwoord: `Zelden. Roeselare ligt dicht bij ons vertrekpunt in Sint-Eloois-Winkel, dus de stad en de meeste dorpen errond liggen binnen de gratis zone van ${prijzen.gratisKm} km.` },
-      { vraag: 'Wat hebben jullie nodig om bij mij thuis te werken?', antwoord: 'Een plek waar de wagen kan staan en waar we rond kunnen lopen. Een kraan en een stopcontact in de buurt helpen; is dat er niet, zet het dan bij je afspraak in het vak “Nog iets dat we moeten weten?”.' },
+      { vraag: 'Wat hebben jullie nodig om bij mij thuis te werken?', antwoord: 'Een plek waar de wagen kan staan en waar we rond kunnen lopen. Water en stroom brengen we zelf mee.' },
     ],
     lokaal: 'Een handig ritme: een volledige beurt in het voorjaar en tussendoor om de maand een handwas.',
   },
@@ -88,7 +88,7 @@ export const steden: Stad[] = [
     tekst: ['In Gent staan veel wagens op straat of in een ondergrondse garage, en rijden ze kort en vaak. Daardoor bouwt vuil zich snel op, terwijl je zelf geen plek hebt om te poetsen. Wij werken op een privéparking, in je garage of op het werk, met eigen materiaal.'],
     tips: ['wat-kost-auto-laten-poetsen', 'auto-verkoopklaar-maken'],
     vragen: [
-      { vraag: 'Kunnen jullie in een ondergrondse garage in Gent werken?', antwoord: 'Voor interieurwerk vaak wel, als er stroom is en de beheerder het toelaat. Voor een handwas hebben we water en afvoer nodig; zet bij je afspraak in het vak “Nog iets dat we moeten weten?” hoe het er staat.' },
+      { vraag: 'Kunnen jullie in een ondergrondse garage in Gent werken?', antwoord: 'Voor interieurwerk vaak wel, als de beheerder het toelaat: water en stroom brengen we zelf mee. Voor een handwas moet het waswater ergens weg kunnen; zet bij je afspraak in het vak “Nog iets dat we moeten weten?” hoe het er staat.' },
       { vraag: 'Komen jullie ook naar Merelbeke, De Pinte en Destelbergen?', antwoord: 'Ja, ook naar Zwijnaarde, Gentbrugge, Ledeberg, Sint-Martens-Latem, De Pinte, Merelbeke, Melle, Destelbergen en Lochristi. Plan online en vul je adres in.' },
     ],
     lokaal: 'In de Gentse binnenstad werken we enkel op een privéparking of in een garage. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat.',
@@ -105,7 +105,7 @@ export const steden: Stad[] = [
       'Werk je thuis of op een bedrijf in Izegem? Dan poetsen we de wagen terwijl jij aan het werk bent. Je hoeft nergens naartoe te rijden en geen uur in de wachtrij van de wasstraat te staan.',
     ],
     vragen: [
-      { vraag: 'Komen jullie ook naar een bedrijfsterrein in Izegem?', antwoord: 'Ja. Laat bij je afspraak weten waar de wagen staat en of er een kraan en een stopcontact in de buurt zijn. Voor meerdere wagens op dezelfde dag spreken we graag vooraf een prijs af.' },
+      { vraag: 'Komen jullie ook naar een bedrijfsterrein in Izegem?', antwoord: 'Ja. Laat bij je afspraak weten waar de wagen staat; water en stroom brengen we zelf mee. Voor meerdere wagens op dezelfde dag spreken we graag vooraf een prijs af.' },
     ],
     tips: ['wat-kost-auto-laten-poetsen', 'krassen-wasstraat-verwijderen'],
   },
@@ -115,7 +115,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: 'Tielt ligt in het hart van West-Vlaanderen, tussen Roeselare en Gent. Sinds 2025 hoort ook Meulebeke bij de stad. We komen naar Tielt, Aarsele, Kanegem, Schuiferskapelle en Meulebeke, en naar de dorpen errond.',
     omgeving: ['Aarsele', 'Kanegem', 'Schuiferskapelle', 'Meulebeke', 'Pittem', 'Wingene', 'Ruiselede', 'Dentergem', 'Oostrozebeke'],
-    lokaal: 'Woon je buiten het centrum, op een hoeve of aan een veldweg? Geen probleem: we hebben alleen een plek nodig waar de wagen kan staan, liefst met een kraan en een stopcontact in de buurt.',
+    lokaal: 'Woon je buiten het centrum, op een hoeve of aan een veldweg? Geen probleem: we hebben alleen een plek nodig waar de wagen kan staan. Water en stroom brengen we zelf mee.',
     tekst: [
       'Rond Tielt rijd je vaak achter een tractor of over een modderige veldweg. Dat zand en die modder werken als schuurpapier als je ze in de wasstraat met borstels wegwrijft. Bij onze handwas weken we het vuil eerst los met actief schuim en spoelen we de wielkasten grondig uit, zodat er geen nieuwe krasjes bijkomen.',
       'Zit je lak al vol fijne cirkelkrasjes? Dan haalt een polijstbeurt de glans terug. Zie je ze vooral in de zon, dan is een eenstapsbeurt meestal genoeg.',
@@ -166,7 +166,7 @@ export const steden: Stad[] = [
     lokaal: `Heb je meerdere bedrijfswagens in Waregem? ${vraagHetTekst}, dan spreken we een vaste dag per maand af en poetsen we de hele vloot op je parking in één ronde.`,
     tekst: [
       'Een bedrijfswagen of leasewagen maakt veel kilometers en wordt aan het einde van het contract streng nagekeken. Een vuil interieur, vlekken in de zetels of een doffe lak kunnen dan extra kosten opleveren. Met onze beurt leasewagen inleverklaar is de wagen binnen en buiten klaar voor de inspectie.',
-      'Voor particulieren in Waregem komen we gewoon aan huis. Wij brengen al het materiaal mee. Jij zorgt enkel voor een plek voor de wagen, liefst met een kraan en een stopcontact in de buurt.',
+      'Voor particulieren in Waregem komen we gewoon aan huis. Wij brengen alles mee, ook water en stroom. Jij zorgt enkel voor een plek voor de wagen.',
     ],
     vragen: [
       { vraag: 'Kan je een leasewagen in Waregem op het werk laten reinigen?', antwoord: 'Ja. We werken op de bedrijfsparking terwijl jij aan het werk bent. Plan een tot drie dagen voor de inspectie, dan is alles zeker droog en nog proper.' },
@@ -179,7 +179,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: 'Menen ligt aan de Leie, tegen de Franse grens, met Lauwe en Rekkem als deelgemeenten. We komen naar je toe in Menen en de gemeenten errond, thuis of op het werk.',
     omgeving: ['Lauwe', 'Rekkem', 'Wevelgem', 'Gullegem', 'Moorsele', 'Wervik', 'Geluwe', 'Ledegem'],
-    lokaal: 'Woon je in een appartement zonder eigen kraan of stopcontact? Zet het bij je afspraak in het vak “Nog iets dat we moeten weten?”. Vaak vinden we samen een oplossing, bijvoorbeeld op de parking van je werk.',
+    lokaal: 'Woon je in een appartement zonder eigen kraan of stopcontact? Geen probleem: water en stroom brengen we zelf mee. We hebben enkel een plek nodig waar de wagen kan staan, bijvoorbeeld een privéparking of de parking van je werk.',
     tekst: [
       'Rond Menen en Wevelgem rijden veel mensen dagelijks naar Kortrijk, Rijsel of verder. Een wagen die zoveel rijdt, verzamelt vliegjes, teer en remstof. Bij een volledige detailing halen we dat ook van de lak: we decontamineren de lak (vliegroest en teer eraf) en geven een kleibehandeling, zodat hij weer glad aanvoelt.',
       'Wil je je wagen verkopen of inruilen? Een verzorgde wagen verkoopt sneller en beter. Met een volledige beurt en eventueel een polijstbeurt maak je het meeste indruk op de foto’s.',
@@ -198,10 +198,10 @@ export const steden: Stad[] = [
     lokaal: `Knokke-Heist ligt buiten onze gratis zone: voor de kilometers boven ${prijzen.gratisKm} km rekenen we ${km}, en dat zeggen we je vooraf. Daarom plannen we er bij voorkeur grotere beurten, zoals een volledige detailing, polijsten of een coating, en combineren we afspraken op dezelfde dag.`,
     tekst: [
       'Zout in de zeelucht zet zich als een fijne laag op de lak, de ramen en de velgen. Op een donkere lak zie je die waas snel, en op termijn tast hij de glans aan. Een keramische coating is aan de kust de beste bescherming: zout en zand hechten minder en spoelen er bij elke wasbeurt makkelijk af.',
-      'Staat je wagen in een ondergrondse garage van een appartement? Daar is vaak geen kraan of stopcontact. Zet het bij je afspraak in het vak “Nog iets dat we moeten weten?”, dan bekijken we samen hoe we het aanpakken.',
+      'Staat je wagen in een ondergrondse garage van een appartement? Een kraan of stopcontact is niet nodig: water en stroom brengen we zelf mee. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat, dan bekijken we samen hoe we het aanpakken.',
     ],
     vragen: [
-      { vraag: 'Kunnen jullie in een ondergrondse garage werken?', antwoord: 'Voor interieurwerk en polijsten vaak wel, als er stroom is en de beheerder het toelaat. Voor een handwas hebben we water nodig; we zoeken samen een oplossing.' },
+      { vraag: 'Kunnen jullie in een ondergrondse garage werken?', antwoord: 'Voor interieurwerk en polijsten vaak wel, als de beheerder het toelaat: water en stroom brengen we zelf mee. Voor een handwas moet het waswater ergens weg kunnen; we zoeken samen een oplossing.' },
       { vraag: 'Is een coating aan zee echt nodig?', antwoord: 'Nodig niet, maar het scheelt veel werk. Zonder bescherming was je aan de kust best vaker, want zout dat blijft zitten tast de lak en de velgen aan.' },
     ],
     tips: ['keramische-coating-of-wax', 'krassen-wasstraat-verwijderen'],
