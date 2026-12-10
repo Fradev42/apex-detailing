@@ -63,7 +63,7 @@ export const zustermerk = {
  */
 export const prijzen = {
   uurtarief: { van: 35, tot: 50 },
-  /** Verplaatsing: gratis binnen dit aantal km van het vertrekpunt (site.vertrekpunt), daarna per km. */
+  /** Verplaatsing: gratis binnen dit aantal km over de weg van het vertrekpunt (site.vertrekpunt), daarna per extra km, heen en terug (Simon, 10 december 2026). */
   gratisKm: 25,
   perKmDaarna: 0.5,
   /** Buiten de werkuren (avond, zaterdag, zondag): dit veelvoud van het gewone tarief (Simon: 200 %). */
@@ -116,7 +116,11 @@ export const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}?text
 export const whatsappKnopTekst = 'Contacteer ons via WhatsApp';
 export const zetelTekst = `${site.adres.straat}, ${site.adres.postcode} ${site.adres.gemeente}`;
 /** De verplaatsingsregel in één zin, overal dezelfde. */
-export const verplaatsingTekst = `Binnen ${prijzen.gratisKm} km van ${site.vertrekpunt} komen we gratis. Daarbuiten rekenen we € ${prijzen.perKmDaarna.toFixed(2).replace('.', ',')} per km.`;
+export const euro = (n: number) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
+/** Prijs per extra km, als tekst: "€ 0,50 per km, heen en terug". */
+export const kmTekst = `€ ${prijzen.perKmDaarna.toFixed(2).replace('.', ',')} per km, heen en terug`;
+const voorbeeldKm = prijzen.gratisKm + 10;
+export const verplaatsingTekst = `Binnen ${prijzen.gratisKm} km over de weg van ${site.vertrekpunt} komen we gratis. Daarbuiten rekenen we ${kmTekst}: ligt je adres op ${voorbeeldKm} km, dan betaal je ${euro((voorbeeldKm - prijzen.gratisKm) * 2 * prijzen.perKmDaarna)}.`;
 /** De prijsbelofte in één zin, overal dezelfde (planner, prijzen, FAQ). */
 export const prijsbelofte = 'Je betaalt de vanaf-prijs. Zien we ter plaatse iets dat meer werk vraagt (een SUV, hondenhaar, zware vlekken), dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.';
 /** De regel voor werk buiten de werkuren in één zin. */
@@ -137,4 +141,3 @@ export const vraagHetTekst = contactKanaal
 export const laatWetenTekst = contactKanaal
   ? `${contactKanaal[0].toUpperCase()}${contactKanaal.slice(1)}.`
   : 'Zet het bij je afspraak in het vak “Nog iets dat we moeten weten?”, dan houden we er rekening mee.';
-export const euro = (n: number) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;

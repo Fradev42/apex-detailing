@@ -3,9 +3,7 @@
  * Elke pagina heeft eigen tekst: Google waardeert geen kopieën met enkel een andere stadsnaam.
  * Een stad toevoegen = hier een blok toevoegen; de pagina, het overzicht en de sitemap volgen vanzelf.
  */
-import { prijzen, vraagHetTekst } from '../config';
-
-const km = `€ ${prijzen.perKmDaarna.toFixed(2).replace('.', ',')} per km`;
+import { prijzen, vraagHetTekst, kmTekst as km } from '../config';
 
 export interface Stad {
   slug: string;
@@ -32,7 +30,7 @@ export const steden: Stad[] = [
     tekst: ['In Brugge rijd je vaak korte ritten over kasseien en staat de wagen in een smalle straat of een ondergrondse parking. Remstof en straatvuil zetten zich vast op de velgen en onderaan de deuren. Bij onze handwas reinigen we velgen en dorpels met aparte borstels en emmers, zodat dat vuil nooit op de lak terechtkomt. Wil je minder vaak wassen, dan is een keramische coating de oplossing.'],
     tips: ['keramische-coating-of-wax', 'krassen-wasstraat-verwijderen'],
     vragen: [
-      { vraag: 'Kunnen jullie in de Brugse binnenstad werken?', antwoord: 'Op straat niet, op een privéparking, binnenkoer of in een garage meestal wel. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat, dan kijken we of het past.' },
+      { vraag: 'Kunnen jullie in de Brugse binnenstad werken?', antwoord: 'Op de openbare weg werken we niet. Op een privéparking, binnenkoer of in een garage meestal wel. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat, dan kijken we of het past.' },
       { vraag: 'Betaal ik verplaatsingskosten in Brugge?', antwoord: `Ja. Brugge ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}. Dat zeggen we je vooraf.` },
       { vraag: 'Komen jullie ook naar Oostkamp, Jabbeke en Damme?', antwoord: 'Ja, ook naar Sint-Andries, Sint-Michiels, Assebroek, Sint-Kruis, Oostkamp, Jabbeke, Zedelgem, Beernem en Damme. Plan online en vul je adres in.' },
     ],
@@ -133,13 +131,13 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: 'In Ieper en de Westhoek rijd je veel: naar het werk in Kortrijk of Roeselare, over landelijke wegen en soms over de grens. Wij komen naar je toe in Ieper, de deelgemeenten en de dorpen errond.',
     omgeving: ['Zillebeke', 'Dikkebus', 'Vlamertinge', 'Boezinge', 'Zonnebeke', 'Langemark-Poelkapelle', 'Wervik', 'Heuvelland', 'Poperinge'],
-    lokaal: `Woon je verder in de Westhoek, zoals in Poperinge of Heuvelland? Kies dan liefst een grotere beurt, zodat de verplaatsing de moeite loont. Ligt je adres verder dan ${prijzen.gratisKm} km van Sint-Eloois-Winkel, dan rekenen we ${km} daarbuiten. Dat zeggen we je vooraf.`,
+    lokaal: `Woon je verder in de Westhoek, zoals in Poperinge of Heuvelland? Kies dan liefst een grotere beurt, zodat de verplaatsing de moeite loont. Ligt je adres verder dan ${prijzen.gratisKm} km over de weg van Sint-Eloois-Winkel, dan rekenen we voor de kilometers daarbuiten ${km}. Dat zeggen we je vooraf.`,
     tekst: [
       'In de Westhoek is de winter nat en modderig, en de wegen worden flink gestrooid. Zout en modder blijven hangen in de wielkasten, op de dorpels en aan de onderkant van de wagen. Wacht niet tot de lente om ze weg te wassen: hoe langer zout blijft zitten, hoe meer schade het doet.',
       'Een volledige detailing voor of na de winter, met een beschermlaag op de lak, maakt het verschil. Vuil hecht minder en de volgende wasbeurt gaat veel makkelijker.',
     ],
     vragen: [
-      { vraag: 'Komen jullie ook naar Poperinge of Heuvelland?', antwoord: `Ja. Voor de dorpen verder dan ${prijzen.gratisKm} km van Sint-Eloois-Winkel rekenen we ${km} daarbuiten. Dat zeggen we je vooraf, zodat je niet verrast wordt.` },
+      { vraag: 'Komen jullie ook naar Poperinge of Heuvelland?', antwoord: `Ja. Voor de dorpen verder dan ${prijzen.gratisKm} km over de weg van Sint-Eloois-Winkel rekenen we voor de kilometers daarbuiten ${km}. Dat zeggen we je vooraf, zodat je niet verrast wordt.` },
     ],
     tips: ['auto-strooizout-winter', 'wat-kost-auto-laten-poetsen'],
   },

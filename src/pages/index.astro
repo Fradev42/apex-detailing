@@ -122,7 +122,7 @@ const review = reviews[0];
     <div class="wrap">
       <span class="bovenschrift">Werkgebied</span>
       <h2 id="werkgebied-titel">Overal in West-Vlaanderen en in het Gentse</h2>
-      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Plan gewoon je afspraak</a>. Ligt ze verder dan {prijzen.gratisKm} km van ons vertrekpunt, dan rekenen we {euro(prijzen.perKmDaarna)} per km en zeggen we je dat vooraf.</p>
+      <p class="intro">We komen naar je toe. Staat je gemeente er niet bij? <a href="/afspraak/">Plan gewoon je afspraak</a>. Ligt ze verder dan {prijzen.gratisKm} km over de weg van ons vertrekpunt, dan rekenen we {euro(prijzen.perKmDaarna)} per extra km, heen en terug, en zeggen we je dat vooraf.</p>
       <ul class="stadlijst">
         {steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}
       </ul>

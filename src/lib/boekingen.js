@@ -174,7 +174,7 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id 
   const prijsRegels = [
     ...(vanaf ? [`Prijs: vanaf ${euroTekst(vanaf)} (incl. btw, middelgrote personenwagen). Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.`] : []),
     ...(blokken.some((b) => b.soort === 'buiten') ? ['Voor de uren na 18 uur rekenen we het dubbele uurtarief.'] : []),
-    `Verplaatsing: gratis binnen ${prijzen.gratisKm} km van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km. Dat zeggen we je vooraf.`,
+    `Verplaatsing: gratis binnen ${prijzen.gratisKm} km over de weg van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km, heen en terug. Dat zeggen we je vooraf.`,
   ];
   const nodig = [
     'de sleutel, bij het begin en op het einde even iemand aanwezig',
