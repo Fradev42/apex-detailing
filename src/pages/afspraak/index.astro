@@ -5,7 +5,7 @@ import Planner from '../../components/Planner.astro';
 import { site, telHref, whatsappHref, formulier } from '../../config';
 ---
 <Base title="Afspraak maken" description="Kies je dienst en een vrij moment en plan meteen je detailingbeurt bij jou thuis of op het werk, in West- en Oost-Vlaanderen.">
-  <section class="paginakop">
+  <section class="paginakop paginakop--compact">
     <div class="wrap">
       <span class="bovenschrift">Afspraak</span>
       <h1>Plan je beurt</h1>
@@ -13,7 +13,7 @@ import { site, telHref, whatsappHref, formulier } from '../../config';
       {formulier.agendaUrl && <p><a class="knop knop--tweede" href={formulier.agendaUrl} rel="noopener">Kies zelf een moment in onze agenda</a></p>}
     </div>
   </section>
-  <section class="sectie">
+  <section class="sectie sectie--planner">
     <div class="wrap">
       <Planner />
       <div id="aanvraag" data-wacht>
@@ -29,3 +29,13 @@ import { site, telHref, whatsappHref, formulier } from '../../config';
   const keuze = document.querySelector<HTMLSelectElement>('#dienst');
   if (dienst && keuze && [...keuze.options].some((o) => o.value === dienst)) keuze.value = dienst;
 </script>
+
+<style>
+  /* Op gsm begon stap 1 pas onderaan het eerste scherm: kop en witruimte compacter. */
+  @media (max-width: 47.99em) {
+    .paginakop--compact { padding-block: 1.25rem 1rem; }
+    .paginakop--compact h1 { font-size: 2.1rem; margin-bottom: 0.5rem; }
+    .paginakop--compact .intro { font-size: 1rem; line-height: 1.5; margin-bottom: 0; }
+    .sectie--planner { padding-top: 1.25rem; }
+  }
+</style>

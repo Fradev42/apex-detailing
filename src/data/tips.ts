@@ -161,7 +161,7 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Onze prijzen op een rij',
-        html: `<p>Al onze prijzen zijn vanaf-prijzen inclusief 21 % btw, voor een middelgrote personenwagen, bij jou thuis of op het werk:</p>
+        html: `<p>Al onze prijzen zijn vanaf-prijzen inclusief 21 % btw, voor een middelgrote personenwagen, bij jou thuis of op het werk:</p>
 <table class="tabel">
 <thead><tr><th scope="col">Dienst</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
 <tbody>
@@ -184,7 +184,7 @@ ${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diens
       },
     ],
     vragen: [
-      { vraag: 'Is de btw inbegrepen in jullie prijzen?', antwoord: 'Ja, al onze prijzen op de site zijn inclusief 21 % btw.' },
+      { vraag: 'Is de btw inbegrepen in jullie prijzen?', antwoord: 'Ja, al onze prijzen op de site zijn inclusief 21 % btw.' },
       { vraag: 'Betaal ik extra voor de verplaatsing?', antwoord: verplaatsingTekst + ' Dat zeggen we je altijd vooraf.' },
       { vraag: 'Waarom is een vanaf-prijs geen vaste prijs?', antwoord: 'Omdat elke wagen anders is. Een SUV vol hondenhaar vraagt meer tijd dan een propere stadswagen. Komt er iets bij, dan zeggen we het je voor we beginnen. Zonder jouw akkoord betaal je niet meer dan de vanaf-prijs.' },
     ],

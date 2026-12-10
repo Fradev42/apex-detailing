@@ -41,9 +41,22 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
       nav.classList.toggle('is-open', open);
     };
     knop.addEventListener('click', () => zet(knop.getAttribute('aria-expanded') !== 'true'));
+    // Tik buiten het open menu sluit het (op gsm bleef het anders openstaan over de pagina).
+    document.addEventListener('click', (e) => {
+      if (knop.getAttribute('aria-expanded') === 'true' && !(e.target as Element).closest('.sitekop')) zet(false);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && knop.getAttribute('aria-expanded') === 'true') { zet(false); knop.focus(); }
     });
+  }
+
+  // Hoogte van de vaste kop doorgeven aan CSS (scroll-padding), zodat titels na een sprong of
+  // automatisch scrollen in de planner niet achter de kop verdwijnen.
+  const kop = document.querySelector<HTMLElement>('.sitekop');
+  if (kop) {
+    const meet = () => document.documentElement.style.setProperty('--kop-hoogte', `${kop.offsetHeight}px`);
+    meet();
+    if ('ResizeObserver' in window) new ResizeObserver(meet).observe(kop);
   }
 </script>
 
@@ -158,5 +171,9 @@ const isHuidig = (href: string) => (href === '/' ? pad === '/' : pad.startsWith(
     .logo__apex { font-size: 1.35rem; }
     .logo__sub { font-size: 0.68rem; letter-spacing: 0.36em; }
     .sitekop__tel { display: none; }
+    /* Compactere kop: samen met de balk onderaan nam hij bijna 20% van het scherm in. */
+    .sitekop__binnen { padding-block: 0.5rem; }
+    .menuknop { min-height: 2.75rem; min-width: 5.5rem; padding-block: 0.35rem; }
+    .logo { padding-block: 0; }
   }
 </style>

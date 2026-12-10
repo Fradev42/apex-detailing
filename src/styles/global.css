@@ -59,7 +59,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 1rem;
+  /* Ruimte voor de vaste kop bij ankers en scrollIntoView (hoogte wordt in Header.astro gemeten). */
+  scroll-padding-top: calc(var(--kop-hoogte, 4.5rem) + 1rem);
   font-size: var(--maat-tekst);
 }
 
@@ -86,7 +87,8 @@ h1, h2, h3, h4 {
 }
 h1 { font-size: clamp(2.25rem, 5.5vw, 3.75rem); letter-spacing: -0.01em; }
 /* Heel smalle schermen (± 320 px): lange woorden zoals "Privacyverklaring" mogen niet buiten beeld lopen. */
-h1, h2 { overflow-wrap: break-word; hyphens: auto; }
+/* Geen automatisch afbreken in titels ("West-Vlaande-ren"); enkel lange woorden mogen nog breken. */
+h1, h2 { overflow-wrap: break-word; hyphens: manual; }
 @media (max-width: 22.5em) { h1 { font-size: 1.85rem; } }
 h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); }
 h3 { font-size: clamp(1.3rem, 2.2vw, 1.55rem); }
@@ -335,7 +337,10 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .tabel th, .tabel td { text-align: left; padding: 0.9rem 1rem; border-bottom: 1px solid var(--kleur-lijn); vertical-align: top; }
 .tabel th[scope='col'] { font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kleur-accent-2); font-weight: 650; }
 .tabel td.bedrag { white-space: nowrap; font-weight: 650; color: var(--kleur-accent); text-align: right; }
-.tabel th.bedrag { text-align: right; }
+.tabel th.bedrag { text-align: right; white-space: nowrap; }
+/* Links in tabellen: groter tikvlak zonder dat de rij hoger wordt. */
+.tabel td a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+@media (max-width: 39.99em) { .tabel td small { display: block; font-size: 0.85rem; margin-top: 0.15rem; } .tabel th, .tabel td { padding: 0.8rem 0.75rem; } }
 @media (max-width: 39.99em) { .tabel .duur { display: none; } }
 
 .vinklijst { list-style: none; padding: 0; }
@@ -414,10 +419,12 @@ strong { font-weight: 700; }
 .hero__kaart { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: clamp(1.25rem, 3vw, 2rem); color: #e6ece8; backdrop-filter: blur(6px); }
 .hero__kaart h2 { color: #fff; font-size: 1.15rem; margin-bottom: 1rem; letter-spacing: -0.01em; }
 .hero__kaart ul { list-style: none; padding: 0; margin: 0; max-width: none; }
-.hero__kaart li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid rgba(255,255,255,.1); }
+.hero__kaart li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid rgba(255,255,255,.1); }
 .hero__kaart li:first-child { border-top: 0; }
 .hero__kaart a { color: #fff; text-decoration: none; font-weight: 600; }
 .hero__kaart a:hover { text-decoration: underline; }
+/* Hele rij is tikbaar (op gsm was de link maar 27 px hoog). */
+.hero__kaart a::after { content: ''; position: absolute; inset: 0; }
 .hero__kaart b { color: var(--kleur-glans); font-weight: 800; white-space: nowrap; }
 .hero__kaart li > span { white-space: nowrap; flex-shrink: 0; }
 .hero__kaart p { margin: 1rem 0 0; font-size: 0.9rem; color: #a9b3ad; }
