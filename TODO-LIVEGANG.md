@@ -13,11 +13,12 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] 🔑 **Visitekaartjes**: de QR op het Detailing-kaartje gaat nu naar `apexdetailing.be/afspraak/?bron=kaart` (nieuwe PDF in de projectbestanden, visitekaartjes/). Laat die versie drukken.
 - [ ] 🔑 **Reviews vragen** na elke beurt (via WhatsApp, met de reviewlink van het bedrijfsprofiel). Bij 3 echte reviews: in `reviews` in `src/config.ts`, dan verschijnt het blok vanzelf.
 - [ ] 🔑 **Keramische coating** staat uit in /beheer/ > Onderdelen, maar veel teksten en een tipartikel gaan erover. De startpagina en de tips passen zich nu aan; beslis of coating weer aan mag. Wie nu over coating leest, krijgt een knop "Vraag het via WhatsApp".
+  - Simon, 10 december 2026: coating blijft voorlopig uit.
 - [ ] Optioneel: **Cloudflare Web Analytics** voor apexdetailing.be aanzetten (gratis, zonder cookies; Cloudflare → Analytics & Logs → Web Analytics → Add a site, automatische injectie). Dan zie je ook bezoekersaantallen per pagina. Pas daarna de privacyverklaring aan.
 - [x] Gebouwd (10 december 2026): bron per boeking (`?bron=`, zoekmachine of website waar de bezoeker vandaan kwam, plus eerste pagina), vraag "Hoe ken je ons?" in de planner, teller voor klikken op WhatsApp/bellen/mailen, overzicht in **/beheer/?herkomst**. Knop midden in elk tipartikel, gemeente vooraf ingevuld vanuit de stadspagina's, WhatsApp-bericht met het onderwerp van de pagina, WhatsApp-knop in de kop op desktop.
 
 - [x] **Domein**: apexdetailing.be gekocht en gekoppeld (9 december 2026). Search Console: zie hierboven.
-- [ ] 🔑 **E-mailadres** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet het in `src/config.ts`; de vermeldingen verschijnen dan vanzelf. (Telefoon en WhatsApp: 0495 81 60 07, ingevuld 9 december 2026.)
+- [x] **E-mailadres**: info@apexdetailing.be staat op de site (Simon, 10 december 2026), in `src/config.ts` (`site.email`).
 - [x] **Resend** (10 december 2026): apart Resend-account "apexdetailing" (gratis plan, EU-regio), subdomein `send.apexdetailing.be` geverifieerd. DNS in Cloudflare (alles DNS only): TXT `resend._domainkey.send`, CNAME `rsend.send` en `send.send`, plus `_dmarc` (`v=DMARC1; p=none;`) op het hoofddomein. Zoho-mail (MX/SPF op apexdetailing.be) is niet gewijzigd. Bij verplaatsen of annuleren in /beheer/ krijgt de klant ook een mail (vinkje staat standaard aan).
 
 ## 1. Te beslissen of te bevestigen
@@ -28,9 +29,9 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden en toeslagen. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel (bevestigd door Simon, 8 december 2026), `site.vertrekpunt` in `src/config.ts`.
-- [ ] **Contact**: de teksten zeggen nu overal "stuur een WhatsApp of bel naar 0495 81 60 07". Vul je `site.email` in, dan komt daar "mail naar …" bij.
-- [ ] **Betaalmiddelen**: Payconiq, kaart of overschrijving (vraag "Hoe betaal ik?").
-- [ ] **Water en stroom**: kan de ploeg zonder (eigen watertank, generator)? Pas de vragen aan.
+- [x] **Contact**: de teksten zeggen nu "mail naar info@apexdetailing.be of stuur een WhatsApp of bel naar 0495 81 60 07" (10 december 2026).
+- [x] **Betaalmiddelen**: overschrijving en Payconiq, geen kaart (Simon, 10 december 2026; vraag "Hoe betaal ik?").
+- [x] **Water en stroom**: de ploeg brengt eigen water en stroom mee (Simon, 10 december 2026). De vraag naar kraan en stopcontact is uit de planner gehaald; de teksten zeggen dat we het zelf meebrengen.
 - [ ] **Stadspagina's**: teksten nalezen. De tekst voor Roeselare zegt dat de ploeg vanuit Sint-Eloois-Winkel vertrekt. Sinds 8 december 2026 zijn er 13 stadspagina's (nieuw: Izegem, Tielt, Ieper, Torhout, Waregem, Menen, Knokke-Heist, Deinze). Izegem zegt "geen verplaatsing"; klopt dat met de echte vertrekplaats?
 - [ ] **Tips** (/tips/, `src/data/tips.ts`): zes artikels nalezen. Nieuwe artikels toevoegen kan in hetzelfde bestand.
 - [x] **Aanspreekvorm**: "je" (jonger publiek).

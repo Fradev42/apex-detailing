@@ -40,7 +40,7 @@ export const diensten: Dienst[] = [
     ],
     voorWie: ['Wagens die regelmatig gewassen worden', 'Wie geen tijd heeft voor de wasstraat', 'Gecoate wagens die een veilige onderhoudswas nodig hebben'],
     vragen: [
-      { vraag: 'Heb je water en stroom nodig?', antwoord: 'Liefst wel: een buitenkraan en een stopcontact binnen 25 meter. Heb je die niet, zeg het ons bij de aanvraag, dan zoeken we samen een oplossing.' },
+      { vraag: 'Heb je water en stroom nodig?', antwoord: 'Nee. We hebben eigen water en stroom bij, dus een buitenkraan of stopcontact is niet nodig.' },
       { vraag: 'Mag dat op straat of op een parking?', antwoord: 'Op je oprit, een privéparking of de parking van je werk zeker. Op de openbare weg werken we niet.' },
     ],
   },

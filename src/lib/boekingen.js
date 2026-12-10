@@ -179,7 +179,6 @@ export function mailNaarKlant(g, blokken, { naam, telefoon = '', basis = '', id 
   const nodig = [
     'de sleutel, bij het begin en op het einde even iemand aanwezig',
     'een plek waar we rond de wagen kunnen werken',
-    'liefst een buitenkraan en een stopcontact in de buurt',
   ];
   const verplaatsen = `Past het toch niet? Antwoord op deze mail${contactKanaal ? ` of ${contactKanaal}` : ''}, dan zoeken we samen een ander moment.`;
   const bellen = telefoon && !site.telefoon.weergave ? `Vragen? Bel ons op ${telefoon}.` : '';

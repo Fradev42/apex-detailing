@@ -23,10 +23,10 @@ export const site = {
   /**
    * Het enige telefoonnummer op de site, hetzelfde als op het visitekaartje (Simon, 9 december 2026).
    * Telefoon en WhatsApp gebruiken hetzelfde nummer. LEEG = de knoppen en vermeldingen verdwijnen vanzelf.
-   * E-mail is nog leeg.
+   * E-mail: info@apexdetailing.be, zichtbaar op de site (Simon, 10 december 2026).
    */
   telefoon: { weergave: '0495 81 60 07', link: '+32495816007' },
-  email: '',
+  email: 'info@apexdetailing.be',
   /** WhatsApp-nummer, internationaal zonder + of spaties. */
   whatsapp: '32495816007',
 
