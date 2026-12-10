@@ -18,7 +18,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 - [x] **Domein**: apexdetailing.be gekocht en gekoppeld (9 december 2026). Search Console: zie hierboven.
 - [ ] 🔑 **E-mailadres** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet het in `src/config.ts`; de vermeldingen verschijnen dan vanzelf. (Telefoon en WhatsApp: 0495 81 60 07, ingevuld 9 december 2026.)
-- [x] **Resend** (10 december 2026): apart Resend-account "apexdetailing" (gratis plan, EU-regio), subdomein `send.apexdetailing.be` geverifieerd. DNS in Cloudflare (alles DNS only): TXT `resend._domainkey.send`, CNAME `rsend.send` en `send.send`, plus `_dmarc` (`v=DMARC1; p=none;`) op het hoofddomein. Zoho-mail (MX/SPF op apexdetailing.be) is niet gewijzigd. 🤖 Nog te bouwen: mail naar de klant bij verplaatsen of annuleren in /beheer/.
+- [x] **Resend** (10 december 2026): apart Resend-account "apexdetailing" (gratis plan, EU-regio), subdomein `send.apexdetailing.be` geverifieerd. DNS in Cloudflare (alles DNS only): TXT `resend._domainkey.send`, CNAME `rsend.send` en `send.send`, plus `_dmarc` (`v=DMARC1; p=none;`) op het hoofddomein. Zoho-mail (MX/SPF op apexdetailing.be) is niet gewijzigd. Bij verplaatsen of annuleren in /beheer/ krijgt de klant ook een mail (vinkje staat standaard aan).
 
 ## 1. Te beslissen of te bevestigen
 
