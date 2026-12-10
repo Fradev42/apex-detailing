@@ -33,6 +33,7 @@ export const steden: Stad[] = [
     tips: ['keramische-coating-of-wax', 'krassen-wasstraat-verwijderen'],
     vragen: [
       { vraag: 'Kunnen jullie in de Brugse binnenstad werken?', antwoord: 'Op straat niet, op een privéparking, binnenkoer of in een garage meestal wel. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat, dan kijken we of het past.' },
+      { vraag: 'Betaal ik verplaatsingskosten in Brugge?', antwoord: `Ja. Brugge ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}. Dat zeggen we je vooraf.` },
       { vraag: 'Komen jullie ook naar Oostkamp, Jabbeke en Damme?', antwoord: 'Ja, ook naar Sint-Andries, Sint-Michiels, Assebroek, Sint-Kruis, Oostkamp, Jabbeke, Zedelgem, Beernem en Damme. Plan online en vul je adres in.' },
     ],
     lokaal: `Woon je in de binnenstad zonder eigen oprit? ${vraagHetTekst}, dan kijken we samen of het op een privéparking of bij jou op het werk kan.`,
@@ -57,7 +58,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: `Roeselare ligt centraal in ons werkgebied, dicht bij ons vertrekpunt in Sint-Eloois-Winkel. Roeselare en de meeste dorpen errond liggen binnen de gratis zone van ${prijzen.gratisKm} km.`,
     omgeving: ['Rumbeke', 'Beveren (Roeselare)', 'Oekene', 'Izegem', 'Ledegem', 'Moorslede', 'Hooglede', 'Staden', 'Lichtervelde'],
-    tekst: ['Omdat we vlak bij Roeselare vertrekken, plannen we hier makkelijk een kortere beurt in, zoals een handwas van een uur of een interieurbeurt na de vakantie. Zo hoef je niet te wachten tot je wagen echt vuil is: een korte beurt om de paar weken voorkomt dat vuil zich vastzet in de lak en de zetels.'],
+    tekst: ['Omdat we vlak bij Roeselare vertrekken, plannen we hier makkelijk een kortere beurt in, zoals een handwas van een tot anderhalf uur of een interieurbeurt na de vakantie. Zo hoef je niet te wachten tot je wagen echt vuil is: een korte beurt om de paar weken voorkomt dat vuil zich vastzet in de lak en de zetels.'],
     tips: ['krassen-wasstraat-verwijderen', 'auto-strooizout-winter'],
     vragen: [
       { vraag: 'Betaal ik verplaatsingskosten in Roeselare?', antwoord: `Zelden. Roeselare ligt dicht bij ons vertrekpunt in Sint-Eloois-Winkel, dus de stad en de meeste dorpen errond liggen binnen de gratis zone van ${prijzen.gratisKm} km.` },
@@ -75,6 +76,7 @@ export const steden: Stad[] = [
     tips: ['keramische-coating-of-wax', 'auto-strooizout-winter'],
     vragen: [
       { vraag: 'Hoe vaak was je een wagen aan de kust best?', antwoord: 'Vaker dan in het binnenland: om de twee tot drie weken, en zeker na een storm of in de winter. Zout en zand dat blijft liggen tast de lak en de velgen aan.' },
+      { vraag: 'Betaal ik verplaatsingskosten aan de kust?', antwoord: `Ja. Oostende ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}. Dat zeggen we je vooraf.` },
       { vraag: 'Komen jullie ook naar Bredene, De Haan en Middelkerke?', antwoord: 'Ja, ook naar Mariakerke, Stene, Zandvoorde, Bredene, Middelkerke, De Haan, Gistel en Oudenburg. Plan online en vul je adres in.' },
     ],
     lokaal: 'Heb je een tweede verblijf aan de kust? We kunnen de wagen ook daar onder handen nemen, terwijl je op het strand zit.',
@@ -97,7 +99,7 @@ export const steden: Stad[] = [
     slug: 'izegem',
     naam: 'Izegem',
     provincie: 'West-Vlaanderen',
-    intro: 'Izegem ligt op een boogscheut van Roeselare, dus voor ons is het bijna thuis. Of je nu in het centrum woont, in Emelgem of in Kachtem: we komen naar je oprit of naar de parking van je werk, met eigen materiaal.',
+    intro: 'Izegem ligt op een boogscheut van ons vertrekpunt in Sint-Eloois-Winkel, dus voor ons is het bijna thuis. Of je nu in het centrum woont, in Emelgem of in Kachtem: we komen naar je oprit of naar de parking van je werk, met eigen materiaal.',
     omgeving: ['Emelgem', 'Kachtem', 'Ingelmunster', 'Lendelede', 'Rumbeke', 'Oostrozebeke', 'Ardooie', 'Hulste'],
     lokaal: `Izegem ligt op minder dan ${prijzen.gratisKm} km van ons vertrekpunt in Sint-Eloois-Winkel, dus je betaalt hier geen verplaatsing.`,
     tekst: [
@@ -166,7 +168,7 @@ export const steden: Stad[] = [
     lokaal: `Heb je meerdere bedrijfswagens in Waregem? ${vraagHetTekst}, dan spreken we een vaste dag per maand af en poetsen we de hele vloot op je parking in één ronde.`,
     tekst: [
       'Een bedrijfswagen of leasewagen maakt veel kilometers en wordt aan het einde van het contract streng nagekeken. Een vuil interieur, vlekken in de zetels of een doffe lak kunnen dan extra kosten opleveren. Met onze beurt leasewagen inleverklaar is de wagen binnen en buiten klaar voor de inspectie.',
-      'Voor particulieren in Waregem komen we gewoon aan huis. Wij brengen alles mee wat we nodig hebben, jij hoeft niets te doen.',
+      'Voor particulieren in Waregem komen we gewoon aan huis. Wij brengen al het materiaal mee. Jij zorgt enkel voor een plek voor de wagen, liefst met een kraan en een stopcontact in de buurt.',
     ],
     vragen: [
       { vraag: 'Kan je een leasewagen in Waregem op het werk laten reinigen?', antwoord: 'Ja. We werken op de bedrijfsparking terwijl jij aan het werk bent. Plan een tot drie dagen voor de inspectie, dan is alles zeker droog en nog proper.' },
@@ -212,7 +214,7 @@ export const steden: Stad[] = [
     provincie: 'Oost-Vlaanderen',
     intro: 'Deinze ligt aan de Leie, tussen Gent en Tielt. Sinds 2019 hoort ook Nevele erbij. We komen naar Deinze, Petegem, Astene, Nevele en de andere deelgemeenten, en naar de dorpen langs de Leie.',
     omgeving: ['Petegem', 'Astene', 'Bachte-Maria-Leerne', 'Zeveren', 'Vinkt', 'Nevele', 'Landegem', 'Zulte', 'Aalter', 'Sint-Martens-Latem'],
-    lokaal: `Deinze ligt net buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}, en dat zeggen we je vooraf. Plan gewoon online en vul je adres in.`,
+    lokaal: `Deinze ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}, en dat zeggen we je vooraf. Plan gewoon online en vul je adres in.`,
     tekst: [
       'Langs de Leie, van Deinze tot Sint-Martens-Latem, staan veel wagens die hun eigenaars graag mooi houden. Voor wie de glans wil terugbrengen, is polijsten de beste stap: we halen wasstraatkrasjes en doffe plekken uit de lak. Wil je dat resultaat jaren houden, dan sluiten we af met een keramische coating.',
       'Voor een gezinswagen vol kruimels, zand en hondenhaar is een interieurreiniging de snelste winst. We stofzuigen, shampooën en extraheren de zetels en matten, bij jou voor de deur.',

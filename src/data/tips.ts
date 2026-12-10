@@ -48,7 +48,7 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Sealant: de tussenstap',
-        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> en <a href="/diensten/volledige-detailing/">volledige detailing</a> brengen we standaard een sealant aan die tot drie maanden meegaat, zodat je wagen na de beurt ook beschermd blijft.</p>`,
+        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> brengen we standaard een snelle sealant aan, bij de <a href="/diensten/volledige-detailing/">volledige detailing</a> een sealant die tot drie maanden meegaat. Zo blijft je wagen na de beurt ook beschermd.</p>`,
       },
       {
         kop: 'Keramische coating: jaren bescherming',
@@ -87,7 +87,7 @@ export const tips: Tip[] = [
     vragen: [
       { vraag: 'Mag een gecoate wagen door de wasstraat?', antwoord: 'Liever niet. De borstels laten fijne krasjes achter die ook door een coating heen zichtbaar worden. Een handwas, contactloos wassen of een onderhoudswas bij ons houdt de coating veel langer mooi.' },
       { vraag: 'Kan je wax op een coating zetten?', antwoord: 'Het kan, maar het heeft weinig zin: de wax hecht slecht op de coating en dekt haar eigenschappen af. Gebruik liever een onderhoudsproduct dat bij de coating hoort.' },
-      { vraag: 'Hoe lang moet een coating uitharden?', antwoord: 'De eerste dagen moet de wagen droog blijven en wassen doe je pas na ongeveer een week. Wij geven je na de beurt de juiste onderhoudstips mee.' },
+      { vraag: 'Hoe lang moet een coating uitharden?', antwoord: 'De eerste 12 tot 24 uur blijft de wagen liefst binnen, droog en uit de regen. Wassen doe je pas na ongeveer een week. Wij geven je na de beurt de juiste onderhoudstips mee.' },
     ],
   },
   {
@@ -156,7 +156,7 @@ export const tips: Tip[] = [
 <li><strong>De grootte van de wagen:</strong> een SUV of 7-zitter vraagt meer werk dan een stadswagen.</li>
 <li><strong>Hoe vuil hij is:</strong> hondenhaar, zand of vlekken van kinderen kosten extra tijd.</li>
 <li><strong>De producten:</strong> een keramische coating kost op zich al meer dan een wax.</li>
-<li><strong>Aan huis of in een studio:</strong> een mobiele detailer brengt water, stroom en materiaal mee, jij hoeft je niet te verplaatsen.</li>
+<li><strong>Aan huis of in een studio:</strong> een mobiele detailer brengt het materiaal mee en werkt bij jou voor de deur, jij hoeft je niet te verplaatsen.</li>
 </ul>`,
       },
       {
