@@ -6,7 +6,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 **Uit de funnelaudit van 10 december 2026** (rapport: https://claude.ai/artifact/XrftoW9Q6VgNHBEiTixKmC). Belangrijkste eerst:
 
-- [ ] 🔑 **Meldingen van boekingen (dringend).** Nu krijg jij geen mail bij een nieuwe boeking en de klant geen bevestiging: de boeking staat enkel in /beheer/. Zet Resend op (zie de punten hieronder: Resend en "Overige"). Tot dan: abonneer je gsm-agenda op `https://apexdetailing.be/api/agenda?sleutel=<AGENDA_SLEUTEL>` (zie "Afsprakenplanner"), zodat nieuwe boekingen vanzelf in je agenda verschijnen. Het bevestigingsscherm belooft klanten nu **een WhatsApp of sms binnen de werkdag**: stuur die dus bij elke nieuwe boeking, tot de mails werken.
+- [x] **Meldingen van boekingen** werken sinds 10 december 2026: bij elke boeking krijgt info@apexdetailing.be een mail en de klant een bevestiging met agenda-bijlage (verzonden via Resend, afzender `boekingen@send.apexdetailing.be`, antwoorden komen in info@). Getest met een echte boeking: beide mails kwamen aan in Zoho.
 - [ ] 🔑 **`SITE_URL` in Cloudflare** (Production) op `https://apexdetailing.be` zetten, of leeg laten (de code gebruikt dat adres nu standaard). Staat er nog `https://www.apexdetailing.be`, pas het dan aan en doe **Retry deployment**: anders wijzen canonical en sitemap naar www, terwijl www doorstuurt.
 - [ ] 🔑 **Google Search Console**: apexdetailing.be toevoegen als domeineigendom (verificatie via Cloudflare-DNS, één klik) en `https://apexdetailing.be/sitemap.xml` indienen.
 - [ ] 🔑 **Google Bedrijfsprofiel voor APEX Detailing** aanmaken (zie deel 4). Als website: `https://apexdetailing.be/?bron=google-profiel`, zodat je in /beheer/?herkomst ziet wat het oplevert.
@@ -18,7 +18,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 
 - [x] **Domein**: apexdetailing.be gekocht en gekoppeld (9 december 2026). Search Console: zie hierboven.
 - [ ] 🔑 **E-mailadres** voor op de site doorgeven (bv. een adres op het nieuwe domein). 🤖 Claude zet het in `src/config.ts`; de vermeldingen verschijnen dan vanzelf. (Telefoon en WhatsApp: 0495 81 60 07, ingevuld 9 december 2026.)
-- [ ] 🔑 **Resend**: na het domein een gratis account aanmaken op resend.com en het domein daar verifiëren (Claude helpt met de DNS-records). Daarna werken de bevestigingsmails naar klanten en de meldingen naar jou. 🤖 Daarna bouwt Claude ook de mail naar de klant bij verplaatsen of annuleren in /beheer/ (nu nog niet).
+- [x] **Resend** (10 december 2026): apart Resend-account "apexdetailing" (gratis plan, EU-regio), subdomein `send.apexdetailing.be` geverifieerd. DNS in Cloudflare (alles DNS only): TXT `resend._domainkey.send`, CNAME `rsend.send` en `send.send`, plus `_dmarc` (`v=DMARC1; p=none;`) op het hoofddomein. Zoho-mail (MX/SPF op apexdetailing.be) is niet gewijzigd. 🤖 Nog te bouwen: mail naar de klant bij verplaatsen of annuleren in /beheer/.
 
 ## 1. Te beslissen of te bevestigen
 
@@ -51,7 +51,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
   - `BEHEER_WACHTWOORD`: wachtwoord voor de planning op `/beheer/` (gebruikersnaam `apex`).
   - `AGENDA_SLEUTEL`: lange willekeurige tekst. Abonneer daarna in je agenda-app op `https://<site>/api/agenda?sleutel=<AGENDA_SLEUTEL>`.
 - [ ] Duur per dienst en planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
-- [ ] Mails bij een boeking (naar het team en de klant, met agenda-bijlage) werken pas als Resend is ingesteld (zie hieronder). Zonder Resend staat de boeking wel in de planning.
+- [x] Mails bij een boeking (naar het team en de klant, met agenda-bijlage) werken (Resend ingesteld op 10 december 2026).
 
 ### Beveiliging van /beheer/
 - [ ] 🔑 **Cloudflare Access** (Zero Trust, gratis tot 50 gebruikers) voor `/beheer/*` (niet voor `/api/agenda`, want agenda-apps kunnen niet inloggen): Zero Trust → Access → Applications → Add → Self-hosted, domein van de site met pad `beheer`, beleid "Allow" voor je eigen e-mailadres (inloggen met een code per mail). Het wachtwoord blijft als tweede slot. Zonder Access: minstens een rate-limitregel (Security → WAF → Rate limiting) op `/beheer/`, bv. 10 verzoeken per minuut per IP.
@@ -65,8 +65,8 @@ Alle canonical-links, de sitemap, robots.txt, schema.org en de deelafbeelding ge
 
 ### Overige
 
-- [ ] In Resend het nieuwe domein verifiëren (zie deel 0); in Cloudflare de variabelen `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` (verplicht) en eventueel `MAIL_BEVESTIGING=1` zetten.
-- [ ] Formulier live testen.
+- [x] Resend-domein geverifieerd; in Cloudflare (Production) staan `RESEND_API_KEY` (secret), `MAIL_FROM` = `APEX Detailing <boekingen@send.apexdetailing.be>`, `MAIL_TO` = `info@apexdetailing.be` en `MAIL_BEVESTIGING=1`.
+- [x] Planner live getest op 10 december 2026 (testboeking 23 december 16:00, "TEST Claude": annuleren in /beheer/ als dat nog niet gebeurd is).
 - [ ] Optioneel: online agenda (Cal.com of Calendly). Link in `formulier.agendaUrl` en domein in `public/_headers`.
 
 ## 4. Lokaal gevonden worden (SEO)
