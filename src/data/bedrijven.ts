@@ -2,7 +2,7 @@
  * Landingspagina /bedrijven/: vaste poetsbeurten voor bedrijfswagens en bestelwagens op het bedrijfsterrein.
  * Doelgroep en zoektermen: zie het overzicht "Klantgroepen en zoektermen APEX Detailing" (14 december 2026).
  *
- * PLAATSHOUDER: alle prijzen hieronder zijn VOORSTELLEN van Claude, nog niet bevestigd door Simon.
+ * Prijzen bevestigd door Simon op 14 december 2026.
  * Bedrijfsprijzen staan EXCLUSIEF btw (zo vergelijken bedrijven), per wagen, per beurt.
  * Rekenregel (zoals bij de particuliere prijzen): minstens ca. € 37 per uur incl. btw, dus ca. € 31 excl. btw,
  * met minder verplaatsing en opstarttijd per wagen omdat we meerdere wagens op één plek doen.
@@ -21,7 +21,7 @@ export interface Formule {
 }
 
 export const vloot = {
-  /** PLAATSHOUDER: minimum aantal wagens per ronde op hetzelfde adres. Minder wagens = gewone particuliere prijzen. */
+  /** Minimum aantal wagens per ronde op hetzelfde adres. Minder wagens = gewone particuliere prijzen. */
   minimumWagens: 3,
   /** Gratis verplaatsing geldt zoals op de rest van de site (prijzen.gratisKm vanaf site.vertrekpunt); daarbuiten één keer per ronde, niet per wagen. */
   formules: [
