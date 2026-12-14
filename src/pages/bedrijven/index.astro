@@ -1,0 +1,176 @@
+---
+import Base from '../../layouts/Base.astro';
+import Vragen from '../../components/Vragen.astro';
+import Foto from '../../components/Foto.astro';
+import Offerteformulier from '../../components/Offerteformulier.astro';
+import WhatsAppIcoon from '../../components/WhatsAppIcoon.astro';
+import { site, prijzen, euro, telHref, whatsappHref, whatsappKnopTekst, kmTekst } from '../../config';
+import { vloot, sectoren, bedrijfsVragen } from '../../data/bedrijven';
+import { steden } from '../../data/steden';
+import { fotos } from '../../data/fotos';
+import { kruimelpad } from '../../lib/kruimelpad';
+
+const goedkoopst = Math.min(...vloot.formules.map((f) => f.personenwagen));
+const vb = vloot.voorbeeld;
+const vbFormule = vloot.formules.find((f) => f.slug === vb.formule)!;
+const vbTotaal = vb.wagens * vbFormule.bestelwagen * vb.perMaand;
+const metBtw = (n: number) => euro(Math.round(n * 1.21 * 100) / 100);
+const waBedrijf = whatsappHref ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hallo APEX Detailing, ik heb een vraag over het poetsen van onze bedrijfswagens: ')}` : '';
+
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: 'Bedrijfswagens en bestelwagens poetsen op locatie',
+    serviceType: 'Reiniging van bedrijfswagens (fleet cleaning)',
+    description: 'Vaste was- en poetsbeurten voor bedrijfswagens en bestelwagens op het eigen bedrijfsterrein, wekelijks, maandelijks of per kwartaal.',
+    provider: { '@id': `${site.url}/#bedrijf` },
+    audience: { '@type': 'BusinessAudience', name: 'Bedrijven met bedrijfswagens of bestelwagens' },
+    areaServed: site.regio.map((r) => ({ '@type': 'AdministrativeArea', name: r })),
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog', name: 'Formules voor bedrijven',
+      itemListElement: vloot.formules.map((f) => ({
+        '@type': 'Offer', name: f.titel, description: f.kort, priceCurrency: 'EUR',
+        priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: f.personenwagen, priceCurrency: 'EUR', valueAddedTaxIncluded: false, unitText: 'per wagen' },
+      })),
+    },
+  },
+  kruimelpad([['Voor bedrijven', '/bedrijven/']]),
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: bedrijfsVragen.map((v) => ({ '@type': 'Question', name: v.vraag, acceptedAnswer: { '@type': 'Answer', text: v.antwoord } })),
+  },
+];
+---
+<Base
+  title="Bedrijfswagens en bestelwagens poetsen op locatie"
+  description={`Je bedrijfswagens en bestelwagens wekelijks of maandelijks gewassen en gekuist op je eigen parking. Eigen water en stroom, één maandfactuur. Vanaf ${euro(goedkoopst)} excl. btw per wagen.`}
+  schema={schema}
+  waOnderwerp="het poetsen van onze bedrijfswagens"
+>
+  <section class="hero" aria-labelledby="hero-titel">
+    <Foto class="hero__foto" foto={fotos['exterieur-handwas']} breedte={1600} verhouding={0.6} kwaliteit={45} sizes="(max-width: 63.99em) 60vw, 100vw" eager />
+    <div class="wrap hero__raster">
+      <div>
+        <span class="bovenschrift">Voor bedrijven · {site.regioTekst}</span>
+        <h1 id="hero-titel">Je bedrijfswagens altijd <em>proper</em>. Op je eigen parking.</h1>
+        <p class="hero__sub">We wassen en kuisen je bedrijfswagens en bestelwagens op een vaste dag, wekelijks of maandelijks, terwijl je team gewoon werkt. Geen ritten naar de wasstraat, één factuur per maand.</p>
+        <div class="knoppen">
+          <a class="knop knop--groot" href="#offerte">Vraag een offerte</a>
+          <a class="knop knop--groot knop--tweede" href="#formules">Bekijk de formules</a>
+        </div>
+        <ul class="hero__punten">
+          <li>Eigen water en stroom</li>
+          <li>Vanaf {vloot.minimumWagens} wagens</li>
+          <li>Maandelijks opzegbaar</li>
+        </ul>
+      </div>
+      <div class="hero__kaart">
+        <h2>Per wagen, per beurt</h2>
+        <ul>
+          {vloot.formules.map((f) => (
+            <li><a href={`#formule-${f.slug}`}>{f.titel}</a><span>vanaf <b>{euro(f.personenwagen)}</b></span></li>
+          ))}
+        </ul>
+        <p>Excl. btw, personenwagen. Bestelwagen iets meer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="voorwie-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Voor wie</span>
+      <h2 id="voorwie-titel">Voor elk bedrijf dat met wagens de baan op gaat</h2>
+      <p class="intro">Je bestelwagen is een rijdend visitekaartje. Klanten zien hem voor hun deur staan voor ze jou zien.</p>
+      <div class="raster raster--2" style="margin-top: 2rem;">
+        {sectoren.map((s) => (
+          <div class="belofte">
+            <h3>{s.titel}</h3>
+            <p>{s.tekst}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie sectie--vlak" id="formules" aria-labelledby="formules-titel">
+    <div class="wrap">
+      <span class="bovenschrift">Formules</span>
+      <h2 id="formules-titel">Kies wat je wagens nodig hebben</h2>
+      <p class="intro">Vaste prijs per wagen, per beurt. Je kiest zelf het ritme en past het aan wanneer je wilt.</p>
+      <ul class="kaarten kaarten--3">
+        {vloot.formules.map((f) => (
+          <li class="kaart formule" id={`formule-${f.slug}`}>
+            <h3>{f.titel}</h3>
+            <p>{f.kort}</p>
+            <ul class="vinklijst">{f.inbegrepen.map((i) => <li>{i}</li>)}</ul>
+            <dl class="formule__prijzen">
+              <div><dt>Personenwagen</dt><dd>vanaf <b>{euro(f.personenwagen)}</b></dd></div>
+              <div><dt>Bestelwagen</dt><dd>vanaf <b>{euro(f.bestelwagen)}</b></dd></div>
+            </dl>
+            <p class="formule__ritme">{f.ritme} · {f.duur}</p>
+          </li>
+        ))}
+      </ul>
+      <p style="margin-top:1.5rem">Prijzen per wagen, <strong>exclusief 21 % btw</strong>, vanaf {vloot.minimumWagens} wagens op hetzelfde adres. Binnen {prijzen.gratisKm} km over de weg van {site.vertrekpunt} komen we gratis; verder rekenen we {kmTekst}, één keer per ronde en niet per wagen. Grote bestelwagens (hoog dak of verlengd) en zwaar vervuilde laadruimtes spreken we vooraf af.</p>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="voorbeeld-titel">
+    <div class="wrap raster raster--2">
+      <div>
+        <span class="bovenschrift">Rekenvoorbeeld</span>
+        <h2 id="voorbeeld-titel">{vb.wagens} bestelwagens, één keer per maand buiten en binnen</h2>
+        <p class="intro">{vb.wagens} × {euro(vbFormule.bestelwagen)} = <strong>{euro(vbTotaal)} per maand</strong> excl. btw ({metBtw(vbTotaal)} incl. btw).</p>
+        <p>Zonder ons rijdt elke medewerker zelf naar de wasstraat, staat in de rij en kuist de cabine met een stofzuiger op munten. Dat is werktijd die je betaalt en een resultaat dat je niet controleert. Bij ons staan de wagens op een vaste dag klaar, en zie je op de factuur per wagen wat er gebeurd is.</p>
+      </div>
+      <div>
+        <h2>Zo werkt het</h2>
+        <ol class="stappen">
+          <li><h3>Je vraagt een offerte</h3><p>Hoeveel wagens, welke soort en hoe vaak. We bellen je binnen één werkdag.</p></li>
+          <li><h3>Proefronde</h3><p>We doen de eerste ronde, jij bekijkt het resultaat. Pas daarna spreken we een vast ritme af.</p></li>
+          <li><h3>Vaste dag, vaste ploeg</h3><p>We komen op de afgesproken dag naar je parking, met eigen water en stroom. Je medewerkers geven de sleutel en werken verder.</p></li>
+          <li><h3>Eén factuur per maand</h3><p>Per wagen en per beurt, btw apart. Zien we schade of slijtage, dan zetten we dat erbij.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <Vragen vragen={bedrijfsVragen} titel="Vragen van bedrijven" />
+
+  <section class="sectie sectie--vlak" id="offerte" aria-labelledby="offerte-titel">
+    <div class="wrap raster offerte">
+      <div>
+        <span class="bovenschrift">Offerte</span>
+        <h2 id="offerte-titel">Vraag een offerte voor je wagenpark</h2>
+        <p class="intro">Vrijblijvend. We bellen je binnen één werkdag en spreken een proefronde af.</p>
+        {(waBedrijf || telHref) && (
+          <div class="knoppen" style="margin-top:1.5rem">
+            {waBedrijf && <a class="knop knop--tweede" href={waBedrijf} rel="noopener"><WhatsAppIcoon />{whatsappKnopTekst}</a>}
+            {telHref && <a class="knop knop--tweede" href={telHref}>Bel {site.telefoon.weergave}</a>}
+          </div>
+        )}
+        <p style="margin-top:1.5rem">Eén wagen of een leasewagen die terug moet? <a href="/diensten/leasewagen-inleveren/">Leasewagen inleverklaar</a> of <a href="/afspraak/">plan een gewone beurt</a>.</p>
+      </div>
+      <Offerteformulier />
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="regio-titel">
+    <div class="wrap">
+      <h2 id="regio-titel">Bedrijfswagens poetsen in heel {site.regioTekst}</h2>
+      <ul class="stadlijst">{steden.map((s) => <li><a href={`/werkgebied/${s.slug}/`}>{s.naam}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .formule { display: flex; flex-direction: column; }
+  .formule .vinklijst { flex: 1; margin-bottom: 1rem; }
+  .formule__prijzen { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--kleur-lijn); display: grid; gap: 0.35rem; }
+  .formule__prijzen div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .formule__prijzen dt { color: var(--kleur-tekst-zacht); }
+  .formule__prijzen dd { margin: 0; }
+  .formule__prijzen b { font-family: var(--font-titel); font-size: 1.35rem; }
+  .formule__ritme { margin: 0.75rem 0 0; color: var(--kleur-tekst-zacht); font-size: 0.9rem; }
+  @media (min-width: 64em) { .offerte { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; } }
+</style>

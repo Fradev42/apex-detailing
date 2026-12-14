@@ -3,6 +3,8 @@ import { telHref, whatsappHref, whatsappKnopTekst } from '../config';
 import WhatsAppIcoon from './WhatsAppIcoon.astro';
 // Op de afspraakpagina zelf geen knop "Plan je beurt": die linkt naar dezelfde pagina en dekt het formulier af.
 const opAfspraak = Astro.url.pathname.startsWith('/afspraak');
+// Op de pagina voor bedrijven leidt de hoofdknop naar het offerteformulier.
+const opBedrijven = Astro.url.pathname.startsWith('/bedrijven');
 const knoppen = [telHref, whatsappHref].filter(Boolean).length + (opAfspraak ? 0 : 1);
 const kolommen = [telHref && 'minmax(0, 0.75fr)', whatsappHref && 'minmax(0, 1.25fr)', !opAfspraak && 'minmax(0, 1.25fr)'].filter(Boolean).join(' ');
 ---
@@ -10,7 +12,7 @@ const kolommen = [telHref && 'minmax(0, 0.75fr)', whatsappHref && 'minmax(0, 1.2
   <div class="mobiele-balk" role="navigation" aria-label="Snel contact" style={`grid-template-columns: ${kolommen}`}>
     {telHref && <a class="mobiele-balk__knop" href={telHref}>Bel</a>}
     {whatsappHref && <a class="mobiele-balk__knop" href={whatsappHref} rel="noopener" aria-label={whatsappKnopTekst}><WhatsAppIcoon />WhatsApp</a>}
-    {!opAfspraak && <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href="/afspraak/">Plan je beurt</a>}
+    {!opAfspraak && <a class="mobiele-balk__knop mobiele-balk__knop--hoofd" href={opBedrijven ? '/bedrijven/#offerte' : '/afspraak/'}>{opBedrijven ? 'Vraag offerte' : 'Plan je beurt'}</a>}
   </div>
 )}
 

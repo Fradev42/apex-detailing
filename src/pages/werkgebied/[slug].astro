@@ -67,6 +67,7 @@ kruimelpad([['Werkgebied', '/werkgebied/'], [stad.naam, `/werkgebied/${stad.slug
         <h2>Ook in de buurt van {stad.naam}</h2>
         <p>We komen ook naar {stad.omgeving.slice(0, -1).join(', ')} en {stad.omgeving.at(-1)}.</p>
         <p>{stad.lokaal}</p>
+        <p>Heb je een bedrijf met bestelwagens of bedrijfswagens in {stad.naam}? Bekijk onze <a href="/bedrijven/">formules voor bedrijven</a>.</p>
         {stadTips.length > 0 && (
           <>
             <h3 style="margin-top:2rem">Handig om te lezen</h3>

@@ -1,0 +1,180 @@
+---
+import { site, telHref } from '../config';
+import { KEUZES } from '../lib/offerte-logica.js';
+const opties = (lijst: Record<string, string>) => Object.entries(lijst);
+---
+<form class="formulier" id="offerteformulier" method="post" action="/api/offerte">
+  <p class="formulier__uitleg">Velden met <strong>(verplicht)</strong> moeten ingevuld zijn. We nemen binnen één werkdag contact op en sturen daarna de offerte per mail.</p>
+  <p class="formulier__samenvatting" role="alert" tabindex="-1" hidden></p>
+
+  <div class="lokaas" aria-hidden="true">
+    <label for="o-website">Laat dit veld leeg</label>
+    <input id="o-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="bron" value="" />
+
+  <fieldset>
+    <legend>Je wagenpark</legend>
+    <div class="raster-velden">
+      <div class="veld">
+        <label for="o-aantal">Aantal wagens <span class="verplicht">(verplicht)</span></label>
+        <select id="o-aantal" name="aantal" required aria-describedby="o-aantal-fout">
+          <option value="">Maak een keuze</option>
+          {opties(KEUZES.aantal).map(([w, l]) => <option value={w}>{l}</option>)}
+        </select>
+        <p class="veld__fout" id="o-aantal-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-soort">Soort wagens</label>
+        <select id="o-soort" name="soort" aria-describedby="o-soort-fout">
+          <option value="">Maak een keuze</option>
+          {opties(KEUZES.soort).map(([w, l]) => <option value={w}>{l}</option>)}
+        </select>
+        <p class="veld__fout" id="o-soort-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-formule">Formule</label>
+        <select id="o-formule" name="formule" aria-describedby="o-formule-fout">
+          <option value="">Maak een keuze</option>
+          {opties(KEUZES.formule).map(([w, l]) => <option value={w}>{l}</option>)}
+        </select>
+        <p class="veld__fout" id="o-formule-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-ritme">Hoe vaak?</label>
+        <select id="o-ritme" name="ritme" aria-describedby="o-ritme-fout">
+          <option value="">Maak een keuze</option>
+          {opties(KEUZES.ritme).map(([w, l]) => <option value={w}>{l}</option>)}
+        </select>
+        <p class="veld__fout" id="o-ritme-fout" hidden></p>
+      </div>
+    </div>
+    <div class="veld">
+      <label for="o-gemeente">Waar staan de wagens? <span class="verplicht">(verplicht)</span></label>
+      <input id="o-gemeente" name="gemeente" type="text" required maxlength="80" placeholder="Bv. Izegem of 8870" aria-describedby="o-gemeente-fout" />
+      <p class="veld__fout" id="o-gemeente-fout" hidden></p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Je gegevens</legend>
+    <div class="raster-velden">
+      <div class="veld">
+        <label for="o-bedrijf">Bedrijf <span class="verplicht">(verplicht)</span></label>
+        <input id="o-bedrijf" name="bedrijf" type="text" autocomplete="organization" required maxlength="120" aria-describedby="o-bedrijf-fout" />
+        <p class="veld__fout" id="o-bedrijf-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-naam">Naam <span class="verplicht">(verplicht)</span></label>
+        <input id="o-naam" name="naam" type="text" autocomplete="name" required maxlength="120" aria-describedby="o-naam-fout" />
+        <p class="veld__fout" id="o-naam-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-telefoon">Telefoon <span class="verplicht">(verplicht)</span></label>
+        <input id="o-telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" required maxlength="40" aria-describedby="o-telefoon-fout" />
+        <p class="veld__fout" id="o-telefoon-fout" hidden></p>
+      </div>
+      <div class="veld">
+        <label for="o-email">E-mailadres <span class="verplicht">(verplicht)</span></label>
+        <input id="o-email" name="email" type="email" autocomplete="email" required maxlength="160" aria-describedby="o-email-fout" />
+        <p class="veld__fout" id="o-email-fout" hidden></p>
+      </div>
+    </div>
+    <div class="veld">
+      <label for="o-boodschap">Nog iets dat we moeten weten?</label>
+      <textarea id="o-boodschap" name="boodschap" rows="4" maxlength="3000" placeholder="Bv. welke dag de wagens op het terrein staan, merk en type, belettering op de wagens …"></textarea>
+    </div>
+  </fieldset>
+
+  <p class="formulier__fout" role="alert" hidden>
+    Het verzenden is niet gelukt. Probeer het over enkele minuten opnieuw{telHref && <>, of bel ons op <a href={telHref}>{site.telefoon.weergave}</a></>}.
+  </p>
+
+  <button class="knop knop--groot" type="submit">Vraag je offerte aan</button>
+  <p class="formulier__privacy">We gebruiken je gegevens alleen om je een offerte te sturen. Lees onze <a href="/privacy/">privacyverklaring</a>.</p>
+</form>
+
+<script>
+  import { FOUTMELDINGEN, controleerOfferte, leesOfferte } from '../lib/offerte-logica.js';
+
+  const form = document.getElementById('offerteformulier') as HTMLFormElement | null;
+  if (form) {
+    form.noValidate = true;
+    const bron = form.querySelector<HTMLInputElement>('input[name=bron]');
+    try { if (bron) bron.value = sessionStorage.getItem('apex-bron') || ''; } catch {}
+    const samenvatting = form.querySelector<HTMLElement>('.formulier__samenvatting')!;
+    const fout = form.querySelector<HTMLElement>('.formulier__fout')!;
+    const knop = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const tekst = knop.textContent;
+
+    const toonFouten = (fouten: string[]) => {
+      for (const naam of Object.keys(FOUTMELDINGEN)) {
+        const invoer = form.querySelector(`[name="${naam}"]`);
+        const melding = document.getElementById(`o-${naam}-fout`);
+        if (!invoer || !melding) continue;
+        const heeftFout = fouten.includes(naam);
+        invoer.setAttribute('aria-invalid', String(heeftFout));
+        melding.hidden = !heeftFout;
+        melding.textContent = heeftFout ? FOUTMELDINGEN[naam as keyof typeof FOUTMELDINGEN] : '';
+      }
+      samenvatting.hidden = fouten.length === 0;
+      samenvatting.textContent = fouten.length === 1
+        ? 'Eén veld is nog niet correct ingevuld. Kijk de melding bij dat veld na.'
+        : `${fouten.length} velden zijn nog niet correct ingevuld. Kijk de meldingen bij die velden na.`;
+      if (fouten.length) form.querySelector<HTMLElement>(`[name="${fouten[0]}"]`)?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      fout.hidden = true;
+      const fouten = controleerOfferte(leesOfferte(new FormData(form)));
+      toonFouten(fouten);
+      if (fouten.length) return;
+      knop.disabled = true;
+      knop.textContent = 'Bezig met verzenden…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) { window.location.assign('/bedrijven/bedankt/'); return; }
+        if (Array.isArray(data.fouten) && data.fouten.length) toonFouten(data.fouten);
+        else fout.hidden = false;
+      } catch {
+        fout.hidden = false;
+      }
+      knop.disabled = false;
+      knop.textContent = tekst;
+    });
+  }
+</script>
+
+<style>
+  .formulier { display: grid; gap: 1.75rem; max-width: 40rem; }
+  .formulier p { margin: 0; }
+  .formulier__uitleg { color: var(--kleur-tekst-zacht); }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  legend { font-family: var(--font-titel); font-weight: 780; letter-spacing: -0.02em; font-size: 1.35rem; color: var(--kleur-tekst); padding: 0; margin-bottom: 1rem; }
+  .raster-velden { display: grid; gap: 1.25rem; }
+  @media (min-width: 40em) { .raster-velden { grid-template-columns: 1fr 1fr; } }
+  .veld { display: flex; flex-direction: column; gap: 0.35rem; }
+  label { font-weight: 700; font-size: 0.95rem; }
+  .verplicht { font-weight: 400; color: var(--kleur-accent-2); }
+  input, select, textarea {
+    font: inherit; font-size: max(1rem, 18px); color: var(--kleur-tekst);
+    background: var(--kleur-wit); border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein);
+    padding: 0.75rem 0.9rem; min-height: 3.25rem; width: 100%;
+  }
+  ::placeholder { color: #6b665d; }
+  textarea { resize: vertical; min-height: 7rem; }
+  input:hover, select:hover, textarea:hover { border-color: var(--kleur-accent); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--kleur-focus); outline-offset: 1px; border-color: var(--kleur-accent); }
+  [aria-invalid='true'] { border-color: var(--kleur-accent-2); border-width: 2px; }
+  .veld__fout { font-weight: 600; color: var(--kleur-accent-2); }
+  .veld__fout::before { content: '⚠ '; }
+  .formulier__samenvatting, .formulier__fout { padding: 1rem 1.25rem; border-left: 4px solid var(--kleur-accent-2); background: #f6e9e7; }
+  .formulier__samenvatting:focus { outline: none; }
+  .formulier__privacy { font-size: 1rem; color: var(--kleur-tekst-zacht); }
+  .formulier .knop { justify-self: start; }
+  .formulier .knop:disabled { opacity: 0.8; cursor: wait; }
+  @media (max-width: 47.99em) { .formulier .knop { justify-self: stretch; } }
+  .lokaas { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>
