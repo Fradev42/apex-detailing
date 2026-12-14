@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, telHref } from '../../config';
+---
+<Base title="Offerteaanvraag ontvangen" description="Je offerteaanvraag voor bedrijfswagens is goed ontvangen." noindex>
+  <section class="paginakop" style="border:0">
+    <div class="wrap">
+      <span class="bovenschrift">Bedankt</span>
+      <h1>Je offerteaanvraag is goed ontvangen</h1>
+      <p class="intro">We nemen binnen één werkdag contact met je op om een proefronde af te spreken. De offerte krijg je daarna per mail.{telHref && <> Dringend? Bel <a href={telHref}>{site.telefoon.weergave}</a>.</>}</p>
+      <p><a class="knop knop--tweede" href="/bedrijven/">Terug naar de pagina voor bedrijven</a></p>
+    </div>
+  </section>
+</Base>

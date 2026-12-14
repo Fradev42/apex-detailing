@@ -6,7 +6,7 @@ import { tips } from '../data/tips';
 
 const paginas = [
   '/', '/diensten/', ...diensten.map((d) => `/diensten/${d.slug}/`), '/prijzen/',
-  '/werkgebied/', ...steden.map((s) => `/werkgebied/${s.slug}/`), '/tips/', ...tips.map((t) => `/tips/${t.slug}/`), ...(realisatiesKlaar ? ['/realisaties/'] : []), '/over-ons/', '/afspraak/', '/privacy/',
+  '/bedrijven/', '/werkgebied/', ...steden.map((s) => `/werkgebied/${s.slug}/`), '/tips/', ...tips.map((t) => `/tips/${t.slug}/`), ...(realisatiesKlaar ? ['/realisaties/'] : []), '/over-ons/', '/afspraak/', '/privacy/',
 ];
 
 export const GET: APIRoute = () => {
