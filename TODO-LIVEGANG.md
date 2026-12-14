@@ -35,7 +35,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] **Stadspagina's**: teksten nalezen. De tekst voor Roeselare zegt dat de ploeg vanuit Sint-Eloois-Winkel vertrekt. Sinds 8 december 2026 zijn er 13 stadspagina's (nieuw: Izegem, Tielt, Ieper, Torhout, Waregem, Menen, Knokke-Heist, Deinze). Izegem zegt "geen verplaatsing"; klopt dat met de echte vertrekplaats?
 - [ ] **Tips** (/tips/, `src/data/tips.ts`): zes artikels nalezen. Nieuwe artikels toevoegen kan in hetzelfde bestand.
 - [x] **Aanspreekvorm**: "je" (jonger publiek).
-- [x] **Pagina voor bedrijven** (/bedrijven/, live 14 december 2026, prijzen bevestigd door Simon): prijzen per wagen **exclusief btw** (onderhoudswas 45/55, buiten en binnen 69/79, grondige beurt 139/159, personenwagen/bestelwagen), minimum 3 wagens per ronde, maandelijks opzegbaar, proefronde, één maandfactuur. Aanpassen in `src/data/bedrijven.ts`. Offertes komen per mail binnen op MAIL_TO (zelfde Resend-instellingen, geen nieuwe variabelen). Overzicht klantgroepen en zoektermen: https://claude.ai/artifact/GbCnYcy8YtsX42W9goMogq
+- [x] **Pagina voor bedrijven** (/bedrijven/, live 14 december 2026, prijzen bevestigd door Simon): prijzen per wagen **exclusief btw** (onderhoudswas 45/55, binnen en buiten 69/79, grondige beurt 139/159, personenwagen/bestelwagen), minimum 3 wagens per ronde, maandelijks opzegbaar, proefronde, één maandfactuur. Aanpassen in `src/data/bedrijven.ts`. Offertes komen per mail binnen op MAIL_TO (zelfde Resend-instellingen, geen nieuwe variabelen). Overzicht klantgroepen en zoektermen: https://claude.ai/artifact/GbCnYcy8YtsX42W9goMogq
 - [ ] **Privacyverklaring** laten nalezen.
 
 ## 2. Inhoud aanleveren

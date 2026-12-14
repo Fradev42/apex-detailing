@@ -36,8 +36,8 @@ export const vloot = {
       ritme: 'Wekelijks, om de twee weken of maandelijks',
     },
     {
-      slug: 'buiten-binnen',
-      titel: 'Buiten en binnen',
+      slug: 'binnen-buiten',
+      titel: 'Binnen en buiten',
       kort: 'Onze populairste formule voor bedrijven: handwas plus een snelle interieurbeurt.',
       personenwagen: 69,
       bestelwagen: 79,
@@ -52,12 +52,12 @@ export const vloot = {
       personenwagen: 139,
       bestelwagen: 159,
       duur: 'ca. 3 uur per wagen',
-      inbegrepen: ['Alles van buiten en binnen', 'Zetels en tapijten shampooën en extraheren', 'Teer en vliegroest van de lak', 'Beschermlaag (sealant) op de lak', 'Korte nota per wagen met schade of slijtage die we zien'],
+      inbegrepen: ['Alles van binnen en buiten', 'Zetels en tapijten shampooën en extraheren', 'Teer en vliegroest van de lak', 'Beschermlaag (sealant) op de lak', 'Korte nota per wagen met schade of slijtage die we zien'],
       ritme: 'Per kwartaal of per halfjaar, of eenmalig',
     },
   ] satisfies Formule[],
   /** Rekenvoorbeeld op de pagina: zoveel bestelwagens, deze formule, zo vaak per maand. */
-  voorbeeld: { wagens: 6, formule: 'buiten-binnen', perMaand: 1 },
+  voorbeeld: { wagens: 6, formule: 'binnen-buiten', perMaand: 1 },
 };
 
 /** Sectoren op de pagina. Woorden die Belgen intypen ("kuisen", "camionette") staan er bewust in. */

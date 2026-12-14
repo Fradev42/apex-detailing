@@ -22,7 +22,7 @@ export const VELDEN = {
 export const KEUZES = {
   aantal: { '3-5': '3 tot 5', '6-15': '6 tot 15', '16-40': '16 tot 40', '40+': 'Meer dan 40' },
   soort: { personenwagens: 'Personenwagens', bestelwagens: 'Bestelwagens', gemengd: 'Gemengd' },
-  formule: { buitenwas: 'Onderhoudswas buiten', 'buiten-binnen': 'Buiten en binnen', grondig: 'Grondige beurt', advies: 'Weet ik nog niet, graag advies' },
+  formule: { buitenwas: 'Onderhoudswas buiten', 'binnen-buiten': 'Binnen en buiten', grondig: 'Grondige beurt', advies: 'Weet ik nog niet, graag advies' },
   ritme: { wekelijks: 'Wekelijks', tweewekelijks: 'Om de twee weken', maandelijks: 'Maandelijks', kwartaal: 'Per kwartaal', eenmalig: 'Eenmalig of proefronde' },
 };
 
