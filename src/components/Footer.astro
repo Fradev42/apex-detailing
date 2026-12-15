@@ -1,6 +1,6 @@
 ---
 import { site, telHref, mailHref, whatsappHref, whatsappKnopTekst, menu, zetelTekst, zustermerk } from '../config';
-import { diensten } from '../data/diensten';
+import { pakketten } from '../data/diensten';
 import { steden } from '../data/steden';
 const jaar = new Date().getFullYear();
 ---
@@ -32,7 +32,7 @@ const jaar = new Date().getFullYear();
       </div>
       <nav aria-label="Diensten">
         <h2 class="sitefooter__kop">Diensten</h2>
-        <ul>{diensten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}<li><a href="/bedrijven/">Voor bedrijven</a></li></ul>
+        <ul>{pakketten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}<li><a href="/diensten/#extras">Extra's: koplampen, ozon, dashcam, lakcheck</a></li><li><a href="/bedrijven/">Voor bedrijven</a></li></ul>
       </nav>
       <nav aria-label="Werkgebied">
         <h2 class="sitefooter__kop">Werkgebied</h2>

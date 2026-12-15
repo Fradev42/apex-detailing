@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Dienstkaart from '../../components/Dienstkaart.astro';
 import AfspraakBlok from '../../components/AfspraakBlok.astro';
-import { diensten } from '../../data/diensten';
+import { diensten, pakketten, extras } from '../../data/diensten';
 import { site } from '../../config';
 ---
-<Base title="Diensten: handwas, interieur, polijsten en coating" description={`Alle diensten van onze mobiele detailing in ${site.regioTekst}, met wat erin zit en hoe lang het duurt. Bij jou thuis of op het werk, vanaf € ${diensten[0].vanaf}.`}>
+<Base title="Diensten: handwas, interieur, polijsten, coating en extra's" description={`Alle diensten van onze mobiele detailing in ${site.regioTekst}, met wat erin zit en hoe lang het duurt. Bij jou thuis of op het werk, vanaf € ${diensten[0].vanaf}.`}>
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Diensten</span>
@@ -16,7 +16,12 @@ import { site } from '../../config';
   <section class="sectie">
     <div class="wrap">
       <ul class="kaarten kaarten--3">
-        {diensten.map((d) => <Dienstkaart dienst={d} kop="h2" />)}
+        {pakketten.map((d) => <Dienstkaart dienst={d} kop="h2" />)}
+      </ul>
+      <h2 id="extras" class="extras__kop">Extra's</h2>
+      <p>Koplampen polijsten, een ozonbehandeling, een dashcam inbouwen of een lakcheck voor je een tweedehandswagen koopt. Apart te boeken, of in hetzelfde bezoek als een andere beurt.</p>
+      <ul class="kaarten kaarten--4">
+        {extras.map((d) => <Dienstkaart dienst={d} kop="h3" />)}
       </ul>
       <p style="margin-top:1.5rem">Twijfel je welke beurt je wagen nodig heeft? Kies "graag advies" in het <a href="/afspraak/?dienst=advies">afspraakformulier</a> en vertel wat je ziet, dan helpen we je kiezen.</p>
     </div>

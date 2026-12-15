@@ -5,7 +5,7 @@ import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Zustermerk from '../components/Zustermerk.astro';
 import Vragen from '../components/Vragen.astro';
 import { site, prijzen, reviews, euro } from '../config';
-import { diensten } from '../data/diensten';
+import { diensten, pakketten, extras } from '../data/diensten';
 import Foto from '../components/Foto.astro';
 import { fotos } from '../data/fotos';
 import { steden } from '../data/steden';
@@ -59,7 +59,12 @@ const review = reviews[0];
       <h2 id="diensten-titel">Wat mogen we voor jouw wagen doen?</h2>
       <p class="intro">Elke beurt met de hand, met professionele producten. Je kent de prijs voor we beginnen.</p>
       <ul class="kaarten kaarten--3">
-        {diensten.map((d) => <Dienstkaart dienst={d} />)}
+        {pakketten.map((d) => <Dienstkaart dienst={d} />)}
+      </ul>
+      <h3 id="extras" class="extras__kop">Extra's</h3>
+      <p>Apart te boeken of in hetzelfde bezoek als een andere beurt.</p>
+      <ul class="kaarten kaarten--4">
+        {extras.map((d) => <Dienstkaart dienst={d} />)}
       </ul>
       <p style="margin-top:1.5rem">Prijzen voor een middelgrote personenwagen, inclusief btw. <a href="/prijzen/">Alle prijzen en toeslagen</a></p>
     </div>

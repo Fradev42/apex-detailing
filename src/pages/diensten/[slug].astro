@@ -15,7 +15,7 @@ export function getStaticPaths() {
   return diensten.map((dienst) => ({ params: { slug: dienst.slug }, props: { dienst } }));
 }
 const { dienst } = Astro.props as { dienst: Dienst };
-const andere = diensten.filter((d) => d.slug !== dienst.slug).slice(0, 3);
+const andere = diensten.filter((d) => d.slug !== dienst.slug && !!d.extra === !!dienst.extra).slice(0, 3);
 const dienstTips = tips.filter((t) => t.diensten.includes(dienst.slug)).slice(0, 3);
 const schema = [
   {
