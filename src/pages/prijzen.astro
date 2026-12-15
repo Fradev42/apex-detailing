@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Vragen from '../components/Vragen.astro';
-import { diensten } from '../data/diensten';
+import { diensten, pakketten, extras } from '../data/diensten';
 import { prijzen, euro, site, prijsbelofte, verplaatsingTekst, vraagHetTekst as vraagHet } from '../config';
 import { algemeneVragen } from '../data/vragen';
 ---
@@ -21,7 +21,7 @@ import { algemeneVragen } from '../data/vragen';
       <table class="tabel">
         <thead><tr><th scope="col">Dienst</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
         <tbody>
-          {diensten.map((d) => (
+          {pakketten.map((d) => (
             <tr data-onderdeel={`dienst:${d.slug}`}>
               <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
               <td class="duur">{d.duur}</td>
@@ -30,6 +30,20 @@ import { algemeneVragen } from '../data/vragen';
           ))}
         </tbody>
       </table>
+      <h2 id="extras" style="margin-top:2.5rem">Extra's</h2>
+      <table class="tabel">
+        <thead><tr><th scope="col">Extra</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
+        <tbody>
+          {extras.map((d) => (
+            <tr data-onderdeel={`dienst:${d.slug}`}>
+              <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
+              <td class="duur">{d.duur}</td>
+              <td class="bedrag">{euro(d.vanaf)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Bij de dashcam is de prijs voor de montage; de dashcam zelf rekenen we apart, of je geeft je eigen toestel mee.</p>
       <p>Werk op maat of iets dat niet in de lijst staat? {vraagHet}, dan spreken we vooraf een prijs af.</p>
     </div>
   </section>

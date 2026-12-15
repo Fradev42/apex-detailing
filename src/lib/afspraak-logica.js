@@ -12,6 +12,10 @@ export const DIENSTEN = {
   polijsten: 'Polijsten en lakcorrectie',
   'keramische-coating': 'Keramische coating',
   'leasewagen-inleveren': 'Leasewagen inleverklaar',
+  'koplampen-polijsten': 'Koplampen polijsten',
+  'ozonbehandeling-auto': 'Ozonbehandeling',
+  'dashcam-inbouwen': 'Dashcam inbouwen',
+  'tweedehands-auto-checken': 'Lakcheck tweedehandswagen',
   advies: 'Ik weet het nog niet, graag advies',
 };
 

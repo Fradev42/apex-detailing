@@ -4,7 +4,7 @@ import AfspraakBlok from '../../components/AfspraakBlok.astro';
 import Dienstkaart from '../../components/Dienstkaart.astro';
 import Zustermerk from '../../components/Zustermerk.astro';
 import { steden, type Stad } from '../../data/steden';
-import { diensten } from '../../data/diensten';
+import { diensten, pakketten, extras } from '../../data/diensten';
 import { site } from '../../config';
 import Vragen from '../../components/Vragen.astro';
 import { tips } from '../../data/tips';
@@ -55,7 +55,8 @@ kruimelpad([['Werkgebied', '/werkgebied/'], [stad.naam, `/werkgebied/${stad.slug
   <section class={stad.tekst ? 'sectie sectie--vlak' : 'sectie'}>
     <div class="wrap">
       <h2>Onze diensten in {stad.naam}</h2>
-      <ul class="kaarten kaarten--3">{diensten.map((d) => <Dienstkaart dienst={d} />)}</ul>
+      <ul class="kaarten kaarten--3">{pakketten.map((d) => <Dienstkaart dienst={d} />)}</ul>
+      <p style="margin-top:1.5rem">Ook in {stad.naam}: {extras.map((d, i) => <>{i > 0 && (i === extras.length - 1 ? ' en ' : ', ')}<a href={`/diensten/${d.slug}/`} data-onderdeel={`dienst:${d.slug}`}>{d.titel.toLowerCase()}</a></>)}.</p>
     </div>
   </section>
 

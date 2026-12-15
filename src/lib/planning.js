@@ -40,6 +40,11 @@ export const DUUR = {
   polijsten: 480,
   'keramische-coating': 720,
   'leasewagen-inleveren': 300,
+  // Extra's (14 december 2026).
+  'koplampen-polijsten': 60,
+  'ozonbehandeling-auto': 60,
+  'dashcam-inbouwen': 90,
+  'tweedehands-auto-checken': 60,
 };
 
 /** Langer werk voor grotere wagens. */

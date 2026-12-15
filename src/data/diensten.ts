@@ -17,6 +17,8 @@ export interface Dienst {
   inbegrepen: string[];
   voorWie: string[];
   vragen: { vraag: string; antwoord: string }[];
+  /** Kleinere dienst die we apart tonen onder "Extra's" (koplampen, ozon, dashcam, lakcheck). */
+  extra?: boolean;
 }
 
 export const diensten: Dienst[] = [
@@ -157,6 +159,114 @@ export const diensten: Dienst[] = [
       { vraag: 'Herstellen jullie ook deuken of steenslag?', antwoord: 'Nee, dat doen we niet zelf. We zeggen je wel wat we zien, zodat je het tijdig kunt laten herstellen.' },
     ],
   },
+  // Extra's (14 december 2026, Simon): kleinere diensten met weinig investering, apart getoond onder "Extra's".
+  // Zoektermen uit Google-autocomplete (nl, BE) op 14 december 2026; zie de PR voor het onderzoek.
+  {
+    slug: 'koplampen-polijsten',
+    extra: true,
+    titel: 'Koplampen polijsten',
+    seoTitel: 'Koplampen laten polijsten aan huis',
+    beschrijving: 'Doffe, gele koplampen weer helder bij jou thuis: schuren, polijsten en een UV-coating tegen nieuwe vergeling. West- en Oost-Vlaanderen, vanaf € 79 per paar.',
+    kort: 'Doffe, gele koplampen weer helder, met een UV-coating die ze zo houdt.',
+    vanaf: 79,
+    duur: '45 minuten tot 1 uur',
+    intro: 'Doffe, gele koplampen maken een wagen ouder dan hij is en geven \'s avonds merkbaar minder licht. De oorzaak is de beschermlaag van het kunststof, die verweert door zon, strooizout en wasstraten. Wij schuren die laag weg, polijsten de koplampen weer helder en zetten er een nieuwe UV-coating op. Bij jou thuis, in ongeveer een uur.',
+    inbegrepen: [
+      'Rond de koplampen afplakken, zodat lak en rubbers veilig zijn',
+      'De verweerde laag nat wegschuren, van grof naar fijn',
+      'Machinaal polijsten tot de koplampen weer helder zijn',
+      'UV-coating tegen nieuwe vergeling',
+      'Foto voor en na, zodat je het verschil ziet',
+    ],
+    voorWie: ['Wagens van een jaar of vijf en ouder met gele of doffe koplampen', 'Voor de verkoop: een goedkope manier om je wagen jonger te laten ogen', 'Wie \'s avonds slecht ziet met de lichten aan'],
+    vragen: [
+      { vraag: 'Wat kost koplampen polijsten?', antwoord: 'Vanaf € 79 voor twee koplampen, inclusief UV-coating en btw. Combineer je het met een andere beurt, dan komen we in één keer langs.' },
+      { vraag: 'Werkt koplampen polijsten met tandpasta of WD-40?', antwoord: 'Even. Tandpasta schuurt een beetje van de doffe laag weg, maar laat het kunststof onbeschermd achter, zodat het binnen enkele maanden opnieuw vergeelt. Wij zetten na het polijsten een UV-coating, zodat het resultaat veel langer blijft.' },
+      { vraag: 'Krijgen jullie elke koplamp weer helder?', antwoord: 'De buitenkant bijna altijd. Zit er vocht of vuil aan de binnenkant van de koplamp, dan kunnen we daar niet bij. Dat zien we vooraf en dan zeggen we het je eerlijk.' },
+    ],
+  },
+  {
+    slug: 'ozonbehandeling-auto',
+    extra: true,
+    titel: 'Ozonbehandeling',
+    seoTitel: 'Ozonbehandeling auto: rookgeur verwijderen',
+    beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 59.',
+    kort: 'Rook-, dieren- of muffe geur echt weg, niet overgeparfumeerd.',
+    vanaf: 59,
+    duur: 'ongeveer 1 uur, verluchten inbegrepen',
+    intro: 'Een luchtverfrisser verbergt een geur, ozon pakt ze aan. Ozon dringt door in de bekleding, de hemel en de luchtkanalen en breekt de geurdeeltjes daar af. Na de behandeling verluchten we de wagen tot er geen ozon meer in hangt. Het werkt het best na een grondige interieurreiniging: waar het vuil blijft zitten, komt de geur terug.',
+    inbegrepen: [
+      'Nakijken waar de geur vandaan komt',
+      'Ozonbehandeling met de ventilatie op circulatie, zodat ook de luchtkanalen meedoen',
+      'Niemand in de wagen tijdens de behandeling, ook geen dieren',
+      'Grondig verluchten tot er geen ozon meer in hangt',
+      'Advies als de geur een oorzaak heeft die ozon niet oplost, zoals vocht of een oude interieurfilter',
+    ],
+    voorWie: ['Een tweedehandswagen van een roker', 'Wagens met honden- of dierengeur', 'Een muffe geur na een lek of natte matten', 'Na een interieurreiniging, voor een volledig fris resultaat'],
+    vragen: [
+      { vraag: 'Is een ozonbehandeling in de auto gevaarlijk?', antwoord: 'Ozon is schadelijk om in te ademen. Daarom zit er tijdens de behandeling niemand in de wagen, en verluchten we hem grondig voor je instapt. Daarna is de ozon weg en rij je gewoon verder.' },
+      { vraag: 'Kan ik een ozonbehandeling zelf doen?', antwoord: 'Je kan een ozonapparaat kopen of huren, maar de juiste tijd hangt af van de wagen en de geur. Te kort helpt niet, te lang is niet goed voor rubber en kunststof. Wij kennen de juiste instelling en verluchten goed na.' },
+      { vraag: 'Wat kost een ozonbehandeling voor de auto?', antwoord: 'Vanaf € 59, inclusief btw. Bij een sterke rookgeur raden we er een interieurreiniging bij aan, want de geur zit vooral in het vuil in de stof. Dan doen we beide in één bezoek.' },
+      { vraag: 'Is de geur in één keer weg?', antwoord: 'Meestal wel. In een wagen waarin jaren gerookt is, kan een tweede behandeling nodig zijn. Dat zeggen we je eerlijk na de eerste.' },
+    ],
+  },
+  {
+    slug: 'dashcam-inbouwen',
+    extra: true,
+    titel: 'Dashcam inbouwen',
+    seoTitel: 'Dashcam laten inbouwen aan huis',
+    beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 79.',
+    kort: 'Kabels onzichtbaar weggewerkt en vast aangesloten, met parkeerbewaking.',
+    vanaf: 79,
+    duur: '1 tot 1,5 uur',
+    intro: 'Een dashcam met een kabel naar de sigarettenaansteker hangt los en filmt niet als je wagen geparkeerd staat. Wij bouwen hem vast in: de kabel loopt onzichtbaar langs de hemel en de stijl naar de zekeringkast. Zo start hij vanzelf met de wagen en bewaakt hij ook als je geparkeerd staat, zonder je accu leeg te trekken.',
+    inbegrepen: [
+      'Plaats kiezen achter de binnenspiegel, buiten je zicht en binnen het bereik van de ruitenwissers',
+      'Kabels wegwerken langs de hemel en de stijl, zonder iets te beschadigen',
+      'Vaste aansluiting op de zekeringkast met een hardwire-kit',
+      'Parkeerbewaking instellen, met beveiliging tegen een lege accu',
+      'Alles testen en uitleggen hoe je de beelden terugvindt',
+      'Achtercamera mee aansluiten als je dashcam er een heeft (kleine meerprijs)',
+    ],
+    voorWie: ['Wie bewijs wil bij een ongeval of aanrijding', 'Wagens die op straat of op een publieke parking staan', 'Wie al een dashcam kocht maar de kabels niet zelf wil wegwerken', 'Bedrijfswagens en taxi\'s'],
+    vragen: [
+      { vraag: 'Wat kost een dashcam laten inbouwen?', antwoord: 'De montage kost vanaf € 79, inclusief btw. De dashcam zelf zit er niet in. Heb je er al een, dan bouwen we die in. Heb je er nog geen, dan raden we je vooraf een goed model aan of brengen we er een mee, aan een prijs die we vooraf afspreken. Heeft je dashcam geen hardwire-kit, dan brengen we de juiste mee (meestal € 20 à € 30).' },
+      { vraag: 'Mag een dashcam in België?', antwoord: 'Ja, voor eigen gebruik, bijvoorbeeld als bewijs bij een ongeval. De beelden vallen wel onder de privacyregels: bewaar ze niet langer dan nodig en zet ze niet online met herkenbare personen of nummerplaten. Een sticker op de wagen is niet verplicht.' },
+      { vraag: 'Trekt de parkeerbewaking mijn accu leeg?', antwoord: 'Nee. De hardwire-kit zet de dashcam uit als de accuspanning te laag wordt, zodat je wagen altijd start.' },
+      { vraag: 'Kan dat in elke wagen?', antwoord: 'Bijna altijd. Zit er achter de binnenspiegel al een camera of sensor van de wagen, dan zoeken we een plek die die niet stoort. Geef bij het boeken merk en model op, dan kijken we het vooraf na.' },
+    ],
+  },
+  {
+    slug: 'tweedehands-auto-checken',
+    extra: true,
+    titel: 'Lakcheck tweedehandswagen',
+    seoTitel: 'Tweedehands auto laten checken: lakdikte meten',
+    beschrijving: 'Een tweedehandswagen op het oog? Wij meten de lakdikte van elk paneel, zoeken sporen van schadeherstel en lezen foutcodes uit. Ter plaatse, vanaf € 79.',
+    kort: 'Elk paneel gemeten: weet vóór je koopt of de wagen overgespoten of hersteld is.',
+    vanaf: 79,
+    duur: 'ongeveer 1 uur',
+    intro: 'Een glanzende advertentie zegt weinig over het verleden van een wagen. Met een lakdiktemeter meten we elk paneel: is de lak ergens dikker, dan is dat deel overgespoten of hersteld, vaak na een aanrijding. We komen naar de wagen, bij jou of bij de verkoper, en je krijgt een kort verslag met foto\'s. Zo weet je waar je aan toe bent voor je de prijs afspreekt.',
+    inbegrepen: [
+      'Lakdikte meten op elk paneel, ook dorpels, stijlen en dak',
+      'Zoeken naar kleurverschil, ongelijke spleten, overspuitranden en vervangen ruiten',
+      'Banden (profiel en ouderdom), velgen en lichten nakijken',
+      'Foutcodes uitlezen via de diagnosestekker',
+      'Staat van het interieur: slijtage, geur en vocht',
+      'Kort verslag met metingen en foto\'s, dezelfde dag',
+    ],
+    voorWie: ['Wie een occasie koopt bij een particulier', 'Een tweedehandswagen bij een handelaar, voor je tekent', 'Een leasewagen die je overneemt'],
+    vragen: [
+      { vraag: 'Is dit een aankoopkeuring?', antwoord: 'Nee. We controleren carrosserie, lak, banden en interieur en lezen de foutcodes uit, maar we testen motor, remmen en ophanging niet op een brug. Een volledige technische aankoopkeuring doe je in een keuringscentrum of garage. Onze lakcheck is sneller, goedkoper en komt naar de wagen toe.' },
+      { vraag: 'Wat kost het om een tweedehands auto te laten checken?', antwoord: 'Vanaf € 79, inclusief btw. Staat de wagen verder weg, dan geldt de gewone verplaatsingsregel van onze prijzenpagina.' },
+      { vraag: 'Kunnen jullie bij de verkoper langsgaan?', antwoord: 'Ja, als de verkoper akkoord gaat. Spreek een moment af en geef het adres van de wagen op bij het boeken. Je mag erbij zijn, maar het hoeft niet: je krijgt het verslag met foto\'s.' },
+      { vraag: 'Wat betekent een dikkere lak?', antwoord: 'Fabriekslak is meestal ongeveer 80 tot 180 micron dik. Ligt een paneel duidelijk hoger, dan is het overgespoten. Vanaf ongeveer 300 micron zit er vaak plamuur onder, een teken van schadeherstel. Een overgespoten deel is niet altijd erg, maar je wil het weten voor je de prijs afspreekt.' },
+    ],
+  },
 ];
+
+/** De zes hoofdbeurten (zonder extra's). */
+export const pakketten = diensten.filter((d) => !d.extra);
+/** Kleinere extra diensten. */
+export const extras = diensten.filter((d) => d.extra);
 
 export const vindDienst = (slug: string) => diensten.find((d) => d.slug === slug);

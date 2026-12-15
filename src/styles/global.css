@@ -494,3 +494,7 @@ strong { font-weight: 700; }
 
 /* Knoppen van gelijke breedte (bv. 404-pagina). */
 .knoppen--gelijk > .knop { flex: 1 1 12rem; max-width: 17rem; }
+
+/* Extra's: kleinere diensten in een rij van vier. */
+@media (min-width: 64em) { .kaarten--4 { grid-template-columns: repeat(4, 1fr); } }
+.extras__kop { margin-top: 3rem; }
