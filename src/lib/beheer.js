@@ -8,6 +8,7 @@ import { dienstNaam } from './boekingen.js';
 import { ONDERDELEN } from './onderdelen.js';
 import { HERKOMST } from './afspraak-logica.js';
 import { SOORTEN } from './kliks.js';
+import { isCcDienst } from './merken.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -68,7 +69,7 @@ const melding = (m) => (MELDINGEN[m] ? `<p class="melding${m === 'conflict' || m
 const SOORTLABEL = { buiten: 'na 18 u', deel: 'deel', blokkering: 'geblokkeerd' };
 
 function blokKaart(r, { compact = false } = {}) {
-  const klasse = `blok blok--${r.soort}${r.afgewerkt ? ' blok--klaar' : ''}`;
+  const klasse = `blok blok--${r.soort}${isCcDienst(r.dienst) ? ' blok--cc' : ''}${r.afgewerkt ? ' blok--klaar' : ''}`;
   if (r.soort === 'blokkering') {
     return `<a class="${klasse}" href="/beheer/?boeking=${esc(r.groep)}"><b>${uur(r.start)}–${uur(r.eind)}</b><span>Geblokkeerd${r.boodschap ? `: ${esc(r.boodschap)}` : ''}</span></a>`;
   }
@@ -203,7 +204,7 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
       </dl>
       <div class="knoppen">
         <a class="knop" href="tel:${esc(r.telefoon)}">Bellen</a>
-        ${r.email ? `<a class="knop knop--tweede" href="mailto:${esc(r.email)}?subject=${encodeURIComponent(`Je afspraak bij APEX Detailing`)}">Mailen</a>` : ''}
+        ${r.email ? `<a class="knop knop--tweede" href="mailto:${esc(r.email)}?subject=${encodeURIComponent(isCcDienst(r.dienst) ? 'Uw kennismaking met APEX Collection Care' : 'Je afspraak bij APEX Detailing')}">Mailen</a>` : ''}
         <a class="knop knop--tweede" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(r.gemeente || '')}" target="_blank" rel="noopener">Route</a>
       </div>
     </section>`;

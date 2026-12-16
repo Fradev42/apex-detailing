@@ -5,6 +5,7 @@
  */
 import { blokkenVanGroep, klantIcs } from '../../src/lib/boekingen.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
+import { isCcDienst } from '../../src/lib/merken.js';
 
 export async function onRequestGet({ request, env }) {
   const id = new URL(request.url).searchParams.get('id') || '';
@@ -14,7 +15,7 @@ export async function onRequestGet({ request, env }) {
   return new Response(klantIcs(id, blokken[0].dienst, blokken[0].gemeente, blokken), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="afspraak-apex-detailing.ics"',
+      'Content-Disposition': `inline; filename="${isCcDienst(blokken[0].dienst) ? 'kennismaking-apex-collection-care' : 'afspraak-apex-detailing'}.ics"`,
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex',
     },

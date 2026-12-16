@@ -90,6 +90,9 @@ summary.knop::-webkit-details-marker { display: none; }
 .blok--buiten { border-left-color: var(--bordeaux); background: #f7ecea; }
 .blok--buiten:hover { background: #f0dedb; }
 .blok--deel { border-left-style: dashed; }
+/* Kennismaking van APEX Collection Care (zelfde agenda, ander merk). */
+.blok--cc { border-left-color: #8a6d3b; background: #f6f0e4; }
+.blok--cc:hover { background: #efe5d2; }
 .blok--blokkering { background: repeating-linear-gradient(135deg, var(--vlak) 0 8px, #e4e2da 8px 16px); border-left-color: var(--lijn-sterk); color: var(--zacht); }
 .blok--blokkering b { color: var(--zacht); }
 .blok--klaar { opacity: 0.6; }

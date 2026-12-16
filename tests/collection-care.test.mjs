@@ -1,0 +1,68 @@
+// Test van de kennismakingen van APEX Collection Care in de gedeelde agenda: npm test
+import assert from 'node:assert/strict';
+import {
+  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailNaarKlant, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender,
+} from '../src/lib/collection-care.js';
+import { dienstNaam, klantIcs } from '../src/lib/boekingen.js';
+
+const ma = '2027-01-04'; // maandag
+
+// Lege dag: kennismaking aan huis (90 min) vanaf 9:00, laatste start 16:30.
+let s = ccOpties(ma, 'cc-thuis', []);
+assert.equal(s[0], 540, 'pas vanaf 9 uur');
+assert.equal(s.at(-1), 990, '16:30 + 90 min = 18:00');
+assert.equal(ccOpties(ma, 'cc-telefoon', []).at(-1), 1020, 'telefoon: laatste start 17:00 (kortste blok van een uur)');
+assert.deepEqual(ccOpties('2027-01-09', 'cc-thuis', []), [], 'zaterdag');
+
+// Een detailingbeurt van 9:00 tot 13:00 houdt (met 30 min buffer) de ochtend bezet tot 13:30.
+s = ccOpties(ma, 'cc-thuis', [{ datum: ma, start: 540, eind: 780 }]);
+assert.equal(s[0], 810, 'eerste start na beurt + buffer');
+assert.ok(!s.includes(600));
+// Een beurt van 8:00 tot 18:00: niets meer vrij.
+assert.deepEqual(ccOpties(ma, 'cc-thuis', [{ datum: ma, start: 480, eind: 1080 }]), []);
+
+// Formulier.
+const goed = { soort: 'thuis', naam: 'Marc V.', telefoon: '0470 12 34 56', email: 'marc@voorbeeld.be', gemeente: 'Sint-Martens-Latem', aantal: '2-5', wagens: 'Jaguar E-Type, Porsche 964', interesse: ['verzorging', 'onzin', 'transport'], boodschap: 'Graag\r\nin de voormiddag', herkomst: 'google', bron: 'google | /gids/oldtimerkeuring/' };
+let { g, fouten } = leesCcAanvraag(goed);
+assert.deepEqual(fouten, []);
+assert.equal(g.dienst, 'cc-thuis');
+assert.equal(g.wagen, '2 tot 5 wagens · Jaguar E-Type, Porsche 964');
+assert.equal(g.boodschap, 'Interesse: Verzorging en rijklaar houden, Transport\n\nGraag\nin de voormiddag');
+assert.equal(g.bron, 'collection-care | google | /gids/oldtimerkeuring/');
+({ fouten } = leesCcAanvraag({ ...goed, soort: 'x', email: '', telefoon: '12', aantal: '3', naam: ' ' }));
+assert.deepEqual(fouten.sort(), ['aantal', 'email', 'naam', 'soort', 'telefoon']);
+({ g } = leesCcAanvraag({ ...goed, herkomst: 'collection-care', website: 'spam' }));
+assert.equal(g.herkomst, '');
+assert.equal(g._lokaas, 'spam');
+
+// CORS.
+assert.ok(toegelatenHerkomst('https://www.apexcollectioncare.be'));
+assert.ok(toegelatenHerkomst('https://claude-project-thread-o9j275.apex-classic-car-care.pages.dev'));
+assert.ok(!toegelatenHerkomst('https://apex-classic-car-care.pages.dev.boos.be'));
+assert.ok(!toegelatenHerkomst('https://apexdetailing.be'));
+assert.ok(!toegelatenHerkomst(null));
+assert.ok(toegelatenHerkomst('http://localhost:8790', { CC_TEST_HERKOMST: 'http://localhost:8790' }));
+
+// Namen, mails en agenda.
+assert.equal(dienstNaam('cc-thuis'), 'Collection Care: kennismaking bij u thuis');
+assert.equal(ccAfzender(), 'APEX Collection Care <afspraken@send.apexdetailing.be>');
+({ g } = leesCcAanvraag(goed));
+const blokken = [{ datum: ma, start: 600, eind: 690, soort: 'normaal' }];
+const agenda = ccAgenda('11111111-2222-3333-4444-555555555555', g, blokken, 'https://apexdetailing.be');
+assert.equal(agenda.ics, 'https://apexdetailing.be/api/mijn-afspraak?id=11111111-2222-3333-4444-555555555555');
+assert.ok(agenda.google.includes('APEX+Collection+Care'));
+const klant = ccMailNaarKlant(g, blokken, agenda);
+assert.equal(klant.onderwerp, 'Uw kennismaking met APEX Collection Care: maandag 4 januari om 10:00');
+assert.ok(klant.html.includes('COLLECTION CARE') && !klant.html.includes('>DETAILING<'));
+assert.ok(!/\bje\b|\bjouw\b/i.test(klant.tekst), 'aanspreekvorm u');
+assert.ok(klant.tekst.includes('Sint-Martens-Latem'));
+const tel = ccMailNaarKlant({ ...g, dienst: 'cc-telefoon' }, blokken, agenda);
+assert.ok(tel.tekst.includes('Wij bellen u') && !tel.tekst.includes('Waar:'));
+assert.ok(ccMailNaarTeam(g, blokken).tekst.includes('Jaguar E-Type'));
+assert.ok(ccMailGeannuleerd(g, blokken).tekst.includes('https://www.apexcollectioncare.be/afspraak/'));
+assert.ok(ccMailVerplaatst(g, blokken, agenda).onderwerp.includes('verplaatst'));
+const ics = klantIcs('11111111-2222-3333-4444-555555555555', 'cc-thuis', 'Latem', blokken);
+assert.ok(ics.includes('X-WR-CALNAME:APEX Collection Care') && ics.includes('SUMMARY:APEX Collection Care: kennismaking bij u thuis'));
+assert.ok(klantIcs('x', 'polijsten', 'Gent', blokken).includes('X-WR-CALNAME:APEX Detailing'), 'Detailing ongewijzigd');
+
+console.log('collection-care: alles ok');
