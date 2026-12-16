@@ -28,7 +28,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [x] **Telefoon en WhatsApp**: 0495 81 60 07, hetzelfde nummer als op het visitekaartje en het enige nummer op de site (9 december 2026). Staat in `src/config.ts`; ook de mails en foutmeldingen nemen het daar over. E-mail is nog leeg.
 - [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden en toeslagen. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
-- [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel (bevestigd door Simon, 8 december 2026), `site.vertrekpunt` in `src/config.ts`.
+- [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel, Kapelstraat 38 (bevestigd door Simon, 8 december 2026; straat 16 december 2026), `site.vertrekpunt` in `src/config.ts`.
 - [x] **Contact**: de teksten zeggen nu "mail naar info@apexdetailing.be of stuur een WhatsApp of bel naar 0495 81 60 07" (10 december 2026).
 - [x] **Betaalmiddelen**: overschrijving en Payconiq, geen kaart (Simon, 10 december 2026; vraag "Hoe betaal ik?").
 - [x] **Water en stroom**: de ploeg brengt eigen water en stroom mee (Simon, 10 december 2026). De vraag naar kraan en stopcontact is uit de planner gehaald; de teksten zeggen dat we het zelf meebrengen.
