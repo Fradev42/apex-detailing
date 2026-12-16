@@ -83,3 +83,10 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 - [ ] 🔑 **Vermeldingen en links**: link vanaf www.apexcollectioncare.be, vermeldingen in lokale gidsen (Gouden Gids, ondernemersverenigingen in Roeselare), samenwerkingen met garages of leasebedrijven. Overal dezelfde naam en hetzelfde werkgebied gebruiken.
 - [ ] 🔑 Instagram en TikTok aanmaken; links in `site.profielen`.
 - [ ] 🤖 **Snelheid en techniek**: Astro is al snel. Blijft zo zolang elke nieuwe foto gecomprimeerd wordt (WebP/AVIF, max. ± 200 kB). Na de livegang één keer meten met PageSpeed Insights.
+
+## Kennismakingen van APEX Collection Care in deze agenda (16 december 2026)
+
+- www.apexcollectioncare.be/afspraak/ plant kennismakingen via `/api/cc/beschikbaarheid` en `/api/cc/boeken` in dezelfde D1-agenda. Ze staan bruin in /beheer/ en heten "Collection Care: …". Verplaatsen en annuleren werkt zoals gewoonlijk; de klant krijgt dan een mail in Collection Care-stijl.
+- Instellingen staan in `src/lib/merken.js` (duur, vanaf 9 uur, toegelaten websites). Geen nieuwe Cloudflare-variabelen nodig.
+- [ ] 🔑 Duur van een kennismaking nakijken (nu 90 min aan huis, 30 min telefonisch).
+- Turnstile (als u het ooit aanzet) geldt niet voor deze kennismakingen; de limieten per bezoeker en per telefoonnummer wel.
