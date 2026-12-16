@@ -33,8 +33,10 @@ export const site = {
   /** Zelfde onderneming als APEX Collection Care. */
   juridischeNaam: 'Frades BV',
   btwNummer: 'BE 1022.876.282',
-  rpr: 'RPR Gent, afdeling Gent',
-  adres: { straat: 'Eedstraat 42A', postcode: '9052', gemeente: 'Zwijnaarde', land: 'België', landCode: 'BE' },
+  /** Ondernemingsrechtbank van de maatschappelijke zetel: Ledegem valt onder Gent, afdeling Kortrijk. */
+  rpr: 'RPR Gent, afdeling Kortrijk',
+  /** Maatschappelijke zetel (adreswijziging doorgegeven door Simon, 16 december 2026). */
+  adres: { straat: 'Kapelstraat 38', postcode: '8880', gemeente: 'Sint-Eloois-Winkel', land: 'België', landCode: 'BE' },
 
   /** Instagram, TikTok, Google Bedrijfsprofiel ... zodra ze bestaan (voor schema.org sameAs en de footer). */
   profielen: [] as { naam: string; url: string }[],
@@ -43,7 +45,7 @@ export const site = {
   regio: ['West-Vlaanderen', 'Oost-Vlaanderen'],
   regioTekst: 'West-Vlaanderen en het Gentse',
 
-  /** Van waar we vertrekken: de gratis verplaatsingszone (prijzen.gratisKm) wordt hiervan gemeten (Simon, 8 december 2026). */
+  /** Van waar we vertrekken: de gratis verplaatsingszone (prijzen.gratisKm) wordt hiervan gemeten (Simon, 8 december 2026), concreet vanaf Kapelstraat 38 (de zetel sinds 16 december 2026). */
   vertrekpunt: 'Sint-Eloois-Winkel (Ledegem)',
 
   /** Gewone werkuren (bevestigd door Simon, 8 december 2026). Daarbuiten kan het, aan het tarief voor buiten de werkuren (zie prijzen). */
