@@ -11,6 +11,8 @@ import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina, 
 import { klikOverzicht } from '../../src/lib/kliks.js';
 import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
 import { geheimGelijk } from '../../src/lib/veilig.js';
+import { isCcDienst, ccMailVerplaatst, ccMailGeannuleerd, ccAgenda, ccAfzender } from '../../src/lib/collection-care.js';
+import { COLLECTION_CARE } from '../../src/lib/merken.js';
 
 async function toegestaan(request, env) {
   if (!env.BEHEER_WACHTWOORD) return false;
@@ -47,7 +49,14 @@ async function mailKlant(env, request, groep, soort, blokken, klant) {
   const basis = new URL(request.url).origin;
   const naam = 'APEX Detailing';
   try {
-    if (soort === 'verplaatst') {
+    if (isCcDienst(klant.dienst)) {
+      // Kennismaking van Collection Care: mail in hun stijl en aanspreekvorm, antwoorden gaan naar hun adres.
+      const m = soort === 'verplaatst' ? ccMailVerplaatst(klant, blokken, ccAgenda(groep, klant, blokken, basis)) : ccMailGeannuleerd(klant, blokken);
+      await stuurMail(env, {
+        from: ccAfzender(), to: [klant.email], subject: m.onderwerp, text: m.tekst, html: m.html, reply_to: COLLECTION_CARE.email,
+        ...(soort === 'verplaatst' ? { attachments: [{ filename: 'kennismaking.ics', content: base64(klantIcs(groep, klant.dienst, klant.gemeente, blokken)) }] } : {}),
+      });
+    } else if (soort === 'verplaatst') {
       const m = mailVerplaatst(klant, blokken, { naam, basis, id: groep });
       await stuurMail(env, { to: [klant.email], subject: m.onderwerp, text: m.tekst, html: m.html, reply_to: env.MAIL_TO,
         attachments: [{ filename: 'afspraak.ics', content: base64(klantIcs(groep, klant.dienst, klant.gemeente, blokken)) }] });
