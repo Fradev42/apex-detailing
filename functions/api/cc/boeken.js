@@ -5,7 +5,7 @@
  * Enkel vanaf de Collection Care-site (Origin-controle + CORS). Zelfde limieten tegen nep-boekingen als
  * de planner van Detailing (src/lib/beveiliging.js). Turnstile geldt hier niet: dat is aan een domein gebonden.
  *
- * Velden: soort ('thuis' | 'telefoon'), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
+ * Velden: soort ('thuis' | 'video', en 'telefoon' voor een oude versie van de site), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
  * wagens, stalling, toegang (enkel aan huis), interesse (lijst), boodschap, herkomst, bron, website (lokaasveld).
  */
 import { boekbareDagen, vandaagInBelgie, plusDagen } from '../../../src/lib/planning.js';
@@ -14,7 +14,7 @@ import { stuurMail, mailIngesteld } from '../../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, LIMIETEN } from '../../../src/lib/beveiliging.js';
 import { COLLECTION_CARE as CC } from '../../../src/lib/merken.js';
 import {
-  leesCcAanvraag, isSpam, ccMinuten, ccOpties, CC_PLANNING, toegelatenHerkomst, corsKoppen,
+  leesCcAanvraag, isSpam, ccMinuten, ccOpties, toegelatenHerkomst, corsKoppen,
   ccMailNaarTeam, ccMailAanvraag, ccAfzender,
 } from '../../../src/lib/collection-care.js';
 
@@ -45,12 +45,12 @@ export async function onRequestPost({ request, env }) {
   if (await komendePerTelefoon(env.DB, g.telefoon, vandaagInBelgie()) >= LIMIETEN.perTelefoon) {
     return json({ ok: false, fout: 'te-veel-op-nummer' }, 429);
   }
-  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 1));
+  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 1), { dienst: g.dienst });
   if (!ccOpties(datum, g.dienst, bezet).includes(start)) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
   const blokken = [{ datum, start, eind: start + ccMinuten(g.dienst), soort: 'normaal' }];
 
   const groep = await slaBoekingOp(env.DB, g, blokken);
-  if (await heeftOverlap(env.DB, groep, CC_PLANNING.buffer)) {
+  if (await heeftOverlap(env.DB, groep)) {
     await verwijderGroep(env.DB, groep);
     return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
   }

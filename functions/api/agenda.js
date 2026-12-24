@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
     voorlopig: r.status === 'aangevraagd',
     titel: (r.status === 'aangevraagd' ? 'TE BEVESTIGEN: ' : '') + (r.soort === 'blokkering' ? `Geblokkeerd${r.boodschap ? `: ${r.boodschap}` : ''}` : `${dienstNaam(r.dienst)}: ${r.naam}${r.soort === 'buiten' ? ' (na 18 u)' : ''}`),
     plaats: r.gemeente || '',
-    omschrijving: r.soort === 'blokkering' ? '' : [`Tel: ${r.telefoon}`, r.email && `Mail: ${r.email}`, r.wagen && `Wagen: ${r.wagen} (${r.formaat || '-'})`, r.water_stroom && `Water/stroom: ${r.water_stroom}`, r.details, r.boodschap].filter(Boolean).join('\n'),
+    omschrijving: r.soort === 'blokkering' ? '' : [r.telefoon && `Tel: ${r.telefoon}`, r.email && `Mail: ${r.email}`, r.wagen && `Wagen: ${r.wagen} (${r.formaat || '-'})`, r.water_stroom && `Water/stroom: ${r.water_stroom}`, r.details, r.boodschap].filter(Boolean).join('\n'),
   })), 'APEX Detailing planning');
   return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

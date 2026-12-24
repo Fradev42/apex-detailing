@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
   const dagen = boekbareDagen(vandaagInBelgie());
   const laatste = plusDagen(dagen.at(-1), 10); // ruimte voor opgesplitste beurten
-  const bezet = await bezetteBlokken(env.DB, dagen[0], laatste);
+  const bezet = await bezetteBlokken(env.DB, dagen[0], laatste, { dienst: url.searchParams.get('dienst') });
 
   const datum = url.searchParams.get('datum');
   if (datum) {

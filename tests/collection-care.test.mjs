@@ -1,8 +1,10 @@
 // Test van de kennismakingen van APEX Collection Care in de gedeelde agenda: npm test
 import assert from 'node:assert/strict';
 import {
-  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender,
+  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender, leesCcBezoek, leesVideolink,
 } from '../src/lib/collection-care.js';
+import { volleMomenten, isVrij } from '../src/lib/bezetting.js';
+import { mogelijkheden } from '../src/lib/planning.js';
 import { dienstNaam, klantIcs } from '../src/lib/boekingen.js';
 
 const ma = '2027-01-04'; // maandag
@@ -76,5 +78,53 @@ assert.equal(g.details, 'Waar staan de wagens: In een externe stalling\nToegang 
 ({ g, fouten } = leesCcAanvraag({ ...goed, soort: 'telefoon', aantal: '', stalling: 'extern' }));
 assert.deepEqual(fouten, []);
 assert.equal(g.details + g.wagen, '');
+
+// Bezoek dat het team zelf inplant.
+const bezoek = { naam: 'Marc V.', gemeente: 'Kerkstraat 1, Latem', datum: ma, van: '600', tot: '720', telefoon: '0470 12 34 56' };
+const b = leesCcBezoek(bezoek);
+assert.ok(b.geldig);
+assert.deepEqual(b.blok, { datum: ma, start: 600, eind: 720, soort: 'normaal' });
+assert.equal(dienstNaam(b.g.dienst), 'Collection Care: klantbezoek');
+assert.ok(leesCcBezoek({ ...bezoek, datum: '2027-01-09', van: '1080', tot: '1200' }).geldig, 'avond en weekend mogen');
+for (const fout of [{ naam: ' ' }, { gemeente: '' }, { datum: '2027-02-30' }, { tot: '600' }, { telefoon: '' }, { van: 'x' }]) {
+  assert.ok(!leesCcBezoek({ ...bezoek, ...fout }).geldig, JSON.stringify(fout));
+}
+assert.deepEqual(leesCcAanvraag({ ...goed, soort: 'bezoek' }).fouten, ['soort'], 'klanten kunnen geen bezoek boeken');
+s = ccOpties(ma, 'cc-thuis', [b.blok]);
+assert.ok(!s.includes(540) && !s.includes(720) && s.includes(750), 'bezet met een half uur ervoor en erna');
+
+// Twee mensen, één bus: wat kan er tegelijk?
+const om = (start, eind, extra) => ({ datum: ma, start, eind, soort: 'normaal', ...extra });
+const wash = om(600, 720, { dienst: 'exterieur-handwas' });
+const thuis = om(600, 690, { dienst: 'cc-thuis' });
+const vrij = (rijen, nieuw, start = 600, eind = 720) => isVrij({ datum: ma, start, eind }, volleMomenten(rijen, nieuw));
+assert.ok(vrij([wash], { dienst: 'cc-thuis' }), 'kennismaking naast een detailingbeurt');
+assert.ok(vrij([thuis], { dienst: 'polijsten' }), 'detailing naast een kennismaking');
+assert.ok(vrij([thuis], { dienst: 'cc-video' }), 'twee kennismakingen');
+assert.ok(!vrij([wash], { dienst: 'polijsten' }), 'nooit twee detailingbeurten');
+assert.ok(!vrij([wash], { dienst: 'polijsten' }, 740, 800), 'half uur tussen twee beurten');
+assert.ok(vrij([wash], { dienst: 'polijsten' }, 750, 810));
+assert.ok(!vrij([wash, thuis], { dienst: 'cc-video' }), 'nooit drie afspraken');
+assert.ok(!vrij([{ ...thuis, soort: 'blokkering', dienst: null }], { dienst: 'cc-video' }), 'een blokkering geldt voor iedereen');
+assert.ok(!vrij([{ ...b.blok, ...b.g }], { dienst: 'cc-video' }), 'bezoek met twee blokkeert alles');
+assert.ok(vrij([{ ...b.blok, ...b.g, personen: 1 }], { dienst: 'polijsten' }), 'bezoek alleen laat één afspraak toe');
+assert.ok(!vrij([wash], b.g), 'met twee op bezoek kan niet tijdens een beurt');
+// Dezelfde persoon doet twee afspraken na elkaar: dat telt als één bezette persoon.
+assert.ok(vrij([om(540, 600, { dienst: 'cc-video' }), om(630, 690, { dienst: 'cc-video' })], { dienst: 'polijsten' }, 540, 720));
+// Zelfde regels via de planner: na wash (tot 12:00) kan de volgende detailing om 12:30.
+const detailing = mogelijkheden(ma, 120, volleMomenten([wash], { dienst: 'polijsten' })).filter((o) => o.past).map((o) => o.start);
+assert.deepEqual(detailing.slice(0, 2), [750, 780]);
+
+// Video.
+({ g, fouten } = leesCcAanvraag({ ...goed, soort: 'video', aantal: '', wagens: '' }));
+assert.deepEqual(fouten, []);
+assert.equal(g.dienst, 'cc-video');
+assert.deepEqual(leesCcAanvraag({ ...goed, soort: 'video', telefoon: '' }).fouten, ['telefoon'], 'telefoon altijd verplicht');
+assert.equal(leesVideolink(' https://meet.google.com/abc '), 'https://meet.google.com/abc');
+assert.equal(leesVideolink('javascript:alert(1)') + leesVideolink('') + leesVideolink('http://x.be'), '');
+const metLink = { ...g, videolink: 'https://meet.google.com/abc' };
+for (const m of [ccMailBevestigd(metLink, blokken, ccAgenda('x', metLink, blokken, '')), ccMailVerplaatst(metLink, blokken, agenda)]) {
+  assert.ok(m.tekst.includes('https://meet.google.com/abc') && m.html.includes('Open het videogesprek') && !m.tekst.includes('Waar:'));
+}
 
 console.log('collection-care: alles ok');

@@ -17,6 +17,10 @@ export const PLANNING = {
   stap: 30,
   /** Verplaatsing en opruimen tussen twee klanten. */
   buffer: 30,
+  /** We zijn met twee: zoveel mensen kunnen tegelijk op een afspraak zijn (zie bezetting.js). */
+  mensen: 2,
+  /** Eén bus met materiaal: zoveel detailingbeurten tegelijk. */
+  detailingTegelijk: 1,
   /** Kortste blok dat zin heeft (ook bij opsplitsen). */
   minBlok: 60,
   /** Ten vroegste boeken: zoveel dagen vooruit (1 = vanaf morgen). */

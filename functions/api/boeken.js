@@ -58,12 +58,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json({ ok: false, fout: 'te-veel-op-nummer' }, 429);
   }
 
-  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 14));
+  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 14), { dienst: g.dienst });
   const blokken = maakPlan({ datum, start, keuze, minuten }, bezet, PLANNING);
   if (!blokken) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
 
   const groep = await slaBoekingOp(env.DB, g, blokken);
-  if (await heeftOverlap(env.DB, groep, PLANNING.buffer)) {
+  if (await heeftOverlap(env.DB, groep)) {
     await verwijderGroep(env.DB, groep);
     return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
   }

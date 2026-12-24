@@ -2,14 +2,15 @@
  * Opslag van boekingen in Cloudflare D1 (binding "DB") en het opbouwen van mails en agenda-items.
  * Gedeeld door functions/api/boeken.js, functions/api/beschikbaarheid.js, functions/api/agenda.js en functions/beheer/.
  */
-import { plusDagen, blokTekst, startTekst, uur, datumTekst } from './planning.js';
+import { PLANNING, plusDagen, blokTekst, startTekst, uur, datumTekst } from './planning.js';
 import { naarUtc, klantItem, klantBlok, googleLink, outlookLink, icsLink } from './agenda-links.js';
 
 export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
 import { diensten } from '../data/diensten.ts';
 import { site, prijzen, contactKanaal } from '../config.ts';
-import { COLLECTION_CARE, isCcDienst, ccDienstNaam } from './merken.js';
+import { volleMomenten, isVrij } from './bezetting.js';
+import { COLLECTION_CARE, CC_VIDEO, isCcDienst, ccDienstNaam } from './merken.js';
 
 /**
  * Status van een boeking: 'aangevraagd' (de klant koos een moment, wij moeten nog bevestigen), 'bevestigd'
@@ -42,49 +43,53 @@ export async function zorgVoorSchema(db) {
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   // Latere kolommen: toevoegen als ze nog niet bestaan.
   for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT', 'ALTER TABLE boekingen ADD COLUMN herkomst TEXT', 'ALTER TABLE boekingen ADD COLUMN bron TEXT',
-    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL']) {
+    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL',
+    'ALTER TABLE boekingen ADD COLUMN personen INTEGER', 'ALTER TABLE boekingen ADD COLUMN videolink TEXT']) {
     try { await db.prepare(sql).run(); } catch { /* bestaat al */ }
   }
   schemaKlaar = true;
 }
 
-/** Bezette blokken (boekingen, aanvragen én blokkeringen) tussen twee datums. */
-export async function bezetteBlokken(db, van, tot) {
+/**
+ * Momenten tussen twee datums waarop er geen plaats meer is voor `nieuw` ({ dienst, personen }), rekening houdend
+ * met alle boekingen, aanvragen en blokkeringen. Zonder `nieuw`: elk moment waarop er al iets staat.
+ */
+export async function bezetteBlokken(db, van, tot, nieuw = { personen: PLANNING.mensen }) {
   await zorgVoorSchema(db);
   const { results } = await db
-    .prepare(`SELECT datum, start, eind FROM boekingen WHERE ${BEZET} AND datum >= ? AND datum <= ?`)
+    .prepare(`SELECT datum, start, eind, soort, dienst, personen FROM boekingen WHERE ${BEZET} AND datum >= ? AND datum <= ?`)
     .bind(van, tot)
     .all();
-  return results;
+  return volleMomenten(results, nieuw);
 }
 
 const vanafPrijs = (dienst) => diensten.find((d) => d.slug === dienst)?.vanaf ?? null;
 
-/** Bewaart een aanvraag van een klant, met de vanaf-prijs van dat moment (een latere prijswijziging geldt niet voor hem). Ze is pas definitief na bevestigBoeking (in /beheer/). */
-export async function slaBoekingOp(db, gegevens, blokken) {
+/** Bewaart een aanvraag van een klant (of, met status 'bevestigd', een afspraak die het team zelf inplant), met de vanaf-prijs van dat moment (een latere prijswijziging geldt niet voor hem). Ze is pas definitief na bevestigBoeking (in /beheer/). */
+export async function slaBoekingOp(db, gegevens, blokken, { status = 'aangevraagd' } = {}) {
   await zorgVoorSchema(db);
   const groep = crypto.randomUUID();
   const nu = new Date().toISOString();
   // Bewaartermijn (privacyverklaring): afspraken ouder dan 12 maanden wissen.
   await db.prepare('DELETE FROM boekingen WHERE datum < ?').bind(plusDagen(nu.slice(0, 10), -366)).run();
-  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron, details, vanaf, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'aangevraagd')`;
+  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron, details, vanaf, personen, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
   await db.batch(blokken.map((b) => db.prepare(sql).bind(
     groep, b.datum, b.start, b.eind, b.soort, gegevens.dienst, gegevens.formaat, gegevens.naam, gegevens.telefoon,
-    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', vanafPrijs(gegevens.dienst),
+    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', vanafPrijs(gegevens.dienst), gegevens.personen || 1, status,
   )));
   return groep;
 }
 
-/** Controle na het opslaan: overlapt deze groep met een andere (bv. twee mensen boeken tegelijk)? */
-export async function heeftOverlap(db, groep, buffer) {
-  const { results } = await db.prepare(`
-    SELECT 1 FROM boekingen a JOIN boekingen b ON a.datum = b.datum
-    WHERE a.groep = ? AND b.groep <> ? AND b.${BEZET}
-      AND b.id < (SELECT MIN(id) FROM boekingen WHERE groep = ?)
-      AND a.start < b.eind + ? AND b.start < a.eind + ?
-    LIMIT 1`).bind(groep, groep, groep, buffer, buffer).all();
-  return results.length > 0;
+/** Controle na het opslaan: was het moment al vol door eerdere boekingen (bv. twee klanten boeken tegelijk)? */
+export async function heeftOverlap(db, groep) {
+  const { results: eigen } = await db.prepare('SELECT id, datum, start, eind, dienst, personen FROM boekingen WHERE groep = ? ORDER BY datum, id').bind(groep).all();
+  if (!eigen.length) return false;
+  const { results: eerder } = await db.prepare(`SELECT datum, start, eind, soort, dienst, personen FROM boekingen
+    WHERE ${BEZET} AND groep <> ? AND id < ? AND datum >= ? AND datum <= ?`)
+    .bind(groep, Math.min(...eigen.map((r) => r.id)), eigen[0].datum, eigen.at(-1).datum).all();
+  const vol = volleMomenten(eerder, eigen[0]);
+  return eigen.some((blok) => !isVrij(blok, vol));
 }
 
 /** Maakt een aanvraag definitief. Geeft false als dat al gebeurd was (of als ze intussen geannuleerd is). */
@@ -435,12 +440,15 @@ export function maakIcs(items, naam = 'APEX Detailing') {
   return regels.join('\r\n') + '\r\n';
 }
 
+/** Plaats in de agenda van de klant: de gemeente of het adres, en bij een videogesprek de link. */
+export const agendaPlaats = (r) => (r.dienst === CC_VIDEO ? r.videolink : r.gemeente) || '';
+
 /** Agenda-items voor de klant (dienst en moment, geen persoonsgegevens). */
-export function klantIcs(id, dienst, gemeente, blokken) {
+export function klantIcs(id, dienst, plaats, blokken) {
   const cc = isCcDienst(dienst);
   return maakIcs(blokken.map((b, i) => ({
     uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: cc ? b.eind : klantBlok(b).eind,
-    ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: gemeente || '',
+    ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: plaats || '',
   })), cc ? COLLECTION_CARE.naam : undefined);
 }
 
@@ -449,7 +457,9 @@ export function ccKlantItem(dienst) {
   const d = COLLECTION_CARE.diensten[dienst];
   return {
     titel: `${COLLECTION_CARE.naam}: ${d.kort}`,
-    omschrijving: dienst === 'cc-telefoon'
+    omschrijving: dienst === CC_VIDEO
+      ? `${d.naam} met ${COLLECTION_CARE.naam}. Open de videolink op het afgesproken moment.`
+      : dienst === 'cc-telefoon'
       ? `${d.naam} met ${COLLECTION_CARE.naam}. Wij bellen u op het afgesproken moment.`
       : `${d.naam} met ${COLLECTION_CARE.naam}. Wij komen langs op het opgegeven adres.`,
   };
@@ -458,7 +468,7 @@ export function ccKlantItem(dienst) {
 /** Blokken van één boeking. Voor het agenda-bestand van de klant enkel als ze bevestigd is. */
 export async function blokkenVanGroep(db, groep, { ookAanvraag = false } = {}) {
   const { results } = await db
-    .prepare(`SELECT datum, start, eind, soort, dienst, gemeente FROM boekingen WHERE groep = ? AND ${ookAanvraag ? BEZET : "status = 'bevestigd'"} ORDER BY datum, start`)
+    .prepare(`SELECT datum, start, eind, soort, dienst, gemeente, videolink FROM boekingen WHERE groep = ? AND ${ookAanvraag ? BEZET : "status = 'bevestigd'"} ORDER BY datum, start`)
     .bind(groep)
     .all();
   return results;
