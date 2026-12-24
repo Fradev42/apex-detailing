@@ -2,7 +2,7 @@
 import { site, telHref, whatsappHref, whatsappKnopTekst } from '../config';
 import WhatsAppIcoon from './WhatsAppIcoon.astro';
 interface Props { titel?: string; tekst?: string; dienst?: string }
-const { titel = 'Zin in een wagen die weer glanst?', tekst = 'Kies je dienst en een vrij moment. Je afspraak staat meteen ingepland.', dienst } = Astro.props;
+const { titel = 'Zin in een wagen die weer glanst?', tekst = 'Kies je dienst en een vrij moment. We bevestigen je afspraak binnen één werkdag.', dienst } = Astro.props;
 const href = dienst ? `/afspraak/?dienst=${dienst}` : '/afspraak/';
 ---
 <section class="sectie sectie--donker" aria-labelledby="afspraakblok-titel">

@@ -1,5 +1,5 @@
 /**
- * GET /api/agenda?sleutel=… → alle komende boekingen als agenda (.ics), om te abonneren in
+ * GET /api/agenda?sleutel=… → alle komende boekingen (en aanvragen, met TE BEVESTIGEN ervoor) als agenda (.ics), om te abonneren in
  * Google Agenda, Apple Agenda of Outlook. De sleutel staat als secret AGENDA_SLEUTEL in Cloudflare.
  */
 import { komendeBoekingen, maakIcs, dienstNaam } from '../../src/lib/boekingen.js';
@@ -12,9 +12,10 @@ export async function onRequestGet({ request, env }) {
   const rijen = await komendeBoekingen(env.DB, plusDagen(vandaagInBelgie(), -30));
   const ics = maakIcs(rijen.map((r) => ({
     uid: `${r.id}@apex-detailing`, datum: r.datum, start: r.start, eind: r.eind,
-    titel: r.soort === 'blokkering' ? `Geblokkeerd${r.boodschap ? `: ${r.boodschap}` : ''}` : `${dienstNaam(r.dienst)}: ${r.naam}${r.soort === 'buiten' ? ' (na 18 u)' : ''}`,
+    voorlopig: r.status === 'aangevraagd',
+    titel: (r.status === 'aangevraagd' ? 'TE BEVESTIGEN: ' : '') + (r.soort === 'blokkering' ? `Geblokkeerd${r.boodschap ? `: ${r.boodschap}` : ''}` : `${dienstNaam(r.dienst)}: ${r.naam}${r.soort === 'buiten' ? ' (na 18 u)' : ''}`),
     plaats: r.gemeente || '',
-    omschrijving: r.soort === 'blokkering' ? '' : [`Tel: ${r.telefoon}`, r.email && `Mail: ${r.email}`, r.wagen && `Wagen: ${r.wagen} (${r.formaat || '-'})`, r.water_stroom && `Water/stroom: ${r.water_stroom}`, r.boodschap].filter(Boolean).join('\n'),
+    omschrijving: r.soort === 'blokkering' ? '' : [`Tel: ${r.telefoon}`, r.email && `Mail: ${r.email}`, r.wagen && `Wagen: ${r.wagen} (${r.formaat || '-'})`, r.water_stroom && `Water/stroom: ${r.water_stroom}`, r.details, r.boodschap].filter(Boolean).join('\n'),
   })), 'APEX Detailing planning');
   return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

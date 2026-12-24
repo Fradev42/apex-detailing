@@ -90,3 +90,14 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 - Instellingen staan in `src/lib/merken.js` (duur, vanaf 9 uur, toegelaten websites). Geen nieuwe Cloudflare-variabelen nodig.
 - [ ] 🔑 Duur van een kennismaking nakijken (nu 90 min aan huis, 30 min telefonisch).
 - Turnstile (als u het ooit aanzet) geldt niet voor deze kennismakingen; de limieten per bezoeker en per telefoonnummer wel.
+
+## Afspraken bevestigen (24 december 2026)
+
+- Een klant vraagt een moment aan. Dat moment is meteen vrijgehouden, maar de afspraak is pas definitief als jullie ze bevestigen in **/beheer/** (lijst "Te bevestigen" bovenaan, of de knop in de mail aan het team).
+- De klant krijgt twee mails: eerst "nog te bevestigen", na jullie bevestiging "bevestigd" met de agendaknoppen. Bij weigeren krijgt de klant een mail dat het niet lukt.
+- Verplaats je een aanvraag voor je ze bevestigt, dan staat in de bevestiging dat het moment anders is dan gevraagd.
+- De site belooft een antwoord **binnen één werkdag**. Haal je dat niet, pas dan de tekst aan (zoek op "één werkdag").
+- De vanaf-prijs wordt bij de aanvraag bewaard: een latere prijswijziging verandert niets voor wie al aanvroeg.
+- Het e-mailadres is nu verplicht in de planner, anders kan de klant de bevestiging niet krijgen.
+- Vragen per dienst (bv. "Welke geur moet weg?" bij ozon) staan in `src/lib/extra-velden.js`.
+- Hetzelfde geldt voor de kennismakingen van APEX Collection Care.
