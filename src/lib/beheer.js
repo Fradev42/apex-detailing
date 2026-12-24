@@ -9,7 +9,6 @@ import { dienstNaam } from './boekingen.js';
 import { ONDERDELEN } from './onderdelen.js';
 import { HERKOMST } from './afspraak-logica.js';
 import { SOORTEN } from './kliks.js';
-import { tegelijkMet } from './bezetting.js';
 import { COLLECTION_CARE, CC_BEZOEK, CC_VIDEO, isCcDienst } from './merken.js';
 import { detailParen } from './extra-velden.js';
 
@@ -34,11 +33,11 @@ export const MELDINGEN = {
   heropend: 'Weer op "gepland" gezet.',
   verplaatst: 'Verplaatst. Laat het de klant zelf weten.',
   geblokkeerd: 'Het moment is geblokkeerd. Klanten kunnen het niet meer kiezen.',
-  'bezoek-gepland': 'Het bezoek is ingepland en staat in de agenda van beide websites.',
-  'bezoek-conflict': 'Niet ingepland: op dat moment is er niet genoeg volk vrij, een half uur voor de verplaatsing meegerekend. Kies een ander moment, of vink "toch inplannen" aan.',
+  'bezoek-gepland': 'Het bezoek is ingepland. Klanten kunnen dit moment op geen van beide websites nog kiezen.',
+  'bezoek-conflict': 'Niet ingepland: dat moment overlapt met een andere afspraak of blokkering, een half uur voor de verplaatsing meegerekend. Kies een ander moment, of vink "toch inplannen" aan.',
   'bezoek-ongeldig': 'Niet ingepland. Vul de klant, het adres en een geldig telefoonnummer in, en controleer de datum en de uren.',
   vrijgegeven: 'Het moment is weer vrij.',
-  conflict: 'Op dat moment is er niemand (of geen bus) meer vrij. Vink "toch verplaatsen" aan als dat de bedoeling is.',
+  conflict: 'Dat moment overlapt met een andere boeking of blokkering. Vink "toch verplaatsen" aan als dat de bedoeling is.',
   ongeldig: 'Controleer de datum en de uren.',
   opgeslagen: 'Opgeslagen. De website is meteen aangepast.',
 };
@@ -49,17 +48,6 @@ export const maandagVan = (datum) => plusDagen(datum, 1 - weekdag(datum));
 const KORT = ['', 'ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 const korteDatum = (d) => `${KORT[weekdag(d)]} ${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
 const duurTekst = (m) => `${Math.floor(m / 60)}u${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
-
-/** Tijden samenvoegen die elkaar overlappen, zodat geen minuut dubbel telt. */
-function zonderDubbel(rijen) {
-  const uit = [];
-  for (const r of [...rijen].sort((a, b) => a.datum.localeCompare(b.datum) || a.start - b.start)) {
-    const vorige = uit.at(-1);
-    if (vorige?.datum === r.datum && r.start <= vorige.eind) vorige.eind = Math.max(vorige.eind, r.eind);
-    else uit.push({ datum: r.datum, start: r.start, eind: r.eind });
-  }
-  return uit;
-}
 
 /** Verdeelt de blokken van één dag over banen naast elkaar: groep van overlappende blokken → { baan, banen }. */
 export function verdeelBanen(items) {
@@ -88,8 +76,7 @@ export function weekCijfers(rijen, maandag, p = PLANNING) {
   const na18 = werk.filter((r) => !isCcDienst(r.dienst)).reduce((s, r) => s + Math.max(0, r.eind - Math.max(r.start, p.sluit)), 0);
   const werkdagen = [0, 1, 2, 3, 4].map((i) => plusDagen(maandag, i)).filter((d) => !p.gesloten.includes(d));
   const capaciteit = werkdagen.length * (p.sluit - p.open);
-  // Lopen er twee afspraken tegelijk, dan telt dat uur één keer.
-  const bezet = zonderDubbel(rijen)
+  const bezet = rijen
     .filter((r) => werkdagen.includes(r.datum))
     .reduce((s, r) => s + Math.max(0, Math.min(r.eind, p.sluit) - Math.max(r.start, p.open)), 0);
   return { beurten, minuten, na18, bezetting: capaciteit ? Math.min(100, Math.round((bezet / capaciteit) * 100)) : 0 };
@@ -127,16 +114,10 @@ function blokKaart(r, { compact = false } = {}) {
   </a>`;
 }
 
-/** Regel die zegt wat er op hetzelfde moment nog loopt, om te beslissen of we allebei weg kunnen. */
-const tegelijkTekst = (blok, rijen) => {
-  const andere = tegelijkMet(blok, rijen);
-  return andere.length ? `<span class="tegelijk">Tegelijk met: ${andere.map((r) => `${uur(r.start)}–${uur(r.eind)} ${r.soort === 'blokkering' ? 'geblokkeerd' : `${esc(dienstNaam(r.dienst))}, ${esc(r.naam)}${r.status === 'aangevraagd' ? ' (te bevestigen)' : ''}`}`).join('; ')}</span>` : '';
-};
-
 const bevestigKnop = (groep, klasse = '', extra = '') => `<form method="post" action="/beheer/"${extra ? ' class="formulier"' : ''}>${extra}<input type="hidden" name="actie" value="bevestig"><input type="hidden" name="groep" value="${esc(groep)}"><button class="knop ${klasse}">Bevestigen</button></form>`;
 
 /** Lijst met alle aanvragen die op bevestiging wachten, los van de week die openstaat. */
-function aanvragenLijst(open, rond) {
+function aanvragenLijst(open) {
   if (!open.length) return '';
   const groepen = [...new Set(open.map((r) => r.groep))].map((g) => open.filter((r) => r.groep === g));
   return `<section class="kaart aanvragen" aria-labelledby="aanvragen-titel">
@@ -144,7 +125,7 @@ function aanvragenLijst(open, rond) {
     <p class="zacht">Deze klanten wachten op je bevestiging. Het moment is intussen vrijgehouden.</p>
     <ul>${groepen.map((rijen) => { const r = rijen[0]; return `<li class="aanvraag">
       <div><b>${rijen.map((x) => `${esc(datumTekst(x.datum))}, ${uur(x.start)} tot ${uur(x.eind)}`).join('<br>')}</b>
-        <span>${esc(dienstNaam(r.dienst))}</span><span class="zacht">${esc(r.naam)} · ${esc(r.gemeente)}</span>${rijen.map((x) => tegelijkTekst(x, rond)).join('')}</div>
+        <span>${esc(dienstNaam(r.dienst))}</span><span class="zacht">${esc(r.naam)} · ${esc(r.gemeente)}</span></div>
       <div class="knoppen">${r.dienst === CC_VIDEO ? '' : bevestigKnop(r.groep, 'knop--klein')}<a class="knop${r.dienst === CC_VIDEO ? '' : ' knop--tweede'} knop--klein" href="/beheer/?boeking=${esc(r.groep)}">Bekijken</a></div>
     </li>`; }).join('')}</ul></section>`;
 }
@@ -161,14 +142,13 @@ function bezoekFormulier(vandaag, b, conflict) {
   const tot = Number(b?.tot) || van + COLLECTION_CARE.diensten[CC_BEZOEK].minuten;
   return `<section class="kaart" id="bezoek">
       <h2>Bezoek Collection Care inplannen</h2>
-      <p class="zacht">Voor klanten bij wie jullie langsgaan. Het bezoek staat meteen in de agenda van beide websites, met een half uur ervoor en erna voor de verplaatsing. De klant krijgt geen mail.</p>
+      <p class="zacht">Voor klanten bij wie jullie langsgaan. Het moment is meteen bezet op beide websites, met een half uur ervoor en erna voor de verplaatsing. De klant krijgt geen mail.</p>
       <form method="post" action="/beheer/" class="formulier">
         <input type="hidden" name="actie" value="bezoek">
         <label>Klant<input name="naam" required maxlength="120" autocomplete="off" value="${esc(b?.naam)}"></label>
         <label>Adres<input name="gemeente" required maxlength="160" autocomplete="off" value="${esc(b?.gemeente)}"></label>
         <label>Datum<input type="date" name="datum" required value="${esc(b?.datum || plusDagen(vandaag, 1))}"></label>
         <div class="rij"><label>Van<select name="van">${tijdOpties(van)}</select></label><label>Tot<select name="tot">${tijdOpties(tot)}</select></label></div>
-        <label>Wie gaat er?<select name="personen"><option value="2">Wij allebei (moment volzet)</option><option value="1"${String(b?.personen) === '1' ? ' selected' : ''}>Eén van ons (nog 1 plaats vrij)</option></select></label>
         <label>Telefoon<input type="tel" name="telefoon" required maxlength="40" autocomplete="off" value="${esc(b?.telefoon)}"></label>
         <label><span>Wat gaan we doen? <span class="zacht">(optioneel)</span></span><textarea name="boodschap" rows="3" maxlength="2000">${esc(b?.boodschap)}</textarea></label>
         ${conflict ? '<label class="vink"><input type="checkbox" name="toch" value="1"> toch inplannen bij overlap</label>' : ''}
@@ -178,7 +158,7 @@ function bezoekFormulier(vandaag, b, conflict) {
 }
 
 /** Weekoverzicht met cijfers, agenda-raster (desktop), daglijst (mobiel) en blokkeren. */
-export function weekPagina({ maandag, vandaag, rijen, open = [], rond = [], m = '', agendaActief = false, bezoek }) {
+export function weekPagina({ maandag, vandaag, rijen, open = [], m = '', agendaActief = false, bezoek }) {
   const p = PLANNING;
   const dagen = [0, 1, 2, 3, 4, 5, 6].map((i) => plusDagen(maandag, i))
     .filter((d, i) => i < 5 || rijen.some((r) => r.datum === d));
@@ -212,7 +192,7 @@ export function weekPagina({ maandag, vandaag, rijen, open = [], rond = [], m = 
 
   return `${kop('Planning')}
   ${melding(m)}
-  ${aanvragenLijst(open, rond)}
+  ${aanvragenLijst(open)}
   <div class="weekkop">
     <div><p class="bovenschrift">${esc(datumTekst(dagen[0]))} tot ${esc(datumTekst(dagen[dagen.length - 1]))}</p><h1>Planning</h1></div>
     <nav class="weeknav" aria-label="Andere week">
@@ -257,7 +237,7 @@ export function weekPagina({ maandag, vandaag, rijen, open = [], rond = [], m = 
 }
 
 /** Details van één boeking (alle delen), met acties. */
-export function boekingPagina({ rijen, rond = [], m = '', mailActief = false }) {
+export function boekingPagina({ rijen, m = '', mailActief = false }) {
   const r = rijen[0];
   const kanMailen = mailActief && Boolean(r.email) && r.soort !== 'blokkering';
   const mailVink = (tekst) => (kanMailen ? `<label class="vink"><input type="checkbox" name="mail" value="1" checked> ${tekst}</label>` : '');
@@ -272,7 +252,7 @@ export function boekingPagina({ rijen, rond = [], m = '', mailActief = false }) 
 
   const delen = rijen.map((x, i) => `
     <li class="deel">
-      <div><b>${esc(datumTekst(x.datum))}</b><br>${uur(x.start)} tot ${uur(x.eind)}${x.soort === 'buiten' ? ' <span class="pil pil--rood">na 18 u, 200 %</span>' : ''}${rijen.length > 1 ? ` <span class="zacht">(deel ${i + 1} van ${rijen.length})</span>` : ''}${geannuleerd ? '' : tegelijkTekst(x, rond)}</div>
+      <div><b>${esc(datumTekst(x.datum))}</b><br>${uur(x.start)} tot ${uur(x.eind)}${x.soort === 'buiten' ? ' <span class="pil pil--rood">na 18 u, 200 %</span>' : ''}${rijen.length > 1 ? ` <span class="zacht">(deel ${i + 1} van ${rijen.length})</span>` : ''}</div>
       ${geannuleerd ? '' : `<details class="verplaats"><summary class="knop knop--tweede knop--klein">Verplaatsen</summary>
         <form method="post" class="formulier formulier--rij">
           <input type="hidden" name="actie" value="verplaats"><input type="hidden" name="groep" value="${esc(x.groep)}"><input type="hidden" name="id" value="${x.id}">
@@ -295,7 +275,6 @@ export function boekingPagina({ rijen, rond = [], m = '', mailActief = false }) 
         ${taakTekst(r.dienst, r.formaat) ? `<dt>Taak in Workshop</dt><dd>${esc(taakTekst(r.dienst, r.formaat))}</dd>` : ''}
         <dt>${bezoek ? 'Adres' : 'Gemeente'}</dt><dd>${esc(r.gemeente)}</dd>
         ${bezoek ? '' : `<dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>`}
-        ${bezoek ? `<dt>Wie gaat er</dt><dd>${r.personen === 1 ? 'Eén van ons' : 'Wij allebei'}</dd>` : ''}
         ${r.videolink ? `<dt>Videogesprek</dt><dd><a href="${esc(r.videolink)}" target="_blank" rel="noopener">${esc(r.videolink)}</a></dd>` : ''}
         ${r.water_stroom ? `<dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom)}</dd>` : ''}
         ${detailParen(r.details).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}

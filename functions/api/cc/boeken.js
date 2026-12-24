@@ -14,7 +14,7 @@ import { stuurMail, mailIngesteld } from '../../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, LIMIETEN } from '../../../src/lib/beveiliging.js';
 import { COLLECTION_CARE as CC } from '../../../src/lib/merken.js';
 import {
-  leesCcAanvraag, isSpam, ccMinuten, ccOpties, toegelatenHerkomst, corsKoppen,
+  leesCcAanvraag, isSpam, ccMinuten, ccOpties, CC_PLANNING, toegelatenHerkomst, corsKoppen,
   ccMailNaarTeam, ccMailAanvraag, ccAfzender,
 } from '../../../src/lib/collection-care.js';
 
@@ -45,12 +45,12 @@ export async function onRequestPost({ request, env }) {
   if (await komendePerTelefoon(env.DB, g.telefoon, vandaagInBelgie()) >= LIMIETEN.perTelefoon) {
     return json({ ok: false, fout: 'te-veel-op-nummer' }, 429);
   }
-  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 1), { dienst: g.dienst });
+  const bezet = await bezetteBlokken(env.DB, datum, plusDagen(datum, 1));
   if (!ccOpties(datum, g.dienst, bezet).includes(start)) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
   const blokken = [{ datum, start, eind: start + ccMinuten(g.dienst), soort: 'normaal' }];
 
   const groep = await slaBoekingOp(env.DB, g, blokken);
-  if (await heeftOverlap(env.DB, groep)) {
+  if (await heeftOverlap(env.DB, groep, CC_PLANNING.buffer)) {
     await verwijderGroep(env.DB, groep);
     return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
   }

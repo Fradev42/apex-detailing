@@ -103,7 +103,6 @@ export function leesCcBezoek(invoer = {}) {
     dienst: CC_BEZOEK, formaat: '', email: '', wagen: '', water_stroom: '',
     naam: tekst(invoer.naam, MAX.naam), telefoon: tekst(invoer.telefoon, MAX.telefoon),
     gemeente: tekst(invoer.gemeente, MAX.gemeente), boodschap: tekst(invoer.boodschap, MAX.boodschap, true),
-    personen: String(invoer.personen) === '1' ? 1 : 2,
   };
   const blok = { datum: String(invoer.datum || ''), start: Number(invoer.van), eind: Number(invoer.tot), soort: 'normaal' };
   const geldig = Boolean(g.naam && g.gemeente) && telefoonGeldig(g.telefoon) && isGeldigeDatum(blok.datum)

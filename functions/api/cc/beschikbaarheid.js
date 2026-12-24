@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
   if (!dienst) return json({ fout: 'onbekende-soort' }, 400, cors);
 
   const dagen = boekbareDagen(vandaagInBelgie());
-  const bezet = await bezetteBlokken(env.DB, dagen[0], dagen.at(-1), { dienst });
+  const bezet = await bezetteBlokken(env.DB, dagen[0], dagen.at(-1));
   const datum = url.searchParams.get('datum');
   if (datum) {
     if (!isGeldigeDatum(datum) || !dagen.includes(datum)) return json({ fout: 'ongeldige-datum' }, 400, cors);

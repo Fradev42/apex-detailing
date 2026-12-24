@@ -189,7 +189,6 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .aanvraag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid var(--lijn); }
 .aanvraag > div:first-child { display: grid; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
 .aanvraag form { margin: 0; }
-.tegelijk { display: block; font-size: 0.9rem; font-weight: 600; color: var(--bordeaux); }
 
 /* Tijden: vier smalle kolommen, compacter op een klein scherm */
 .tabel--tijden th:nth-child(n+2), .tabel--tijden td:nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 6.5rem; }

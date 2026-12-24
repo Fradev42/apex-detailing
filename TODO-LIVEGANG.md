@@ -89,9 +89,9 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 
 - www.apexcollectioncare.be/afspraak/ plant kennismakingen via `/api/cc/beschikbaarheid` en `/api/cc/boeken` in dezelfde D1-agenda. Ze staan bruin in /beheer/ en heten "Collection Care: …". Verplaatsen en annuleren werkt zoals gewoonlijk; de klant krijgt dan een mail in Collection Care-stijl.
 - Instellingen staan in `src/lib/merken.js` (duur, vanaf 9 uur, toegelaten websites). Geen nieuwe Cloudflare-variabelen nodig.
-- Bezoeken bij bestaande klanten plan je zelf in op /beheer/ ("Bezoek inplannen"). Gaan jullie allebei, dan is dat moment bezet voor beide websites; gaat één van jullie, dan kan er nog één afspraak naast. De klant krijgt geen mail; verplaatsen en annuleren werkt zoals bij elke afspraak.
+- Bezoeken bij bestaande klanten plan je zelf in op /beheer/ ("Bezoek inplannen"). Dat moment is dan bezet voor beide websites. De klant krijgt geen mail; verplaatsen en annuleren werkt zoals bij elke afspraak.
 - [ ] 🔑 Duur van een kennismaking nakijken (nu 90 min aan huis, 30 min via video).
-- Er mogen hoogstens twee afspraken tegelijk lopen, waarvan één detailingbeurt (één bus). Instelling: `mensen` en `detailingTegelijk` in `src/lib/planning.js`. Bij elke aanvraag zie je in /beheer/ wat er tegelijk loopt.
+- Er loopt voorlopig nooit meer dan één afspraak tegelijk. Dubbel boeken komt er pas met een loods: dan één mobiele detailing en één detailing in de loods (Simon, 24 december 2026).
 - Bij een kennismaking via video plak je de videolink (bv. Google Meet) bij het bevestigen; de klant krijgt ze in de mail.
 - Turnstile (als u het ooit aanzet) geldt niet voor deze kennismakingen; de limieten per bezoeker en per telefoonnummer wel.
 

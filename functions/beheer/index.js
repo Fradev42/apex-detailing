@@ -3,7 +3,7 @@
  * annuleren, afgewerkt markeren, bezoeken bij klanten van Collection Care inplannen en momenten blokkeren. Beveiligd met een wachtwoord: secret BEHEER_WACHTWOORD in Cloudflare
  * (gebruikersnaam: apex). Opbouw van de HTML: src/lib/beheer.js, stijl: public/beheer/beheer.css.
  */
-import { BEZET, zorgVoorSchema, bezetteBlokken, komendeBoekingen, agendaPlaats, blokkenVanGroep, bevestigBoeking, slaBoekingOp, openAanvragen, mailBevestigd, mailVerplaatst, mailGeannuleerd, klantIcs } from '../../src/lib/boekingen.js';
+import { BEZET, zorgVoorSchema, agendaPlaats, blokkenVanGroep, bevestigBoeking, slaBoekingOp, openAanvragen, mailBevestigd, mailVerplaatst, mailGeannuleerd, klantIcs } from '../../src/lib/boekingen.js';
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
@@ -13,7 +13,6 @@ import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onder
 import { ververs } from '../../src/lib/gemeten-tijden.js';
 import { geheimGelijk } from '../../src/lib/veilig.js';
 import { isCcDienst, ccMailBevestigd, ccMailVerplaatst, ccMailGeannuleerd, ccAgenda, ccAfzender, leesCcBezoek, leesVideolink } from '../../src/lib/collection-care.js';
-import { volleMomenten, isVrij } from '../../src/lib/bezetting.js';
 import { COLLECTION_CARE, CC_VIDEO } from '../../src/lib/merken.js';
 import { site } from '../../src/config.ts';
 
@@ -39,10 +38,11 @@ function zelfdeSite(request) {
   return request.headers.get('Sec-Fetch-Site') === 'same-origin';
 }
 
-/** Is er op het nieuwe moment nog iemand vrij voor deze afspraak (en een bus, bij detailing)? Een blokkering neemt iedereen in. */
-async function isNogVrij(db, groep, r, blok) {
-  const { results } = await db.prepare(`SELECT datum, start, eind, soort, dienst, personen FROM boekingen WHERE ${BEZET} AND datum = ? AND groep <> ?`).bind(blok.datum, groep).all();
-  return isVrij(blok, volleMomenten(results, r.soort === 'blokkering' ? { personen: PLANNING.mensen } : r));
+async function overlapt(db, { id, groep, datum, start, eind }) {
+  const b = PLANNING.buffer;
+  const { results } = await db.prepare(`SELECT id FROM boekingen WHERE ${BEZET} AND datum = ? AND id <> ? AND groep <> ?
+    AND start < ? AND eind > ? LIMIT 1`).bind(datum, id, groep, eind + b, start - b).all();
+  return results.length > 0;
 }
 
 /** Mail naar de klant. `soort`: 'bevestigd', 'verplaatst', 'geannuleerd' of 'geweigerd'. Geeft de meldingscode terug. */
@@ -107,7 +107,7 @@ async function verwerk(request, env) {
     // Bij een fout het formulier opnieuw tonen met alles wat al ingevuld was.
     const opnieuw = (m, status) => toonWeek(env, isGeldigeDatum(blok.datum) ? blok.datum : '', { m, bezoek: invoer, status });
     if (!geldig) return opnieuw('bezoek-ongeldig', 400);
-    if (!f.get('toch') && !isVrij(blok, await bezetteBlokken(db, blok.datum, blok.datum, g))) return opnieuw('bezoek-conflict', 409);
+    if (!f.get('toch') && await overlapt(db, { id: 0, groep: '', ...blok })) return opnieuw('bezoek-conflict', 409);
     await slaBoekingOp(db, g, [blok], { status: 'bevestigd' });
     return terug(new URL(`/beheer/?week=${maandagVan(blok.datum)}`, request.url), 'bezoek-gepland');
   }
@@ -141,11 +141,11 @@ async function verwerk(request, env) {
   }
   if (actie === 'verplaats') {
     const id = Number(f.get('id')), datum = String(f.get('datum') || ''), start = Number(f.get('start'));
-    const { results } = await db.prepare(`SELECT start, eind, status, dienst, soort, personen FROM boekingen WHERE id = ? AND groep = ? AND ${BEZET}`).bind(id, groep).all();
+    const { results } = await db.prepare(`SELECT start, eind, status, dienst FROM boekingen WHERE id = ? AND groep = ? AND ${BEZET}`).bind(id, groep).all();
     if (!results.length || !isGeldigeDatum(datum) || !Number.isInteger(start)) return terug(naarBoeking, 'ongeldig');
     const eind = start + (results[0].eind - results[0].start);
     if (start < 0 || eind > 1440) return terug(naarBoeking, 'ongeldig');
-    if (!f.get('toch') && !(await isNogVrij(db, groep, results[0], { datum, start, eind }))) return terug(naarBoeking, 'conflict');
+    if (!f.get('toch') && await overlapt(db, { id, groep, datum, start, eind })) return terug(naarBoeking, 'conflict');
     const soort = (await db.prepare('SELECT soort FROM boekingen WHERE id = ?').bind(id).first())?.soort;
     const nieuweSoort = soort === 'deel' ? 'deel' : eind > PLANNING.sluit && !isCcDienst(results[0].dienst) ? 'buiten' : 'normaal';
     await db.prepare('UPDATE boekingen SET datum = ?, start = ?, eind = ?, soort = ? WHERE id = ?').bind(datum, start, eind, nieuweSoort, id).run();
@@ -187,9 +187,7 @@ export async function onRequest({ request, env }) {
     if (!isBoekingId(groep)) return html(nietGevonden(), 404);
     const { results } = await env.DB.prepare('SELECT * FROM boekingen WHERE groep = ? ORDER BY datum, start').bind(groep).all();
     if (!results.length) return html(nietGevonden(), 404);
-    const { results: rond } = await env.DB.prepare(`SELECT * FROM boekingen WHERE ${BEZET} AND groep <> ? AND datum >= ? AND datum <= ? ORDER BY datum, start`)
-      .bind(groep, results[0].datum, results.at(-1).datum).all();
-    return html(boekingPagina({ rijen: results, rond, m, mailActief: mailIngesteld(env) }));
+    return html(boekingPagina({ rijen: results, m, mailActief: mailIngesteld(env) }));
   }
 
   return toonWeek(env, url.searchParams.get('week') || '', { m });
@@ -202,7 +200,5 @@ async function toonWeek(env, gevraagd, { m = '', bezoek, status = 200 } = {}) {
   const { results } = await env.DB
     .prepare(`SELECT * FROM boekingen WHERE ${BEZET} AND datum >= ? AND datum <= ? ORDER BY datum, start`)
     .bind(maandag, plusDagen(maandag, 6)).all();
-  const open = await openAanvragen(env.DB);
-  const rond = open.length ? await komendeBoekingen(env.DB, open.map((r) => r.datum).sort()[0]) : [];
-  return html(weekPagina({ maandag, vandaag, rijen: results, open, rond, m, agendaActief: Boolean(env.AGENDA_SLEUTEL), bezoek }), status);
+  return html(weekPagina({ maandag, vandaag, rijen: results, open: await openAanvragen(env.DB), m, agendaActief: Boolean(env.AGENDA_SLEUTEL), bezoek }), status);
 }
