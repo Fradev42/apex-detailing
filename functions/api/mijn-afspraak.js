@@ -3,7 +3,7 @@
  * "Zet in je agenda" na het boeken en de link in de bevestigingsmail.
  * Het id is een willekeurige UUID; het bestand bevat enkel dienst, moment en gemeente.
  */
-import { blokkenVanGroep, klantIcs } from '../../src/lib/boekingen.js';
+import { blokkenVanGroep, klantIcs, agendaPlaats } from '../../src/lib/boekingen.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
 import { isCcDienst } from '../../src/lib/merken.js';
 
@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB || !isBoekingId(id)) return new Response('Niet gevonden', { status: 404 });
   const blokken = await blokkenVanGroep(env.DB, id);
   if (!blokken.length) return new Response('Niet gevonden', { status: 404 });
-  return new Response(klantIcs(id, blokken[0].dienst, blokken[0].gemeente, blokken), {
+  return new Response(klantIcs(id, blokken[0].dienst, agendaPlaats(blokken[0]), blokken), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `inline; filename="${isCcDienst(blokken[0].dienst) ? 'kennismaking-apex-collection-care' : 'afspraak-apex-detailing'}.ics"`,

@@ -5,7 +5,7 @@
  * Enkel vanaf de Collection Care-site (Origin-controle + CORS). Zelfde limieten tegen nep-boekingen als
  * de planner van Detailing (src/lib/beveiliging.js). Turnstile geldt hier niet: dat is aan een domein gebonden.
  *
- * Velden: soort ('thuis' | 'telefoon'), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
+ * Velden: soort ('thuis' | 'video', en 'telefoon' voor een oude versie van de site), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
  * wagens, stalling, toegang (enkel aan huis), interesse (lijst), boodschap, herkomst, bron, website (lokaasveld).
  */
 import { boekbareDagen, vandaagInBelgie, plusDagen } from '../../../src/lib/planning.js';

@@ -17,12 +17,16 @@ export const COLLECTION_CARE = {
   afzenderAdres: 'afspraken@send.apexdetailing.be',
 
   /**
-   * Soorten kennismaking. `minuten` is de tijd die de afspraak in de agenda inneemt (de gewone buffer van
+   * Soorten afspraken. `minuten` is de tijd die de afspraak in de agenda inneemt (de gewone buffer van
    * 30 minuten voor de verplaatsing komt er nog voor en na). PLAATSHOUDER: door Simon na te kijken.
    */
   diensten: {
     'cc-thuis': { naam: 'Kennismaking bij u thuis', kort: 'kennismaking bij u thuis', minuten: 90 },
+    'cc-video': { naam: 'Kennismaking via video', kort: 'kennismaking via video', minuten: 30 },
+    // Niet meer aangeboden op de site; blijft voor afspraken van voor 24 december 2026.
     'cc-telefoon': { naam: 'Telefonische kennismaking', kort: 'telefonische kennismaking', minuten: 30 },
+    // Bezoek aan een bestaande klant: enkel door het team in te plannen in /beheer/, nooit online te boeken.
+    'cc-bezoek': { naam: 'Klantbezoek', kort: 'klantbezoek', minuten: 120 },
   },
 
   /** Kennismakingen pas vanaf 9 uur (openingsuren van Collection Care), en altijd binnen de werkuren. */
@@ -34,6 +38,11 @@ export const COLLECTION_CARE = {
 };
 
 export const isCcDienst = (slug) => Object.hasOwn(COLLECTION_CARE.diensten, String(slug || ''));
+
+export const CC_VIDEO = 'cc-video';
+
+/** Bezoek dat het team zelf inplant: geen mails naar de klant. */
+export const CC_BEZOEK = 'cc-bezoek';
 
 /** Naam van een Collection Care-afspraak in /beheer/, de teamagenda en de mails naar het team. */
 export const ccDienstNaam = (slug) => `Collection Care: ${COLLECTION_CARE.diensten[slug].kort}`;

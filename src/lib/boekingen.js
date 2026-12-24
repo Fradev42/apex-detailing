@@ -9,7 +9,7 @@ export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
 import { diensten } from '../data/diensten.ts';
 import { site, prijzen, contactKanaal } from '../config.ts';
-import { COLLECTION_CARE, isCcDienst, ccDienstNaam } from './merken.js';
+import { COLLECTION_CARE, CC_VIDEO, isCcDienst, ccDienstNaam } from './merken.js';
 
 /**
  * Status van een boeking: 'aangevraagd' (de klant koos een moment, wij moeten nog bevestigen), 'bevestigd'
@@ -42,7 +42,8 @@ export async function zorgVoorSchema(db) {
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   // Latere kolommen: toevoegen als ze nog niet bestaan.
   for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT', 'ALTER TABLE boekingen ADD COLUMN herkomst TEXT', 'ALTER TABLE boekingen ADD COLUMN bron TEXT',
-    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL']) {
+    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL',
+    'ALTER TABLE boekingen ADD COLUMN videolink TEXT']) {
     try { await db.prepare(sql).run(); } catch { /* bestaat al */ }
   }
   schemaKlaar = true;
@@ -60,18 +61,18 @@ export async function bezetteBlokken(db, van, tot) {
 
 const vanafPrijs = (dienst) => diensten.find((d) => d.slug === dienst)?.vanaf ?? null;
 
-/** Bewaart een aanvraag van een klant, met de vanaf-prijs van dat moment (een latere prijswijziging geldt niet voor hem). Ze is pas definitief na bevestigBoeking (in /beheer/). */
-export async function slaBoekingOp(db, gegevens, blokken) {
+/** Bewaart een aanvraag van een klant (of, met status 'bevestigd', een afspraak die het team zelf inplant), met de vanaf-prijs van dat moment (een latere prijswijziging geldt niet voor hem). Ze is pas definitief na bevestigBoeking (in /beheer/). */
+export async function slaBoekingOp(db, gegevens, blokken, { status = 'aangevraagd' } = {}) {
   await zorgVoorSchema(db);
   const groep = crypto.randomUUID();
   const nu = new Date().toISOString();
   // Bewaartermijn (privacyverklaring): afspraken ouder dan 12 maanden wissen.
   await db.prepare('DELETE FROM boekingen WHERE datum < ?').bind(plusDagen(nu.slice(0, 10), -366)).run();
   const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron, details, vanaf, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'aangevraagd')`;
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
   await db.batch(blokken.map((b) => db.prepare(sql).bind(
     groep, b.datum, b.start, b.eind, b.soort, gegevens.dienst, gegevens.formaat, gegevens.naam, gegevens.telefoon,
-    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', vanafPrijs(gegevens.dienst),
+    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', vanafPrijs(gegevens.dienst), status,
   )));
   return groep;
 }
@@ -435,12 +436,15 @@ export function maakIcs(items, naam = 'APEX Detailing') {
   return regels.join('\r\n') + '\r\n';
 }
 
+/** Plaats in de agenda van de klant: de gemeente of het adres, en bij een videogesprek de link. */
+export const agendaPlaats = (r) => (r.dienst === CC_VIDEO ? r.videolink : r.gemeente) || '';
+
 /** Agenda-items voor de klant (dienst en moment, geen persoonsgegevens). */
-export function klantIcs(id, dienst, gemeente, blokken) {
+export function klantIcs(id, dienst, plaats, blokken) {
   const cc = isCcDienst(dienst);
   return maakIcs(blokken.map((b, i) => ({
     uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: cc ? b.eind : klantBlok(b).eind,
-    ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: gemeente || '',
+    ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: plaats || '',
   })), cc ? COLLECTION_CARE.naam : undefined);
 }
 
@@ -449,7 +453,9 @@ export function ccKlantItem(dienst) {
   const d = COLLECTION_CARE.diensten[dienst];
   return {
     titel: `${COLLECTION_CARE.naam}: ${d.kort}`,
-    omschrijving: dienst === 'cc-telefoon'
+    omschrijving: dienst === CC_VIDEO
+      ? `${d.naam} met ${COLLECTION_CARE.naam}. Open de videolink op het afgesproken moment.`
+      : dienst === 'cc-telefoon'
       ? `${d.naam} met ${COLLECTION_CARE.naam}. Wij bellen u op het afgesproken moment.`
       : `${d.naam} met ${COLLECTION_CARE.naam}. Wij komen langs op het opgegeven adres.`,
   };
@@ -458,7 +464,7 @@ export function ccKlantItem(dienst) {
 /** Blokken van één boeking. Voor het agenda-bestand van de klant enkel als ze bevestigd is. */
 export async function blokkenVanGroep(db, groep, { ookAanvraag = false } = {}) {
   const { results } = await db
-    .prepare(`SELECT datum, start, eind, soort, dienst, gemeente FROM boekingen WHERE groep = ? AND ${ookAanvraag ? BEZET : "status = 'bevestigd'"} ORDER BY datum, start`)
+    .prepare(`SELECT datum, start, eind, soort, dienst, gemeente, videolink FROM boekingen WHERE groep = ? AND ${ookAanvraag ? BEZET : "status = 'bevestigd'"} ORDER BY datum, start`)
     .bind(groep)
     .all();
   return results;

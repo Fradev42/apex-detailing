@@ -65,7 +65,8 @@ summary.knop::-webkit-details-marker { display: none; }
 
 /* Weekkop en cijfers */
 .weekkop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; }
-.weeknav { display: flex; gap: 0.5rem; }
+.weeknav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#bezoek { scroll-margin-top: 7.5rem; }
 .cijfers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
 .cijfer { background: var(--wit); border-radius: var(--radius); padding: 1rem 1.25rem; border: 1px solid var(--lijn); }
 .cijfer b { display: block; font-size: 1.7rem; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
@@ -115,14 +116,16 @@ summary.knop::-webkit-details-marker { display: none; }
 .tweekol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .kaart { background: var(--wit); border-radius: var(--radius); padding: 1.35rem 1.5rem; border: 1px solid var(--lijn); }
 .kaart p { margin: 0 0 0.75rem; }
-.formulier { display: grid; gap: 0.8rem; }
+.formulier { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
 .formulier .knop { justify-self: start; }
 .formulier--rij { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-top: 0.75rem; }
 .formulier--rij p { flex-basis: 100%; margin: 0; font-size: 0.85rem; }
 .rij { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 label { display: grid; gap: 0.25rem; font-weight: 700; font-size: 0.88rem; }
 label.vink { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 2.75rem; }
-input, select { font: inherit; font-weight: 500; min-height: 2.75rem; padding: 0.45rem 0.7rem; border: 1.5px solid var(--lijn-sterk); border-radius: var(--radius-klein); background: var(--wit); color: var(--tekst); }
+input, select, textarea { font: inherit; font-weight: 500; min-height: 2.75rem; padding: 0.45rem 0.7rem; border: 1.5px solid var(--lijn-sterk); border-radius: var(--radius-klein); background: var(--wit); color: var(--tekst); }
+select { width: 100%; min-width: 0; }
+textarea { resize: vertical; }
 input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 
 /* Details van een boeking */
@@ -142,7 +145,7 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
   .raster { display: none; }
   .daglijst { display: block; }
   .cijfers { grid-template-columns: repeat(2, 1fr); }
-  .tweekol { grid-template-columns: 1fr; }
+  .tweekol { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 30em) {
   .balk nav a[target] { display: none; }
@@ -150,6 +153,7 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
   .balk nav { width: 100%; justify-content: space-between; }
   .weeknav { width: 100%; }
   .weeknav .knop { flex: 1; }
+  .weeknav a[href='#bezoek'] { flex-basis: 100%; }
   .gegevens { grid-template-columns: 1fr; gap: 0.1rem; }
   .gegevens dd { margin-bottom: 0.5rem; }
 }
