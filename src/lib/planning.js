@@ -32,19 +32,19 @@ export const PLANNING = {
   ],
 };
 
-/** PLAATSHOUDER: hoe lang elke dienst duurt (in minuten), voor een middelgrote personenwagen. */
+/** PLAATSHOUDER: hoe lang elke dienst duurt (in minuten), voor een middelgrote personenwagen. Verhoogd op 24 december 2026; pas prijs (src/data/diensten.ts) en duur samen aan. */
 export const DUUR = {
-  'exterieur-handwas': 90,
-  interieurreiniging: 150,
-  'volledige-detailing': 270,
-  polijsten: 480,
-  'keramische-coating': 720,
-  'leasewagen-inleveren': 300,
+  'exterieur-handwas': 120,
+  interieurreiniging: 180,
+  'volledige-detailing': 360,
+  polijsten: 540,
+  'keramische-coating': 840,
+  'leasewagen-inleveren': 390,
   // Extra's (14 december 2026).
-  'koplampen-polijsten': 60,
-  'ozonbehandeling-auto': 60,
-  'dashcam-inbouwen': 90,
-  'tweedehands-auto-checken': 60,
+  'koplampen-polijsten': 90,
+  'ozonbehandeling-auto': 90,
+  'dashcam-inbouwen': 120,
+  'tweedehands-auto-checken': 90,
 };
 
 /** Langer werk voor grotere wagens. */
