@@ -1,7 +1,9 @@
 /**
  * Diensten. Elke dienst krijgt een eigen pagina op /diensten/<slug>/.
- * Vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (zie prijsplan-apex-detailing.pdf):
- * elke dienst levert minstens ca. € 37 per uur op bij de duur in src/lib/planning.js (DUUR).
+ * Vanaf-prijzen verhoogd op 24 december 2026 (Simon: prijzen in ons voordeel, met meer uren per dienst),
+ * daarna afgestemd op de gepubliceerde prijzen en duurtijden van Belgische concurrenten (zie PR 19).
+ * Rekenregel: elke dienst levert minstens € 44 per uur op (incl. btw, na productkost) bij de duur in
+ * src/lib/planning.js (DUUR); tests/planning.test.mjs controleert dat.
  * PLAATSHOUDER: duurtijden blijven schattingen; pas prijs en DUUR samen aan.
  */
 export interface Dienst {
@@ -26,10 +28,10 @@ export const diensten: Dienst[] = [
     slug: 'exterieur-handwas',
     titel: 'Exterieur handwas',
     seoTitel: 'Mobiele handwas aan huis',
-    beschrijving: 'Veilige handwas van je wagen bij jou thuis of op het werk in West- en Oost-Vlaanderen. Velgen, ramen en een beschermlaag inbegrepen. Vanaf € 65.',
+    beschrijving: 'Veilige handwas van je wagen bij jou thuis of op het werk in West- en Oost-Vlaanderen. Velgen, ramen en een beschermlaag inbegrepen. Vanaf € 89.',
     kort: 'Grondige, krasvrije handwas met velgen, ramen en een beschermlaag.',
-    vanaf: 65,
-    duur: '1 tot 1,5 uur',
+    vanaf: 89,
+    duur: 'ongeveer 2 uur',
     intro: 'Een wasstraat doet je lak geen goed: borstels laten fijne krasjes achter die je in de zon ziet als spinnenwebben. Wij wassen met de hand, met de twee-emmermethode en schone microvezel, bij jou voor de deur.',
     inbegrepen: [
       'Voorwas met actief schuim',
@@ -50,10 +52,10 @@ export const diensten: Dienst[] = [
     slug: 'interieurreiniging',
     titel: 'Interieurreiniging',
     seoTitel: 'Interieurreiniging van je wagen, aan huis',
-    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder verzorgen. West- en Oost-Vlaanderen, vanaf € 109.',
+    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder verzorgen. West- en Oost-Vlaanderen, vanaf € 159.',
     kort: 'Stofzuigen, zetels en matten shampooën, leder en kunststof reinigen en verzorgen.',
-    vanaf: 109,
-    duur: '2 tot 3 uur',
+    vanaf: 159,
+    duur: '3 tot 4 uur',
     intro: 'Kruimels, vlekken, hondenhaar of gewoon een interieur dat weer fris moet ruiken. Wij reinigen elk hoekje, van de naden van de zetels tot de luchtroosters.',
     inbegrepen: [
       'Grondig stofzuigen, ook onder de zetels en in de koffer',
@@ -74,10 +76,10 @@ export const diensten: Dienst[] = [
     slug: 'volledige-detailing',
     titel: 'Volledige detailing',
     seoTitel: 'Volledige detailing binnen en buiten',
-    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 189.',
+    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 295.',
     kort: 'Binnen en buiten: handwas, lak decontamineren, interieur dieptereinigen en beschermen.',
-    vanaf: 189,
-    duur: '4 tot 5 uur',
+    vanaf: 295,
+    duur: '6 tot 7 uur',
     intro: 'Onze populairste beurt. De wagen wordt binnen en buiten volledig aangepakt, inclusief het verwijderen van vastzittend vuil op de lak dat met wassen alleen niet weggaat.',
     inbegrepen: [
       'Alles van de exterieur handwas',
@@ -96,16 +98,16 @@ export const diensten: Dienst[] = [
     slug: 'polijsten',
     titel: 'Polijsten en lakcorrectie',
     seoTitel: 'Wagen laten polijsten, aan huis',
-    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak weg. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 299.',
+    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak weg. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 379.',
     kort: 'Krassen van de wasstraat, hologrammen en doffe lak wegpolijsten.',
-    vanaf: 299,
-    duur: '6 tot 12 uur, soms over twee dagen',
+    vanaf: 379,
+    duur: '8 tot 13 uur, soms over twee dagen',
     intro: 'In de zon zie je ze: fijne cirkelkrasjes, doffe plekken, waas. Met de machine polijsten we een flinterdun laagje lak weg, zodat de lak weer diep glanst. We meten eerst de laagdikte, zodat er genoeg lak overblijft.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
       'Laagdiktemeting van de lak',
       'Afplakken van rubbers en kunststof',
-      'Eenstaps polijstbeurt (vanaf € 299) of tweestaps correctie (vanaf € 449)',
+      'Eenstaps polijstbeurt (vanaf € 379) of tweestaps correctie (vanaf € 579)',
       'Beschermlaag of wax na het polijsten',
       'Foto’s voor en na',
     ],
@@ -119,10 +121,10 @@ export const diensten: Dienst[] = [
     slug: 'keramische-coating',
     titel: 'Keramische coating',
     seoTitel: 'Keramische coating voor je wagen',
-    beschrijving: 'Keramische coating aan huis: jarenlange bescherming, diepe glans en makkelijker wassen. Inclusief polijstbeurt. West- en Oost-Vlaanderen, vanaf € 549.',
+    beschrijving: 'Keramische coating aan huis: jarenlange bescherming, diepe glans en makkelijker wassen. Inclusief polijstbeurt. West- en Oost-Vlaanderen, vanaf € 699.',
     kort: 'Polijsten en een harde, glanzende beschermlaag die jaren meegaat.',
-    vanaf: 549,
-    duur: '1 tot 2 dagen',
+    vanaf: 699,
+    duur: '2 dagen',
     intro: 'Een keramische coating is een harde, glasachtige laag op de lak. Vuil hecht minder, water parelt eraf en de glans blijft jaren. Omdat de coating alles vastzet wat eronder zit, polijsten we de lak er altijd eerst voor.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
@@ -142,10 +144,10 @@ export const diensten: Dienst[] = [
     slug: 'leasewagen-inleveren',
     titel: 'Leasewagen inleverklaar',
     seoTitel: 'Leasewagen inleverklaar maken',
-    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 199.',
+    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 299.',
     kort: 'Binnen en buiten proper, lichte krasjes weg: zo vermijd je kosten bij het inleveren.',
-    vanaf: 199,
-    duur: '4 tot 6 uur',
+    vanaf: 299,
+    duur: '6 tot 7 uur',
     intro: 'Bij het inleveren van een leasewagen wordt hij nagekeken op vuil, vlekken en krassen. Een vuil interieur of een doffe plek kan een stevige factuur opleveren. Wij maken de wagen inleverklaar, bij jou thuis of op de parking van je werk.',
     inbegrepen: [
       'Volledige interieurreiniging, ook vlekken en geurtjes',
@@ -166,11 +168,11 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Koplampen polijsten',
     seoTitel: 'Koplampen laten polijsten aan huis',
-    beschrijving: 'Doffe, gele koplampen weer helder bij jou thuis: schuren, polijsten en een UV-coating tegen nieuwe vergeling. West- en Oost-Vlaanderen, vanaf € 79 per paar.',
+    beschrijving: 'Doffe, gele koplampen weer helder bij jou thuis: schuren, polijsten en een UV-coating tegen nieuwe vergeling. West- en Oost-Vlaanderen, vanaf € 95 per paar.',
     kort: 'Doffe, gele koplampen weer helder, met een UV-coating die ze zo houdt.',
-    vanaf: 79,
-    duur: '45 minuten tot 1 uur',
-    intro: 'Doffe, gele koplampen maken een wagen ouder dan hij is en geven \'s avonds merkbaar minder licht. De oorzaak is de beschermlaag van het kunststof, die verweert door zon, strooizout en wasstraten. Wij schuren die laag weg, polijsten de koplampen weer helder en zetten er een nieuwe UV-coating op. Bij jou thuis, in ongeveer een uur.',
+    vanaf: 95,
+    duur: '1 tot 1,5 uur',
+    intro: 'Doffe, gele koplampen maken een wagen ouder dan hij is en geven \'s avonds merkbaar minder licht. De oorzaak is de beschermlaag van het kunststof, die verweert door zon, strooizout en wasstraten. Wij schuren die laag weg, polijsten de koplampen weer helder en zetten er een nieuwe UV-coating op. Bij jou thuis, in 1 tot 1,5 uur.',
     inbegrepen: [
       'Rond de koplampen afplakken, zodat lak en rubbers veilig zijn',
       'De verweerde laag nat wegschuren, van grof naar fijn',
@@ -180,7 +182,7 @@ export const diensten: Dienst[] = [
     ],
     voorWie: ['Wagens van een jaar of vijf en ouder met gele of doffe koplampen', 'Voor de verkoop: een goedkope manier om je wagen jonger te laten ogen', 'Wie \'s avonds slecht ziet met de lichten aan'],
     vragen: [
-      { vraag: 'Wat kost koplampen polijsten?', antwoord: 'Vanaf € 79 voor twee koplampen, inclusief UV-coating en btw. Combineer je het met een andere beurt, dan komen we in één keer langs.' },
+      { vraag: 'Wat kost koplampen polijsten?', antwoord: 'Vanaf € 95 voor twee koplampen, inclusief UV-coating en btw. Combineer je het met een andere beurt, dan komen we in één keer langs.' },
       { vraag: 'Werkt koplampen polijsten met tandpasta of WD-40?', antwoord: 'Even. Tandpasta schuurt een beetje van de doffe laag weg, maar laat het kunststof onbeschermd achter, zodat het binnen enkele maanden opnieuw vergeelt. Wij zetten na het polijsten een UV-coating, zodat het resultaat veel langer blijft.' },
       { vraag: 'Krijgen jullie elke koplamp weer helder?', antwoord: 'De buitenkant bijna altijd. Zit er vocht of vuil aan de binnenkant van de koplamp, dan kunnen we daar niet bij. Dat zien we vooraf en dan zeggen we het je eerlijk.' },
     ],
@@ -190,10 +192,10 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Ozonbehandeling',
     seoTitel: 'Ozonbehandeling auto: rookgeur verwijderen',
-    beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 59.',
+    beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 85.',
     kort: 'Rook-, dieren- of muffe geur echt weg, niet overgeparfumeerd.',
-    vanaf: 59,
-    duur: 'ongeveer 1 uur, verluchten inbegrepen',
+    vanaf: 85,
+    duur: '1 tot 1,5 uur, verluchten inbegrepen',
     intro: 'Een luchtverfrisser verbergt een geur, ozon pakt ze aan. Ozon dringt door in de bekleding, de hemel en de luchtkanalen en breekt de geurdeeltjes daar af. Na de behandeling verluchten we de wagen tot er geen ozon meer in hangt. Het werkt het best na een grondige interieurreiniging: waar het vuil blijft zitten, komt de geur terug.',
     inbegrepen: [
       'Nakijken waar de geur vandaan komt',
@@ -206,7 +208,7 @@ export const diensten: Dienst[] = [
     vragen: [
       { vraag: 'Is een ozonbehandeling in de auto gevaarlijk?', antwoord: 'Ozon is schadelijk om in te ademen. Daarom zit er tijdens de behandeling niemand in de wagen, en verluchten we hem grondig voor je instapt. Daarna is de ozon weg en rij je gewoon verder.' },
       { vraag: 'Kan ik een ozonbehandeling zelf doen?', antwoord: 'Je kan een ozonapparaat kopen of huren, maar de juiste tijd hangt af van de wagen en de geur. Te kort helpt niet, te lang is niet goed voor rubber en kunststof. Wij kennen de juiste instelling en verluchten goed na.' },
-      { vraag: 'Wat kost een ozonbehandeling voor de auto?', antwoord: 'Vanaf € 59, inclusief btw. Bij een sterke rookgeur raden we er een interieurreiniging bij aan, want de geur zit vooral in het vuil in de stof. Dan doen we beide in één bezoek.' },
+      { vraag: 'Wat kost een ozonbehandeling voor de auto?', antwoord: 'Vanaf € 85, inclusief btw. Bij een sterke rookgeur raden we er een interieurreiniging bij aan, want de geur zit vooral in het vuil in de stof. Dan doen we beide in één bezoek.' },
       { vraag: 'Is de geur in één keer weg?', antwoord: 'Meestal wel. In een wagen waarin jaren gerookt is, kan een tweede behandeling nodig zijn. Dat zeggen we je eerlijk na de eerste.' },
     ],
   },
@@ -215,10 +217,10 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Dashcam inbouwen',
     seoTitel: 'Dashcam laten inbouwen aan huis',
-    beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 79.',
+    beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 139.',
     kort: 'Kabels onzichtbaar weggewerkt en vast aangesloten, met parkeerbewaking.',
-    vanaf: 79,
-    duur: '1 tot 1,5 uur',
+    vanaf: 139,
+    duur: '1,5 tot 2 uur',
     intro: 'Een dashcam met een kabel naar de sigarettenaansteker hangt los en filmt niet als je wagen geparkeerd staat. Wij bouwen hem vast in: de kabel loopt onzichtbaar langs de hemel en de stijl naar de zekeringkast. Zo start hij vanzelf met de wagen en bewaakt hij ook als je geparkeerd staat, zonder je accu leeg te trekken.',
     inbegrepen: [
       'Plaats kiezen achter de binnenspiegel, buiten je zicht en binnen het bereik van de ruitenwissers',
@@ -230,7 +232,7 @@ export const diensten: Dienst[] = [
     ],
     voorWie: ['Wie bewijs wil bij een ongeval of aanrijding', 'Wagens die op straat of op een publieke parking staan', 'Wie al een dashcam kocht maar de kabels niet zelf wil wegwerken', 'Bedrijfswagens en taxi\'s'],
     vragen: [
-      { vraag: 'Wat kost een dashcam laten inbouwen?', antwoord: 'De montage kost vanaf € 79, inclusief btw. De dashcam zelf zit er niet in. Heb je er al een, dan bouwen we die in. Heb je er nog geen, dan raden we je vooraf een goed model aan of brengen we er een mee, aan een prijs die we vooraf afspreken. Heeft je dashcam geen hardwire-kit, dan brengen we de juiste mee (meestal € 20 à € 30).' },
+      { vraag: 'Wat kost een dashcam laten inbouwen?', antwoord: 'De montage kost vanaf € 139, inclusief btw. De dashcam zelf zit er niet in. Heb je er al een, dan bouwen we die in. Heb je er nog geen, dan raden we je vooraf een goed model aan of brengen we er een mee, aan een prijs die we vooraf afspreken. Heeft je dashcam geen hardwire-kit, dan brengen we de juiste mee (meestal € 20 à € 30).' },
       { vraag: 'Mag een dashcam in België?', antwoord: 'Ja, voor eigen gebruik, bijvoorbeeld als bewijs bij een ongeval. De beelden vallen wel onder de privacyregels: bewaar ze niet langer dan nodig en zet ze niet online met herkenbare personen of nummerplaten. Een sticker op de wagen is niet verplicht.' },
       { vraag: 'Trekt de parkeerbewaking mijn accu leeg?', antwoord: 'Nee. De hardwire-kit zet de dashcam uit als de accuspanning te laag wordt, zodat je wagen altijd start.' },
       { vraag: 'Kan dat in elke wagen?', antwoord: 'Bijna altijd. Zit er achter de binnenspiegel al een camera of sensor van de wagen, dan zoeken we een plek die die niet stoort. Geef bij het boeken merk en model op, dan kijken we het vooraf na.' },
@@ -241,10 +243,10 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Lakcheck tweedehandswagen',
     seoTitel: 'Tweedehands auto laten checken: lakdikte meten',
-    beschrijving: 'Een tweedehandswagen op het oog? Wij meten de lakdikte van elk paneel, zoeken sporen van schadeherstel en lezen foutcodes uit. Ter plaatse, vanaf € 79.',
+    beschrijving: 'Een tweedehandswagen op het oog? Wij meten de lakdikte van elk paneel, zoeken sporen van schadeherstel en lezen foutcodes uit. Ter plaatse, vanaf € 95.',
     kort: 'Elk paneel gemeten: weet vóór je koopt of de wagen overgespoten of hersteld is.',
-    vanaf: 79,
-    duur: 'ongeveer 1 uur',
+    vanaf: 95,
+    duur: '1 tot 1,5 uur',
     intro: 'Een glanzende advertentie zegt weinig over het verleden van een wagen. Met een lakdiktemeter meten we elk paneel: is de lak ergens dikker, dan is dat deel overgespoten of hersteld, vaak na een aanrijding. We komen naar de wagen, bij jou of bij de verkoper, en je krijgt een kort verslag met foto\'s. Zo weet je waar je aan toe bent voor je de prijs afspreekt.',
     inbegrepen: [
       'Lakdikte meten op elk paneel, ook dorpels, stijlen en dak',
@@ -257,7 +259,7 @@ export const diensten: Dienst[] = [
     voorWie: ['Wie een occasie koopt bij een particulier', 'Een tweedehandswagen bij een handelaar, voor je tekent', 'Een leasewagen die je overneemt'],
     vragen: [
       { vraag: 'Is dit een aankoopkeuring?', antwoord: 'Nee. We controleren carrosserie, lak, banden en interieur en lezen de foutcodes uit, maar we testen motor, remmen en ophanging niet op een brug. Een volledige technische aankoopkeuring doe je in een keuringscentrum of garage. Onze lakcheck is sneller, goedkoper en komt naar de wagen toe.' },
-      { vraag: 'Wat kost het om een tweedehands auto te laten checken?', antwoord: 'Vanaf € 79, inclusief btw. Staat de wagen verder weg, dan geldt de gewone verplaatsingsregel van onze prijzenpagina.' },
+      { vraag: 'Wat kost het om een tweedehands auto te laten checken?', antwoord: 'Vanaf € 95, inclusief btw. Staat de wagen verder weg, dan geldt de gewone verplaatsingsregel van onze prijzenpagina.' },
       { vraag: 'Kunnen jullie bij de verkoper langsgaan?', antwoord: 'Ja, als de verkoper akkoord gaat. Spreek een moment af en geef het adres van de wagen op bij het boeken. Je mag erbij zijn, maar het hoeft niet: je krijgt het verslag met foto\'s.' },
       { vraag: 'Wat betekent een dikkere lak?', antwoord: 'Fabriekslak is meestal ongeveer 80 tot 180 micron dik. Ligt een paneel duidelijk hoger, dan is het overgespoten. Vanaf ongeveer 300 micron zit er vaak plamuur onder, een teken van schadeherstel. Een overgespoten deel is niet altijd erg, maar je wil het weten voor je de prijs afspreekt.' },
     ],
