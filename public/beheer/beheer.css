@@ -60,6 +60,7 @@ summary.knop::-webkit-details-marker { display: none; }
 
 .pil { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--vlak); color: var(--accent); font-size: 0.78rem; font-weight: 700; vertical-align: middle; }
 .pil--groen { background: var(--mint); color: var(--accent-donker); }
+.pil--open { background: #fdf3cf; color: #6f5100; }
 .pil--rood { background: #f6e9e7; color: var(--bordeaux); }
 
 /* Weekkop en cijfers */
@@ -96,6 +97,10 @@ summary.knop::-webkit-details-marker { display: none; }
 .blok--blokkering { background: repeating-linear-gradient(135deg, var(--vlak) 0 8px, #e4e2da 8px 16px); border-left-color: var(--lijn-sterk); color: var(--zacht); }
 .blok--blokkering b { color: var(--zacht); }
 .blok--klaar { opacity: 0.6; }
+/* Nog te bevestigen: geel en gestippeld, ook voor Collection Care. */
+.blok--open { background: #fdf3cf; border: 1.5px dashed #a87b00; border-left: 4px solid #a87b00; }
+.blok--open:hover { background: #fae9ae; }
+.blok--open .blok__label { color: #6f5100; }
 
 /* Daglijst (mobiel) */
 .daglijst { display: none; }
@@ -171,3 +176,10 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .tabel th, .tabel td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--lijn, #e3e1da); vertical-align: top; }
 .tabel th:last-child, .tabel td:last-child { text-align: right; width: 5rem; font-variant-numeric: tabular-nums; }
 .tabel th { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
+
+/* Aanvragen die op bevestiging wachten */
+.aanvragen { border-top: 4px solid #a87b00; margin-bottom: 1.5rem; }
+.aanvragen ul { list-style: none; margin: 0; padding: 0; }
+.aanvraag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid var(--lijn); }
+.aanvraag > div:first-child { display: grid; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
+.aanvraag form { margin: 0; }

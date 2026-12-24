@@ -78,7 +78,7 @@ export async function komendePerTelefoon(db, telefoon, vanaf) {
   const sleutel = telefoonSleutel(telefoon);
   if (!sleutel) return 0;
   const { results } = await db
-    .prepare("SELECT DISTINCT groep, telefoon FROM boekingen WHERE status = 'bevestigd' AND soort <> 'blokkering' AND datum >= ? AND telefoon IS NOT NULL")
+    .prepare("SELECT DISTINCT groep, telefoon FROM boekingen WHERE status IN ('aangevraagd', 'bevestigd') AND soort <> 'blokkering' AND datum >= ? AND telefoon IS NOT NULL")
     .bind(vanaf)
     .all();
   return results.filter((r) => telefoonSleutel(r.telefoon) === sleutel).length;

@@ -60,37 +60,37 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     <div class="raster-velden">
       <div class="veld"><label for="p-naam">Naam <span class="verplicht">(verplicht)</span></label><input id="p-naam" name="naam" autocomplete="name" maxlength="120" aria-describedby="p-naam-fout" /><p class="veld__fout" id="p-naam-fout" hidden></p></div>
       <div class="veld"><label for="p-telefoon">Telefoon <span class="verplicht">(verplicht)</span></label><input id="p-telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="p-telefoon-fout" /><p class="veld__fout" id="p-telefoon-fout" hidden></p></div>
-      <div class="veld"><label for="p-email">E-mailadres <span class="hint" id="p-email-hint">(optioneel)</span></label><input id="p-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="p-email-fout" /><p class="veld__fout" id="p-email-fout" hidden></p></div>
-      <div class="veld"><label for="p-gemeente">Adres of gemeente <span class="verplicht">(verplicht)</span></label><input id="p-gemeente" name="gemeente" autocomplete="street-address" maxlength="80" placeholder="Bv. Kerkstraat 1, 8800 Roeselare" aria-describedby="p-gemeente-fout" /><p class="veld__fout" id="p-gemeente-fout" hidden></p></div>
-      <div class="veld"><label for="p-wagen">Merk en model</label><input id="p-wagen" name="wagen" maxlength="120" placeholder="Bv. Volkswagen Golf" /></div>
+      <div class="veld"><label for="p-email">E-mailadres <span class="verplicht">(verplicht)</span></label><input id="p-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="p-email-fout" /><p class="veld__fout" id="p-email-fout" hidden></p></div>
+      <div class="veld"><label for="p-gemeente"><span data-label="gemeente">Adres of gemeente</span> <span class="verplicht">(verplicht)</span></label><input id="p-gemeente" name="gemeente" autocomplete="street-address" maxlength="80" placeholder="Bv. Kerkstraat 1, 8800 Roeselare" aria-describedby="p-gemeente-fout" /><p class="veld__fout" id="p-gemeente-fout" hidden></p></div>
+      <div class="veld"><label for="p-wagen"><span data-label="wagen">Merk en model</span> <span class="verplicht" data-verplicht="wagen" hidden>(verplicht)</span></label><input id="p-wagen" name="wagen" maxlength="120" placeholder="Bv. Volkswagen Golf" aria-describedby="p-wagen-fout" /><p class="veld__fout" id="p-wagen-fout" hidden></p></div>
     </div>
+    {/* Vragen die bij de gekozen dienst horen: src/lib/extra-velden.js, getekend door tekenExtra(). */}
+    <fieldset class="planner__extra" hidden><legend></legend><div class="raster-velden"></div></fieldset>
     <div class="veld"><label for="p-herkomst">Hoe ken je ons? <span class="hint">(optioneel)</span></label>
       <select id="p-herkomst" name="herkomst"><option value="">Maak een keuze</option>{Object.entries(HERKOMST).map(([w, l]) => <option value={w}>{l}</option>)}</select></div>
     <input type="hidden" name="bron" value="" />
     <div class="veld"><label for="p-boodschap">Nog iets dat we moeten weten?</label><textarea id="p-boodschap" name="boodschap" rows="3" maxlength="3000" placeholder="Bv. hondenhaar, ondergrondse garage, code van de poort …"></textarea></div>
     <div class="planner__controle" hidden></div>
     <p class="formulier__fout" role="alert" hidden></p>
-    <button class="knop knop--groot" type="submit">Bevestig mijn afspraak</button>
+    <button class="knop knop--groot" type="submit">Vraag deze afspraak aan</button>
+    <p class="formulier__privacy">Je afspraak is definitief zodra wij ze bevestigen. Dat doen we binnen één werkdag, per e-mail.</p>
     <p class="formulier__privacy">{prijsbelofte} Zie ook onze <a href="/privacy/">privacyverklaring</a>.</p>
   </form>
 
   <section class="planner__klaar" hidden tabindex="-1" aria-live="polite">
-    <h2>Je afspraak staat ingepland</h2>
+    <h2>Je aanvraag is verstuurd</h2>
+    <p><strong>Je afspraak is nog niet definitief.</strong> We kijken ze na en bevestigen ze binnen één werkdag. Tot dan houden we dit moment voor je vrij:</p>
     <ul class="vinklijst planner__klaarlijst"></ul>
-    <div class="planner__agenda">
-      <p class="planner__agendatitel">Zet je afspraak in je agenda</p>
-      <div class="planner__agendaknoppen"></div>
-    </div>
     <p class="planner__mailtekst"></p>
-    <p>We zijn er op het afgesproken moment{telHref ? <>. Vragen? Bel <a href={telHref}>{site.telefoon.weergave}</a></> : ''}.</p>
+    {telHref && <p>Vragen of toch een ander moment? Bel <a href={telHref}>{site.telefoon.weergave}</a>.</p>}
     <p><a class="knop knop--tweede" href="/">Terug naar de startpagina</a></p>
   </section>
 </div>
 
 <script>
-  import { uur, datumTekst } from '../lib/planning.js';
-  import { FOUTMELDINGEN, telefoonGeldig, emailGeldig } from '../lib/afspraak-logica.js';
-  import { klantItem, googleLink, outlookLink, icsLink } from '../lib/agenda-links.js';
+  import { uur, datumTekst, vandaagInBelgie } from '../lib/planning.js';
+  import { FOUTMELDINGEN, telefoonGeldig, emailGeldig, datumGeldig } from '../lib/afspraak-logica.js';
+  import { veldenVoor, vasteVelden, veldZichtbaar, extraFout } from '../lib/extra-velden.js';
 
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
   const planner = document.getElementById('planner');
@@ -114,8 +114,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     const momentMelding = $('.planner__melding--moment', planner);
     const dienstMelding = $('.planner__melding--dienst', planner);
     const controleVak = $('.planner__controle', planner);
-    // Uit /api/beschikbaarheid?status: gaat er echt een bevestigingsmail weg, en staat Turnstile aan?
-    const instellingen = { mail: false, turnstile: '' };
+    // Uit /api/beschikbaarheid?status: staat Turnstile aan?
+    const instellingen = { turnstile: '' };
     let turnstileId: string | undefined;
     let turnstileToken = '';
     const toonMomentMelding = (tekst: string) => { momentMelding.textContent = tekst; momentMelding.hidden = !tekst; };
@@ -134,23 +134,6 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     };
     const blokTekst = (b: Blok) => `${datumTekst(b.datum)}, ${uur(b.start)} tot ${uur(b.eind)}`;
     const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    function toonAgendaKnoppen(id: string, blokken: Blok[], plaats: string) {
-      const vak = $('.planner__agendaknoppen', klaar);
-      const sel = $<HTMLSelectElement>('#p-dienst', planner);
-      const naam = (sel.selectedOptions[0]?.textContent || 'Detailing').replace(/\s*\(vanaf.*\)\s*$/, '');
-      const meer = blokken.length > 1;
-      const knop = (href: string, tekst: string, extern: boolean) =>
-        `<a class="knop knop--tweede knop--klein" href="${esc(href)}"${extern ? ' target="_blank" rel="noopener"' : ''}>${esc(tekst)}</a>`;
-      const html: string[] = [];
-      if (id) html.push(knop(icsLink(id), meer ? 'Apple / Outlook (alle delen)' : 'Apple / Outlook', false));
-      blokken.forEach((b, i) => {
-        const item = { ...klantItem(naam, b, i, blokken.length), plaats };
-        const deel = meer ? ` (deel ${i + 1})` : '';
-        html.push(knop(googleLink(b, item), `Google Agenda${deel}`, true));
-        html.push(knop(outlookLink(b, item), `Outlook.com${deel}`, true));
-      });
-      vak.innerHTML = html.join('');
-    }
     const zetStap = (n: number) => planner.querySelectorAll('.planner__stappen li').forEach((li) => li.classList.toggle('is-actief', Number((li as HTMLElement).dataset.stap) <= n));
 
     const valTerug = () => { planner.hidden = true; planner.removeAttribute('data-wacht'); if (aanvraag) { aanvraag.hidden = false; aanvraag.removeAttribute('data-wacht'); } };
@@ -173,6 +156,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       dienstMelding.hidden = true;
       staat.dienst = dienstSel.value;
       staat.formaat = formaatSel.value;
+      pasVeldenAan();
       if (!staat.dienst) { moment.hidden = true; duurTekst.textContent = ''; zetStap(1); return; }
       dagenEl.innerHTML = '<p class="hint">Vrije momenten laden…</p>';
       moment.hidden = false;
@@ -243,6 +227,59 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       if (enige.length === 1) { (keuzeEl.querySelector(`input[value="${enige[0]}"]`) as HTMLInputElement).checked = true; staat.keuze = enige[0] as string; toonGegevens(); }
     }
 
+    // Vragen per dienst. Antwoorden blijven bewaard als je van dienst wisselt en dezelfde vraag terugkomt.
+    type Antwoorden = Record<string, string | string[]>;
+    const extraVak = $<HTMLFieldSetElement>('.planner__extra', form);
+    const bewaard: Antwoorden = {};
+    function antwoorden(): Antwoorden {
+      const fd = new FormData(form);
+      return Object.fromEntries(veldenVoor(staat.dienst).map((x) => [x.id, x.soort === 'vinkjes' ? fd.getAll(`x_${x.id}`).map(String) : String(fd.get(`x_${x.id}`) || '')]));
+    }
+    const zichtbareExtra = () => veldenVoor(staat.dienst).filter((x) => veldZichtbaar(x, antwoorden()));
+    const extraFouten = () => zichtbareExtra().filter((x) => {
+      const a = antwoorden()[x.id];
+      if (x.verplicht && !a.length) return true;
+      return x.soort === 'datum' && Boolean(a) && !datumGeldig(String(a));
+    }).map((x) => `x_${x.id}`);
+    const toonAfhankelijk = () => {
+      const a = antwoorden();
+      for (const x of veldenVoor(staat.dienst)) extraVak.querySelector<HTMLElement>(`[data-extra="${x.id}"]`)!.hidden = !veldZichtbaar(x, a);
+    };
+    function pasVeldenAan() {
+      const vast = vasteVelden(staat.dienst);
+      for (const [naam, v] of Object.entries(vast)) {
+        (form.elements.namedItem(naam) as HTMLInputElement).placeholder = v.placeholder;
+        const label = form.querySelector(`[data-label="${naam}"]`);
+        if (label && v.label) label.textContent = v.label;
+      }
+      $('[data-verplicht="wagen"]', form).hidden = !vast.wagen.verplicht;
+      veldFout('wagen', false);
+      const velden = veldenVoor(staat.dienst);
+      extraVak.hidden = !velden.length;
+      $('legend', extraVak).textContent = `Over je beurt: ${dienstSel.selectedOptions[0]?.textContent?.replace(/ \(vanaf.*\)$/, '').toLowerCase()}`;
+      $('.raster-velden', extraVak).innerHTML = velden.map((x) => {
+        const id = `p-x-${x.id}`;
+        const oud = bewaard[x.id];
+        const plicht = x.verplicht ? ' <span class="verplicht">(verplicht)</span>' : '';
+        const hint = x.hint ? `<span class="hint" id="${id}-hint">${esc(x.hint)}</span>` : '';
+        const fout = `<p class="veld__fout" id="p-x_${x.id}-fout" hidden></p>`;
+        const beschrijving = `aria-describedby="${x.hint ? `${id}-hint ` : ''}p-x_${x.id}-fout"`;
+        if (x.soort === 'vinkjes') {
+          return `<fieldset class="veld veld--breed" data-extra="${x.id}" ${beschrijving}><legend>${esc(x.label)}${plicht || ' <span class="hint">(meerdere mogelijk)</span>'}</legend>${hint}<div class="vinkjes">${Object.entries(x.opties!).map(([w, l]) =>
+            `<label class="vinkje"><input type="checkbox" name="x_${x.id}" value="${w}"${Array.isArray(oud) && oud.includes(w) ? ' checked' : ''} /> <span>${esc(l)}</span></label>`).join('')}</div>${fout}</fieldset>`;
+        }
+        const waarde = typeof oud === 'string' ? oud : '';
+        const invoer = x.soort === 'keuze'
+          ? `<select id="${id}" name="x_${x.id}" ${beschrijving}><option value="">Maak een keuze</option>${Object.entries(x.opties!).map(([w, l]) => `<option value="${w}"${w === waarde ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+          : x.soort === 'datum'
+            ? `<input id="${id}" name="x_${x.id}" type="date" min="${vandaagInBelgie()}" value="${esc(waarde)}" ${beschrijving} />`
+            : `<input id="${id}" name="x_${x.id}" maxlength="${x.max}" placeholder="${esc(x.placeholder || '')}" value="${esc(waarde)}" ${beschrijving} />`;
+        return `<div class="veld" data-extra="${x.id}"><label for="${id}">${esc(x.label)}${plicht}</label>${hint}${invoer}${fout}</div>`;
+      }).join('');
+      if (velden.length) toonAfhankelijk();
+    }
+    extraVak.addEventListener('input', () => { Object.assign(bewaard, antwoorden()); toonAfhankelijk(); });
+
     keuzeEl.addEventListener('change', (e) => { staat.keuze = (e.target as HTMLInputElement).value; toonGegevens(); });
 
     function plan(): Blok[] {
@@ -266,7 +303,15 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       const m = document.getElementById(`p-${naam}-fout`)!;
       invoer.setAttribute('aria-invalid', String(fout));
       m.hidden = !fout;
-      m.textContent = fout ? FOUTMELDINGEN[naam as keyof typeof FOUTMELDINGEN] : '';
+      m.textContent = fout ? meldingVoor(naam) : '';
+    };
+    const EIGEN_MELDING: Record<string, string> = {
+      email: 'Vul een geldig e-mailadres in. Hierop krijg je onze bevestiging.',
+      wagen: 'Vul merk en model van de wagen in.',
+    };
+    const meldingVoor = (naam: string) => {
+      const extra = naam.startsWith('x_') && veldenVoor(staat.dienst).find((x) => `x_${x.id}` === naam);
+      return extra ? extraFout(extra) : EIGEN_MELDING[naam] || FOUTMELDINGEN[naam as keyof typeof FOUTMELDINGEN];
     };
 
     form.addEventListener('submit', async (e) => {
@@ -276,10 +321,12 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       const fouten = [
         !v('naam') && 'naam',
         !telefoonGeldig(v('telefoon')) && 'telefoon',
-        v('email') && !emailGeldig(v('email')) && 'email',
+        !emailGeldig(v('email')) && 'email',
         !v('gemeente') && 'gemeente',
+        vasteVelden(staat.dienst).wagen.verplicht && !v('wagen') && 'wagen',
+        ...extraFouten(),
       ].filter(Boolean) as string[];
-      ['naam', 'telefoon', 'email', 'gemeente'].forEach((n) => veldFout(n, fouten.includes(n)));
+      ['naam', 'telefoon', 'email', 'gemeente', 'wagen', ...zichtbareExtra().map((x) => `x_${x.id}`)].forEach((n) => veldFout(n, fouten.includes(n)));
       const sv = $('.formulier__samenvatting', form);
       sv.hidden = !fouten.length;
       sv.textContent = fouten.length ? 'Kijk de velden met een melding na.' : '';
@@ -289,24 +336,23 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       const fout = $('.formulier__fout', form);
       fout.hidden = true;
       knop.disabled = true;
-      knop.textContent = 'Bezig met inplannen…';
+      knop.textContent = 'Bezig met versturen…';
       try {
         if (instellingen.turnstile && !turnstileToken) {
           fout.textContent = 'Even geduld: we controleren nog of je geen robot bent. Probeer het zo opnieuw.';
           fout.hidden = false;
           knop.disabled = false;
-          knop.textContent = 'Bevestig mijn afspraak';
+          knop.textContent = 'Vraag deze afspraak aan';
           return;
         }
-        const body = { ...Object.fromEntries(fd), turnstile: turnstileToken, dienst: staat.dienst, formaat: staat.formaat, datum: staat.datum, start: staat.optie!.start, keuze: staat.keuze };
+        const body = { ...Object.fromEntries([...fd].filter(([n]) => !n.startsWith('x_'))), extra: Object.fromEntries(zichtbareExtra().map((x) => [x.id, antwoorden()[x.id]])), turnstile: turnstileToken, dienst: staat.dienst, formaat: staat.formaat, datum: staat.datum, start: staat.optie!.start, keuze: staat.keuze };
         const res = await fetch('/api/boeken', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
           $('.planner__klaarlijst', klaar).innerHTML = (data.blokken as Blok[]).map((b) => `<li>${blokTekst(b)}${b.soort === 'buiten' ? ' (deels na 18 uur)' : ''}</li>`).join('');
-          toonAgendaKnoppen(String(data.id || ''), data.blokken as Blok[], String(fd.get('gemeente') || ''));
           $('.planner__mailtekst', klaar).textContent = data.mail
-            ? `We stuurden een bevestiging naar ${String(fd.get('email') || '')}.`
-            : 'We bevestigen je afspraak binnen de werkdag met een WhatsApp of sms. Zet ze intussen hierboven in je agenda of maak een schermafbeelding van deze pagina.';
+            ? `Je krijgt nu een mail met je aanvraag op ${v('email')}, en een tweede mail zodra je afspraak bevestigd is. Niets gekregen? Kijk even in je spam.`
+            : `We bevestigen je afspraak via ${v('email')} of ${v('telefoon')}. Maak intussen een schermafbeelding van deze pagina.`;
           planner.querySelectorAll('.planner__blok, .planner__stappen').forEach((el) => ((el as HTMLElement).hidden = true));
           klaar.hidden = false;
           klaar.focus();
@@ -334,10 +380,10 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
           data.fouten.forEach((n: string) => document.getElementById(`p-${n}-fout`) && veldFout(n, true));
           fout.textContent = 'Kijk de velden met een melding na.';
           fout.hidden = false;
-        } else { fout.textContent = 'Het inplannen is niet gelukt. Probeer het opnieuw.'; fout.hidden = false; }
-      } catch { fout.textContent = 'Het inplannen is niet gelukt. Controleer je verbinding en probeer opnieuw.'; fout.hidden = false; }
+        } else { fout.textContent = 'Het versturen is niet gelukt. Probeer het opnieuw.'; fout.hidden = false; }
+      } catch { fout.textContent = 'Het versturen is niet gelukt. Controleer je verbinding en probeer opnieuw.'; fout.hidden = false; }
       knop.disabled = false;
-      knop.textContent = 'Bevestig mijn afspraak';
+      knop.textContent = 'Vraag deze afspraak aan';
     });
 
     // Cloudflare Turnstile (enkel als TURNSTILE_SITEKEY en TURNSTILE_SECRET ingesteld zijn).
@@ -386,9 +432,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         if (!r.ok) return valTerug();
         const status = await r.json().catch(() => null);
         if (!status?.ok) return valTerug();
-        instellingen.mail = Boolean(status.mail);
         instellingen.turnstile = String(status.turnstile || '');
-        if (instellingen.mail) $('#p-email-hint', planner).textContent = '(voor je bevestiging)';
         const aan: string[] = Array.isArray(status.diensten) ? status.diensten : [];
         [...dienstSel.options].forEach((o) => { if (o.value && !aan.includes(o.value)) o.remove(); });
         planner.hidden = false;
@@ -463,10 +507,15 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   .planner .lokaas { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .planner__klaar { background: var(--kleur-wit); border-radius: var(--radius); padding: 2rem; border-top: 4px solid var(--kleur-accent); }
   .planner__klaar:focus { outline: none; }
-  .planner__agenda { margin: 1.25rem 0; padding: 1rem 1.25rem; background: #f3f8f5; border-radius: var(--radius-klein); }
-  .planner__agendatitel { font-weight: 700; margin: 0 0 0.75rem; }
-  .planner__agendaknoppen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .planner .knop--klein { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.95rem; }
+  .planner fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .planner__extra > legend { font-weight: 800; font-size: 1.1rem; padding: 0; margin-bottom: 0.9rem; }
+  .planner .veld legend { font-weight: 700; font-size: 0.95rem; padding: 0; margin-bottom: 0.5rem; }
+  .planner .veld--breed { grid-column: 1 / -1; }
+  .planner .vinkjes { display: grid; gap: 0.5rem; }
+  @media (min-width: 40em) { .planner .vinkjes { grid-template-columns: 1fr 1fr; } }
+  .planner .vinkje { display: flex; align-items: center; gap: 0.7rem; min-height: 2.9rem; padding: 0.55rem 0.9rem; border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein); font-weight: 400; cursor: pointer; }
+  .planner .vinkje:has(input:checked) { border-color: var(--kleur-accent); background: #f3f8f5; }
+  .planner .vinkje input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; padding: 0; accent-color: var(--kleur-accent); }
 
   .planner > * { min-width: 0; }
 </style>
