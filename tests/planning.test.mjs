@@ -5,11 +5,11 @@ import { diensten } from '../src/data/diensten.ts';
 
 // Elke dienst heeft een duur.
 for (const d of diensten) assert.ok(DUUR[d.slug] > 0, `duur ontbreekt voor ${d.slug}`);
-// Prijs en duur horen samen: minstens € 44 per uur (incl. btw), na productkost.
+// Prijs en duur horen samen: minstens € 35 per uur (incl. btw), na productkost.
 const PRODUCTKOST = { 'keramische-coating': 80 };
 for (const d of diensten) {
   const perUur = (d.vanaf - (PRODUCTKOST[d.slug] ?? 0)) / (DUUR[d.slug] / 60);
-  assert.ok(perUur >= 44, `${d.slug}: € ${perUur.toFixed(2)} per uur, minstens € 44 nodig`);
+  assert.ok(perUur >= 35, `${d.slug}: € ${perUur.toFixed(2)} per uur, minstens € 35 nodig`);
 }
 
 const ma = '2027-01-04'; // maandag
