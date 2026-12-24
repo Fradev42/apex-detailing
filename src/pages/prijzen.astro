@@ -19,12 +19,11 @@ import { algemeneVragen } from '../data/vragen';
     <div class="wrap">
       <h2>Vanaf-prijzen per dienst</h2>
       <table class="tabel">
-        <thead><tr><th scope="col">Dienst</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
+        <thead><tr><th scope="col">Dienst</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
         <tbody>
           {pakketten.map((d) => (
             <tr data-onderdeel={`dienst:${d.slug}`}>
               <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
-              <td class="duur">{d.duur}</td>
               <td class="bedrag">{euro(d.vanaf)}</td>
             </tr>
           ))}
@@ -32,12 +31,11 @@ import { algemeneVragen } from '../data/vragen';
       </table>
       <h2 id="extras" style="margin-top:2.5rem">Extra's</h2>
       <table class="tabel">
-        <thead><tr><th scope="col">Extra</th><th scope="col" class="duur">Duur</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
+        <thead><tr><th scope="col">Extra</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
         <tbody>
           {extras.map((d) => (
             <tr data-onderdeel={`dienst:${d.slug}`}>
               <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
-              <td class="duur">{d.duur}</td>
               <td class="bedrag">{euro(d.vanaf)}</td>
             </tr>
           ))}

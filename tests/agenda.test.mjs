@@ -62,6 +62,14 @@ const geweigerd = mailGeannuleerd({ dienst: 'polijsten', gemeente: 'Brugge' }, [
 assert.match(geweigerd.onderwerp, /kunnen we niet bevestigen/);
 assert.ok(!geweigerd.tekst.includes('geannuleerd'));
 
+// Klanten zien enkel het startuur, nooit hoe lang we reserveren (14:00 tot 18:00); het team wel.
+for (const m of [mail, verplaatst, geannuleerd, aanvraag, geweigerd]) {
+  assert.match(m.tekst, /vanaf 14:00/);
+  assert.ok(!/18:00|T170000Z|T17%3A00/.test(m.tekst + m.html), `eindtijd in klantmail: ${m.onderwerp}`);
+}
+assert.ok(ics.includes('DTEND:20261209T133000Z') && !ics.includes('T170000Z'), 'agenda van de klant: kort item op het startuur');
+assert.ok(team.tekst.includes('14:00 tot 18:00'), 'het team ziet het hele tijdslot');
+
 console.log('Agendatests geslaagd.');
 
 // Beheer: weekcijfers en opbouw.

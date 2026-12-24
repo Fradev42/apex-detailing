@@ -52,7 +52,8 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] In Cloudflare (Pages → apex-detailing → Settings → Variables and Secrets) twee **secrets** zetten, zelf gekozen:
   - `BEHEER_WACHTWOORD`: wachtwoord voor de planning op `/beheer/` (gebruikersnaam `apex`).
   - `AGENDA_SLEUTEL`: lange willekeurige tekst. Abonneer daarna in je agenda-app op `https://<site>/api/agenda?sleutel=<AGENDA_SLEUTEL>`.
-- [ ] Duur per dienst en planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
+- [ ] Onze eigen werktijd per beurt meten en daarna de tijdsloten in `src/lib/planning.js` (`DUUR`) verlagen. Ze zijn nu bewust ruim en klanten zien enkel het startuur (Simon, 24 december 2026).
+- [ ] Planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
 - [x] Mails bij een boeking (naar het team en de klant, met agenda-bijlage) werken (Resend ingesteld op 10 december 2026).
 
 ### Beveiliging van /beheer/

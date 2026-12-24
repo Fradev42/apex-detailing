@@ -35,7 +35,6 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         </select>
       </div>
     </div>
-    <p class="planner__duur" aria-live="polite"></p>
     <p class="planner__melding planner__melding--dienst" role="status" hidden>Deze dienst bieden we tijdelijk niet online aan. Kies een andere dienst.</p>
   </section>
 
@@ -88,7 +87,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 </div>
 
 <script>
-  import { uur, datumTekst, vandaagInBelgie } from '../lib/planning.js';
+  import { uur, datumTekst, startTekst, vandaagInBelgie } from '../lib/planning.js';
   import { FOUTMELDINGEN, telefoonGeldig, emailGeldig, datumGeldig } from '../lib/afspraak-logica.js';
   import { veldenVoor, vasteVelden, veldZichtbaar, extraFout } from '../lib/extra-velden.js';
 
@@ -99,7 +98,6 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   if (planner) {
     const dienstSel = $<HTMLSelectElement>('#p-dienst', planner);
     const formaatSel = $<HTMLSelectElement>('#p-formaat', planner);
-    const duurTekst = $('.planner__duur', planner);
     const moment = $('[data-deel="moment"]', planner);
     const dagenEl = $('.planner__dagen', planner);
     const urenEl = $('.planner__uren', planner);
@@ -124,7 +122,6 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     type Optie = { start: number; past: boolean; buiten?: { eind: number; minutenNa18: number }; split?: Blok[] };
     const staat: { dienst: string; formaat: string; minuten: number; datum: string; optie: Optie | null; keuze: string } = { dienst: '', formaat: 'personenwagen', minuten: 0, datum: '', optie: null, keuze: 'past' };
 
-    const duurUit = (m: number) => `${Math.floor(m / 60)} uur${m % 60 ? ` ${m % 60} min` : ''}`.replace(/^0 uur /, '');
     /** Ruwe schatting van de meerprijs: het deel van de vanaf-prijs dat op die minuten valt (200 % = dat deel nog eens). */
     const meerprijs = (minuten: number) => {
       const vanaf = Number(dienstSel.selectedOptions[0]?.dataset.vanaf || 0);
@@ -132,7 +129,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       const extra = Math.max(5, Math.round((vanaf * minuten) / staat.minuten / 5) * 5);
       return `ongeveer € ${extra} extra`;
     };
-    const blokTekst = (b: Blok) => `${datumTekst(b.datum)}, ${uur(b.start)} tot ${uur(b.eind)}`;
+    // Enkel het startuur: hoe lang we reserveren, tonen we bewust niet aan klanten.
     const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const zetStap = (n: number) => planner.querySelectorAll('.planner__stappen li').forEach((li) => li.classList.toggle('is-actief', Number((li as HTMLElement).dataset.stap) <= n));
 
@@ -157,14 +154,13 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       staat.dienst = dienstSel.value;
       staat.formaat = formaatSel.value;
       pasVeldenAan();
-      if (!staat.dienst) { moment.hidden = true; duurTekst.textContent = ''; zetStap(1); return; }
+      if (!staat.dienst) { moment.hidden = true; zetStap(1); return; }
       dagenEl.innerHTML = '<p class="hint">Vrije momenten laden…</p>';
       moment.hidden = false;
       zetStap(2);
       try {
         const data = await haal({ dienst: staat.dienst, formaat: staat.formaat });
         staat.minuten = data.minuten;
-        duurTekst.textContent = `Reken op ongeveer ${duurUit(data.minuten)} werk.`;
         dagenEl.innerHTML = '';
         for (const d of data.dagen as { datum: string; past: number; totaal: number }[]) {
           const knop = document.createElement('button');
@@ -220,8 +216,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       const split = $<HTMLLabelElement>('[data-keuze="split"]', keuzeEl);
       buiten.hidden = !o.buiten;
       split.hidden = !o.split;
-      if (o.buiten) $('.keuze__uitleg', buiten).textContent = ` Van ${uur(o.start)} tot ${uur(o.buiten.eind)} in één keer. Voor de ${duurUit(o.buiten.minutenNa18)} na 18 uur rekenen we het dubbele uurtarief: ${meerprijs(o.buiten.minutenNa18)}.`;
-      if (o.split) $('.keuze__uitleg', split).innerHTML = ` Aan het gewone tarief, in ${o.split.length} delen:<br>${o.split.map(blokTekst).join('<br>')}`;
+      if (o.buiten) $('.keuze__uitleg', buiten).textContent = ` We starten om ${uur(o.start)} en werken in één keer door. Voor de uren na 18 uur rekenen we het dubbele uurtarief: ${meerprijs(o.buiten.minutenNa18)}.`;
+      if (o.split) $('.keuze__uitleg', split).innerHTML = ` Aan het gewone tarief, in ${o.split.length} delen:<br>${o.split.map(startTekst).join('<br>')}`;
       keuzeEl.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
       const enige = [o.buiten && 'buiten', o.split && 'split'].filter(Boolean);
       if (enige.length === 1) { (keuzeEl.querySelector(`input[value="${enige[0]}"]`) as HTMLInputElement).checked = true; staat.keuze = enige[0] as string; toonGegevens(); }
@@ -291,7 +287,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 
     function toonGegevens() {
       const dienst = dienstSel.selectedOptions[0].textContent!.replace(/ \(vanaf.*\)$/, '');
-      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(blokTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, dubbel uurtarief)' : ''}`;
+      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(startTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, dubbel uurtarief)' : ''}`;
       form.hidden = false;
       zetStap(3);
       toonControle();
@@ -349,7 +345,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         const res = await fetch('/api/boeken', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
-          $('.planner__klaarlijst', klaar).innerHTML = (data.blokken as Blok[]).map((b) => `<li>${blokTekst(b)}${b.soort === 'buiten' ? ' (deels na 18 uur)' : ''}</li>`).join('');
+          $('.planner__klaarlijst', klaar).innerHTML = (data.blokken as Blok[]).map((b) => `<li>${startTekst(b)}${b.soort === 'buiten' ? ' (deels na 18 uur)' : ''}</li>`).join('');
           $('.planner__mailtekst', klaar).textContent = data.mail
             ? `Je krijgt nu een mail met je aanvraag op ${v('email')}, en een tweede mail zodra je afspraak bevestigd is. Niets gekregen? Kijk even in je spam.`
             : `We bevestigen je afspraak via ${v('email')} of ${v('telefoon')}. Maak intussen een schermafbeelding van deze pagina.`;
@@ -416,7 +412,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     }
 
     // Op gsm verschijnt stap 2 onder de vouw: na een gekozen dienst schuiven we zo ver dat de dagen
-    // in beeld komen, met stap 1 (soort wagen, duur) nog net zichtbaar.
+    // in beeld komen, met stap 1 (soort wagen) nog net zichtbaar.
     const naarMoment = async () => {
       await laadDagen();
       if (moment.hidden || moment.getBoundingClientRect().top < innerHeight * 0.55) return;
@@ -465,7 +461,6 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   .planner__melding--dienst { border-left-color: var(--kleur-accent); background: #f3f8f5; font-weight: 400; }
   .planner__melding:focus { outline: none; }
   .planner__controle { min-height: 0; }
-  .planner__duur { margin: 1rem 0 0; font-weight: 600; color: var(--kleur-accent); }
   .planner .raster-velden { display: grid; gap: 1.25rem; }
   @media (min-width: 40em) { .raster-velden { grid-template-columns: 1fr 1fr; } }
   .planner .veld { display: flex; flex-direction: column; gap: 0.35rem; }

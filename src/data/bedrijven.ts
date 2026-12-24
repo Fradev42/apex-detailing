@@ -14,7 +14,7 @@ export interface Formule {
   /** Vanaf-prijs per wagen excl. btw. */
   personenwagen: number;
   bestelwagen: number;
-  /** Richttijd per wagen, voor de planning. */
+  /** Richttijd per wagen, enkel voor onze planning: niet tonen op de site. */
   duur: string;
   inbegrepen: string[];
   ritme: string;

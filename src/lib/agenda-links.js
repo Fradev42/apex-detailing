@@ -17,12 +17,15 @@ export function naarUtc(datum, minuten) {
 const compact = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const isoZ = (d) => d.toISOString().replace(/\.\d{3}/, '');
 
+/** Blok voor de agenda van de klant: een kort item op het startuur, zodat ons tijdslot er niet in staat. */
+export const klantBlok = (b) => ({ ...b, eind: b.start + 30 });
+
 /** Titel en omschrijving van één agenda-item voor de klant. */
 export function klantItem(dienstNaam, blok, i, totaal) {
   const deel = totaal > 1 ? ` (deel ${i + 1} van ${totaal})` : '';
   return {
     titel: `APEX Detailing: ${dienstNaam}${deel}`,
-    omschrijving: `${dienstNaam} door APEX Detailing aan huis.${blok.soort === 'buiten' ? ' Voor de uren na 18 uur rekenen we het dubbele uurtarief.' : ''} Zorg dat de wagen bereikbaar is.`,
+    omschrijving: `${dienstNaam} door APEX Detailing aan huis.${blok.soort === 'buiten' ? ' Voor de uren na 18 uur rekenen we het dubbele uurtarief.' : ''} Dit is het startuur: we laten je weten wanneer je wagen klaar is. Zorg dat de wagen bereikbaar is.`,
   };
 }
 
