@@ -56,7 +56,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: `Roeselare ligt centraal in ons werkgebied, dicht bij ons vertrekpunt in Sint-Eloois-Winkel. Roeselare en de meeste dorpen errond liggen binnen de gratis zone van ${prijzen.gratisKm} km.`,
     omgeving: ['Rumbeke', 'Beveren (Roeselare)', 'Oekene', 'Izegem', 'Ledegem', 'Moorslede', 'Hooglede', 'Staden', 'Lichtervelde'],
-    tekst: ['Omdat we vlak bij Roeselare vertrekken, plannen we hier makkelijk een kortere beurt in, zoals een handwas van ongeveer twee uur of een interieurbeurt na de vakantie. Zo hoef je niet te wachten tot je wagen echt vuil is: een korte beurt om de paar weken voorkomt dat vuil zich vastzet in de lak en de zetels.'],
+    tekst: ['Omdat we vlak bij Roeselare vertrekken, plannen we hier makkelijk een kortere beurt in, zoals een handwas of een interieurbeurt na de vakantie. Zo hoef je niet te wachten tot je wagen echt vuil is: een korte beurt om de paar weken voorkomt dat vuil zich vastzet in de lak en de zetels.'],
     tips: ['krassen-wasstraat-verwijderen', 'auto-strooizout-winter'],
     vragen: [
       { vraag: 'Betaal ik verplaatsingskosten in Roeselare?', antwoord: `Zelden. Roeselare ligt dicht bij ons vertrekpunt in Sint-Eloois-Winkel, dus de stad en de meeste dorpen errond liggen binnen de gratis zone van ${prijzen.gratisKm} km.` },

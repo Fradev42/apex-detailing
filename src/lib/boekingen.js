@@ -2,8 +2,8 @@
  * Opslag van boekingen in Cloudflare D1 (binding "DB") en het opbouwen van mails en agenda-items.
  * Gedeeld door functions/api/boeken.js, functions/api/beschikbaarheid.js, functions/api/agenda.js en functions/beheer/.
  */
-import { plusDagen, blokTekst, uur, datumTekst } from './planning.js';
-import { naarUtc, klantItem, googleLink, outlookLink, icsLink } from './agenda-links.js';
+import { plusDagen, blokTekst, startTekst, uur, datumTekst } from './planning.js';
+import { naarUtc, klantItem, klantBlok, googleLink, outlookLink, icsLink } from './agenda-links.js';
 
 export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
@@ -118,8 +118,9 @@ export const dienstNaam = (slug) => (isCcDienst(slug) ? ccDienstNaam(slug) : DIE
 const SOORT = { normaal: '', buiten: ' (deels na 18 uur, dubbel uurtarief voor die uren)', deel: ' (deel van een opgesplitste beurt)' };
 const euroTekst = (n) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
 
-export function planTekst(blokken) {
-  return blokken.map((b) => `- ${blokTekst(b)}${SOORT[b.soort] ?? ''}`).join('\n');
+/** Planning als lijst. `tekst`: blokTekst (van … tot …, voor het team) of startTekst (enkel het startuur, voor klanten). */
+export function planTekst(blokken, tekst = blokTekst) {
+  return blokken.map((b) => `- ${tekst(b)}${SOORT[b.soort] ?? ''}`).join('\n');
 }
 
 const eenRegel = (t) => String(t ?? '').replace(/[\r\n]+/g, ' ');
@@ -164,7 +165,7 @@ export const LETTER = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',R
 
 /** Alinea in de HTML-mail. */
 export const p = (inhoud, extra = '') => `<p style="margin:0 0 14px;${LETTER};font-size:15px;line-height:1.55;color:${MAILKLEUR.tekst};${extra}">${inhoud}</p>`;
-export const planLijst = (blokken) => blokken.map((b) => `<li style="margin:0 0 4px">${esc(blokTekst(b))}${esc(SOORT[b.soort] ?? '')}</li>`).join('');
+export const planLijst = (blokken, tekst = blokTekst) => blokken.map((b) => `<li style="margin:0 0 4px">${esc(tekst(b))}${esc(SOORT[b.soort] ?? '')}</li>`).join('');
 export const vetteLijst = (items, extra = '') => `<ul style="margin:0 0 16px;padding-left:20px;${LETTER};font-size:15px;line-height:1.55;font-weight:700;color:${MAILKLEUR.tekst};${extra}">${items}</ul>`;
 
 /** Opvallend kadertje voor wat de klant zeker moet lezen. */
@@ -225,7 +226,7 @@ export function mailAanvraag(g, blokken, { naam }) {
   const tekst = [
     'Goedendag,', '',
     `Bedankt voor je aanvraag voor ${dienst.toLowerCase()}. Je koos dit moment:`,
-    planTekst(blokken), '',
+    planTekst(blokken, startTekst), '',
     nogNiet, '',
     `Waar: ${eenRegel(g.gemeente)}`,
     ...prijsRegels, '',
@@ -235,7 +236,7 @@ export function mailAanvraag(g, blokken, { naam }) {
     titel: 'We hebben je aanvraag ontvangen',
     inhoud: p('Goedendag,')
       + p(`Bedankt voor je aanvraag voor ${esc(dienst.toLowerCase())}. Je koos dit moment:`, 'margin-bottom:6px')
-      + vetteLijst(planLijst(blokken))
+      + vetteLijst(planLijst(blokken, startTekst))
       + nadruk(nogNiet)
       + p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`)
       + prijsRegels.map((r) => p(esc(r), `color:${MAILKLEUR.zacht}`)).join('')
@@ -271,7 +272,7 @@ export function mailBevestigd(g, blokken, { naam, telefoon = '', basis = '', id 
     'Goedendag,',
     '',
     `Goed nieuws: je afspraak voor ${dienst.toLowerCase()} is bevestigd.`,
-    planTekst(blokken),
+    planTekst(blokken, startTekst),
     '',
     ...(aangepast ? [anderMoment, ''] : []),
     ...prijsRegels,
@@ -283,7 +284,7 @@ export function mailBevestigd(g, blokken, { naam, telefoon = '', basis = '', id 
     ...(metAgenda ? [
       'Zet je afspraak in je agenda:',
       `- Apple Agenda, Outlook of andere agenda: ${ics}`,
-      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(b, items[i])}`),
+      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(klantBlok(b), items[i])}`),
       '',
     ] : []),
     verplaatsen,
@@ -297,8 +298,8 @@ export function mailBevestigd(g, blokken, { naam, telefoon = '', basis = '', id 
   ].join('\n');
 
   const k = MAILKLEUR;
-  const knoppen = metAgenda ? agendaKnoppen(ics, blokken, items) : '';
-  const planHtml = planLijst(blokken);
+  const knoppen = metAgenda ? agendaKnoppen(ics, blokken.map(klantBlok), items) : '';
+  const planHtml = planLijst(blokken, startTekst);
 
   const html = mailOpmaak({
     titel: 'Je afspraak is bevestigd',
@@ -340,14 +341,14 @@ export function mailVerplaatst(g, blokken, { naam, basis = '', id = '' }) {
     'Goedendag,',
     '',
     `Je afspraak voor ${dienst.toLowerCase()} is verplaatst. Het nieuwe moment:`,
-    planTekst(blokken),
+    planTekst(blokken, startTekst),
     '',
     `Waar: ${eenRegel(g.gemeente)}`,
     '',
     ...(metAgenda ? [
       agendaUitleg,
       `- Apple Agenda, Outlook of andere agenda: ${ics}`,
-      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(b, items[i])}`),
+      ...blokken.map((b, i) => `- Google Agenda${deel(i)}: ${googleLink(klantBlok(b), items[i])}`),
       '',
     ] : []),
     nietGoed,
@@ -361,9 +362,9 @@ export function mailVerplaatst(g, blokken, { naam, basis = '', id = '' }) {
     titel: 'Je afspraak is verplaatst',
     inhoud: p('Goedendag,')
       + p(`Je afspraak voor ${esc(dienst.toLowerCase())} is verplaatst. Het nieuwe moment:`, 'margin-bottom:6px')
-      + vetteLijst(planLijst(blokken))
+      + vetteLijst(planLijst(blokken, startTekst))
       + p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`)
-      + (metAgenda ? p(esc(agendaUitleg), `color:${k.zacht}`) + `<div style="margin:0 0 18px">${agendaKnoppen(ics, blokken, items)}</div>` : '')
+      + (metAgenda ? p(esc(agendaUitleg), `color:${k.zacht}`) + `<div style="margin:0 0 18px">${agendaKnoppen(ics, blokken.map(klantBlok), items)}</div>` : '')
       + p(esc(nietGoed))
       + p(`Tot dan!<br>${esc(naam)}`, 'margin:0'),
   });
@@ -385,7 +386,7 @@ export function mailGeannuleerd(g, blokken, { naam, basis = '', aanvraag = false
     'Goedendag,',
     '',
     intro,
-    planTekst(blokken),
+    planTekst(blokken, startTekst),
     ...(aanvraag ? [] : ['', 'Stond ze in je agenda, dan mag je ze daar verwijderen.']),
     ...(nieuw ? ['', `Wil je een nieuw moment kiezen? Dat kan hier: ${nieuw}`] : []),
     '',
@@ -400,7 +401,7 @@ export function mailGeannuleerd(g, blokken, { naam, basis = '', aanvraag = false
     titel: aanvraag ? 'We kunnen je aanvraag niet bevestigen' : 'Je afspraak is geannuleerd',
     inhoud: p('Goedendag,')
       + p(esc(intro), 'margin-bottom:6px')
-      + vetteLijst(planLijst(blokken), 'text-decoration:line-through;color:' + k.zacht)
+      + vetteLijst(planLijst(blokken, startTekst), 'text-decoration:line-through;color:' + k.zacht)
       + (aanvraag ? '' : p('Stond ze in je agenda, dan mag je ze daar verwijderen.', `color:${k.zacht}`))
       + (nieuw ? p('Wil je een nieuw moment kiezen?', 'margin-bottom:10px') + `<div style="margin:0 0 18px">${mailKnop(nieuw, 'Plan een nieuwe afspraak', { primair: true })}</div>` : '')
       + p(esc(vraag))
@@ -438,7 +439,7 @@ export function maakIcs(items, naam = 'APEX Detailing') {
 export function klantIcs(id, dienst, gemeente, blokken) {
   const cc = isCcDienst(dienst);
   return maakIcs(blokken.map((b, i) => ({
-    uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: b.eind,
+    uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: cc ? b.eind : klantBlok(b).eind,
     ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: gemeente || '',
   })), cc ? COLLECTION_CARE.naam : undefined);
 }

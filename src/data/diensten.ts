@@ -5,7 +5,7 @@
  * en op vraag van Simon onder vergelijkbare concurrenten gezet.
  * Rekenregel: elke dienst levert minstens € 35 per uur op (incl. btw, na productkost) bij de duur in
  * src/lib/planning.js (DUUR); tests/planning.test.mjs controleert dat.
- * PLAATSHOUDER: duurtijden blijven schattingen; pas prijs en DUUR samen aan.
+ * De duur staat bewust nergens voor klanten (Simon, 24 december 2026): enkel DUUR in de planner, als ruim tijdslot.
  */
 export interface Dienst {
   slug: string;
@@ -15,7 +15,6 @@ export interface Dienst {
   beschrijving: string;
   kort: string;
   vanaf: number;
-  duur: string;
   intro: string;
   inbegrepen: string[];
   voorWie: string[];
@@ -32,7 +31,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Veilige handwas van je wagen bij jou thuis of op het werk in West- en Oost-Vlaanderen. Velgen, ramen en een beschermlaag inbegrepen. Vanaf € 74.',
     kort: 'Grondige, krasvrije handwas met velgen, ramen en een beschermlaag.',
     vanaf: 74,
-    duur: 'ongeveer 2 uur',
     intro: 'Een wasstraat doet je lak geen goed: borstels laten fijne krasjes achter die je in de zon ziet als spinnenwebben. Wij wassen met de hand, met de twee-emmermethode en schone microvezel, bij jou voor de deur.',
     inbegrepen: [
       'Voorwas met actief schuim',
@@ -56,7 +54,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder verzorgen. West- en Oost-Vlaanderen, vanaf € 129.',
     kort: 'Stofzuigen, zetels en matten shampooën, leder en kunststof reinigen en verzorgen.',
     vanaf: 129,
-    duur: '3 tot 4 uur',
     intro: 'Kruimels, vlekken, hondenhaar of gewoon een interieur dat weer fris moet ruiken. Wij reinigen elk hoekje, van de naden van de zetels tot de luchtroosters.',
     inbegrepen: [
       'Grondig stofzuigen, ook onder de zetels en in de koffer',
@@ -80,7 +77,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 239.',
     kort: 'Binnen en buiten: handwas, lak decontamineren, interieur dieptereinigen en beschermen.',
     vanaf: 239,
-    duur: '6 tot 7 uur',
     intro: 'Onze populairste beurt. De wagen wordt binnen en buiten volledig aangepakt, inclusief het verwijderen van vastzittend vuil op de lak dat met wassen alleen niet weggaat.',
     inbegrepen: [
       'Alles van de exterieur handwas',
@@ -102,7 +98,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak weg. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 299.',
     kort: 'Krassen van de wasstraat, hologrammen en doffe lak wegpolijsten.',
     vanaf: 299,
-    duur: '8 tot 13 uur, soms over twee dagen',
     intro: 'In de zon zie je ze: fijne cirkelkrasjes, doffe plekken, waas. Met de machine polijsten we een flinterdun laagje lak weg, zodat de lak weer diep glanst. We meten eerst de laagdikte, zodat er genoeg lak overblijft.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
@@ -125,7 +120,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Keramische coating aan huis: jarenlange bescherming, diepe glans en makkelijker wassen. Inclusief polijstbeurt. West- en Oost-Vlaanderen, vanaf € 589.',
     kort: 'Polijsten en een harde, glanzende beschermlaag die jaren meegaat.',
     vanaf: 589,
-    duur: '2 dagen',
     intro: 'Een keramische coating is een harde, glasachtige laag op de lak. Vuil hecht minder, water parelt eraf en de glans blijft jaren. Omdat de coating alles vastzet wat eronder zit, polijsten we de lak er altijd eerst voor.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
@@ -148,7 +142,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 245.',
     kort: 'Binnen en buiten proper, lichte krasjes weg: zo vermijd je kosten bij het inleveren.',
     vanaf: 245,
-    duur: '6 tot 7 uur',
     intro: 'Bij het inleveren van een leasewagen wordt hij nagekeken op vuil, vlekken en krassen. Een vuil interieur of een doffe plek kan een stevige factuur opleveren. Wij maken de wagen inleverklaar, bij jou thuis of op de parking van je werk.',
     inbegrepen: [
       'Volledige interieurreiniging, ook vlekken en geurtjes',
@@ -172,8 +165,7 @@ export const diensten: Dienst[] = [
     beschrijving: 'Doffe, gele koplampen weer helder bij jou thuis: schuren, polijsten en een UV-coating tegen nieuwe vergeling. West- en Oost-Vlaanderen, vanaf € 75 per paar.',
     kort: 'Doffe, gele koplampen weer helder, met een UV-coating die ze zo houdt.',
     vanaf: 75,
-    duur: '1 tot 1,5 uur',
-    intro: 'Doffe, gele koplampen maken een wagen ouder dan hij is en geven \'s avonds merkbaar minder licht. De oorzaak is de beschermlaag van het kunststof, die verweert door zon, strooizout en wasstraten. Wij schuren die laag weg, polijsten de koplampen weer helder en zetten er een nieuwe UV-coating op. Bij jou thuis, in 1 tot 1,5 uur.',
+    intro: 'Doffe, gele koplampen maken een wagen ouder dan hij is en geven \'s avonds merkbaar minder licht. De oorzaak is de beschermlaag van het kunststof, die verweert door zon, strooizout en wasstraten. Wij schuren die laag weg, polijsten de koplampen weer helder en zetten er een nieuwe UV-coating op. Bij jou thuis.',
     inbegrepen: [
       'Rond de koplampen afplakken, zodat lak en rubbers veilig zijn',
       'De verweerde laag nat wegschuren, van grof naar fijn',
@@ -196,7 +188,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 59.',
     kort: 'Rook-, dieren- of muffe geur echt weg, niet overgeparfumeerd.',
     vanaf: 59,
-    duur: '1 tot 1,5 uur, verluchten inbegrepen',
     intro: 'Een luchtverfrisser verbergt een geur, ozon pakt ze aan. Ozon dringt door in de bekleding, de hemel en de luchtkanalen en breekt de geurdeeltjes daar af. Na de behandeling verluchten we de wagen tot er geen ozon meer in hangt. Het werkt het best na een grondige interieurreiniging: waar het vuil blijft zitten, komt de geur terug.',
     inbegrepen: [
       'Nakijken waar de geur vandaan komt',
@@ -221,7 +212,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 139.',
     kort: 'Kabels onzichtbaar weggewerkt en vast aangesloten, met parkeerbewaking.',
     vanaf: 139,
-    duur: '1,5 tot 2 uur',
     intro: 'Een dashcam met een kabel naar de sigarettenaansteker hangt los en filmt niet als je wagen geparkeerd staat. Wij bouwen hem vast in: de kabel loopt onzichtbaar langs de hemel en de stijl naar de zekeringkast. Zo start hij vanzelf met de wagen en bewaakt hij ook als je geparkeerd staat, zonder je accu leeg te trekken.',
     inbegrepen: [
       'Plaats kiezen achter de binnenspiegel, buiten je zicht en binnen het bereik van de ruitenwissers',
@@ -247,7 +237,6 @@ export const diensten: Dienst[] = [
     beschrijving: 'Een tweedehandswagen op het oog? Wij meten de lakdikte van elk paneel, zoeken sporen van schadeherstel en lezen foutcodes uit. Ter plaatse, vanaf € 89.',
     kort: 'Elk paneel gemeten: weet vóór je koopt of de wagen overgespoten of hersteld is.',
     vanaf: 89,
-    duur: '1 tot 1,5 uur',
     intro: 'Een glanzende advertentie zegt weinig over het verleden van een wagen. Met een lakdiktemeter meten we elk paneel: is de lak ergens dikker, dan is dat deel overgespoten of hersteld, vaak na een aanrijding. We komen naar de wagen, bij jou of bij de verkoper, en je krijgt een kort verslag met foto\'s. Zo weet je waar je aan toe bent voor je de prijs afspreekt.',
     inbegrepen: [
       'Lakdikte meten op elk paneel, ook dorpels, stijlen en dak',

@@ -32,7 +32,11 @@ export const PLANNING = {
   ],
 };
 
-/** PLAATSHOUDER: hoe lang elke dienst duurt (in minuten), voor een middelgrote personenwagen. Verhoogd op 24 december 2026; pas prijs (src/data/diensten.ts) en duur samen aan. */
+/**
+ * Tijdslot per dienst (in minuten), voor een middelgrote personenwagen. Bewust ruim en enkel intern: klanten zien
+ * alleen het startuur (Simon, 24 december 2026). Verlaag een slot zodra we onze echte tijden gemeten hebben, dan
+ * passen er meer beurten in een dag. Een slot verlengen? Kijk dan ook de prijs na (src/data/diensten.ts).
+ */
 export const DUUR = {
   'exterieur-handwas': 120,
   interieurreiniging: 210,
@@ -188,3 +192,5 @@ export function datumTekst(datum) {
 }
 
 export const blokTekst = (b) => `${datumTekst(b.datum)} van ${uur(b.start)} tot ${uur(b.eind)}`;
+/** Moment voor de klant: enkel het startuur. Hoe lang we reserveren, vermelden we bewust niet (Simon, 24 december 2026). */
+export const startTekst = (b) => `${datumTekst(b.datum)} vanaf ${uur(b.start)}`;
