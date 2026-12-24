@@ -4,7 +4,7 @@
  *
  * Prijzen en richttijden verhoogd op 24 december 2026 (vorige prijzen bevestigd door Simon op 14 december 2026).
  * Bedrijfsprijzen staan EXCLUSIEF btw (zo vergelijken bedrijven), per wagen, per beurt.
- * Rekenregel (zoals bij de particuliere prijzen): minstens € 44 per uur incl. btw, dus ca. € 36 excl. btw,
+ * Rekenregel (zoals bij de particuliere prijzen): minstens € 35 per uur incl. btw, dus ca. € 29 excl. btw,
  * met minder verplaatsing en opstarttijd per wagen omdat we meerdere wagens op één plek doen.
  */
 export interface Formule {
@@ -29,8 +29,8 @@ export const vloot = {
       slug: 'buitenwas',
       titel: 'Onderhoudswas buiten',
       kort: 'De wagen weer representatief: carrosserie, velgen en ramen.',
-      personenwagen: 49,
-      bestelwagen: 59,
+      personenwagen: 45,
+      bestelwagen: 55,
       duur: 'ca. 1 uur per wagen',
       inbegrepen: ['Voorwas met actief schuim', 'Handwas, geen borstels', 'Velgen en banden', 'Ramen en spiegels buiten', 'Drogen, geen kalkvlekken'],
       ritme: 'Wekelijks, om de twee weken of maandelijks',
@@ -39,8 +39,8 @@ export const vloot = {
       slug: 'binnen-buiten',
       titel: 'Binnen en buiten',
       kort: 'Onze populairste formule voor bedrijven: handwas plus een snelle interieurbeurt.',
-      personenwagen: 75,
-      bestelwagen: 85,
+      personenwagen: 59,
+      bestelwagen: 69,
       duur: 'ca. 1,5 uur per wagen',
       inbegrepen: ['Alles van de onderhoudswas', 'Stofzuigen van zetels, matten en koffer of laadruimte', 'Dashboard, stuur en deurpanelen afnemen', 'Ramen binnen', 'Rubberen matten reinigen'],
       ritme: 'Om de twee weken of maandelijks',
@@ -49,8 +49,8 @@ export const vloot = {
       slug: 'grondig',
       titel: 'Grondige beurt',
       kort: 'Eén keer per kwartaal alles dieptereinigen, zodat de wagen zijn waarde houdt.',
-      personenwagen: 165,
-      bestelwagen: 189,
+      personenwagen: 129,
+      bestelwagen: 149,
       duur: 'ca. 3,5 uur per wagen',
       inbegrepen: ['Alles van binnen en buiten', 'Zetels en tapijten shampooën en extraheren', 'Teer en vliegroest van de lak', 'Beschermlaag (sealant) op de lak', 'Korte nota per wagen met schade of slijtage die we zien'],
       ritme: 'Per kwartaal of per halfjaar, of eenmalig',
