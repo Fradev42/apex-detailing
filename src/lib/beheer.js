@@ -3,7 +3,8 @@
  * Puur HTML als tekst, zodat functions/beheer/index.js het kan serveren en tests het kunnen controleren.
  * Stijl: public/beheer/beheer.css (zelfde kleuren, Manrope en vormen als de website).
  */
-import { uur, datumTekst, weekdag, plusDagen, PLANNING } from './planning.js';
+import { uur, datumTekst, weekdag, plusDagen, duurVan, DUUR, PLANNING } from './planning.js';
+import { berekenTijden, taakTekst, MINIMUM } from './gemeten-tijden.js';
 import { dienstNaam } from './boekingen.js';
 import { ONDERDELEN } from './onderdelen.js';
 import { HERKOMST } from './afspraak-logica.js';
@@ -65,7 +66,7 @@ function kop(titel) {
 <link rel="stylesheet" href="/beheer/beheer.css"><script src="/beheer/beheer.js" defer></script></head><body>
 <header class="balk"><div class="balk__in">
   <a class="merk" href="/beheer/"><img src="/logo/icoon.svg" alt="" width="36" height="36"><span><b>APEX</b> <small>BEHEER</small></span></a>
-  <nav><a href="/beheer/"${['Onderdelen', 'Herkomst'].includes(titel) ? '' : ' aria-current="page"'}>Planning</a><a href="/beheer/?herkomst"${titel === 'Herkomst' ? ' aria-current="page"' : ''}>Herkomst</a><a href="/beheer/?onderdelen"${titel === 'Onderdelen' ? ' aria-current="page"' : ''}>Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
+  <nav><a href="/beheer/"${['Onderdelen', 'Herkomst', 'Tijden'].includes(titel) ? '' : ' aria-current="page"'}>Planning</a><a href="/beheer/?herkomst"${titel === 'Herkomst' ? ' aria-current="page"' : ''}>Herkomst</a><a href="/beheer/?tijden"${titel === 'Tijden' ? ' aria-current="page"' : ''}>Tijden</a><a href="/beheer/?onderdelen"${titel === 'Onderdelen' ? ' aria-current="page"' : ''}>Onderdelen</a><a href="/" target="_blank" rel="noopener">Website</a></nav>
 </div></header><main class="inhoud">`;
 }
 const voet = '</main></body></html>';
@@ -219,6 +220,7 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
         <dt>Naam</dt><dd>${esc(r.naam)}</dd>
         <dt>Telefoon</dt><dd><a href="tel:${esc(r.telefoon)}">${esc(r.telefoon)}</a></dd>
         ${r.email ? `<dt>E-mail</dt><dd><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></dd>` : ''}
+        ${taakTekst(r.dienst, r.formaat) ? `<dt>Taak in Workshop</dt><dd>${esc(taakTekst(r.dienst, r.formaat))}</dd>` : ''}
         <dt>Gemeente</dt><dd>${esc(r.gemeente)}</dd>
         <dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>
         ${r.water_stroom ? `<dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom)}</dd>` : ''}
@@ -267,6 +269,27 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
 }
 
 export const nietGevonden = () => `${kop('Niet gevonden')}<h1>Boeking niet gevonden</h1><p><a href="/beheer/">Terug naar de planning</a></p>${voet}`;
+
+/** Gemeten tijden uit Workshop naast de schatting. `stand`: uit ververs(), of null als er geen koppeling is. */
+export function tijdenPagina(stand) {
+  const tijden = berekenTijden(stand?.metingen ?? []);
+  const rijen = Object.entries(tijden).map(([dienst, t]) => `<tr>
+    <td>${esc(dienstNaam(dienst))}<br><span class="zacht">${t.aantal < MINIMUM ? `${t.aantal} van ${MINIMUM} metingen` : `${t.aantal} metingen`}${t.genegeerd ? `, ${t.genegeerd} genegeerd (timer vergeten?)` : ''}</span></td>
+    <td>${duurTekst(DUUR[dienst])}</td><td>${t.gemeten === null ? '<span class="zacht">geen</span>' : duurTekst(t.gemeten)}</td>
+    <td><b>${duurTekst(duurVan(dienst, '', { [dienst]: t.minuten }))}</b>${t.gebruikt ? '<br><span class="zacht">gemeten</span>' : ''}</td></tr>`).join('');
+  const opgehaald = stand?.opgehaald ? new Date(stand.opgehaald).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' }) : '';
+  return `${kop('Tijden')}
+  <p class="bovenschrift">Planner</p><h1>Tijden per dienst</h1>
+  <p class="intro zacht">De planner houdt per dienst een tijdslot vrij. Zodra er ${MINIMUM} afgewerkte werkorders met een timer in Workshop staan, rekent hij met de gemeten tijd: ruim genoeg voor 8 op de 10 beurten, afgerond naar boven op een half uur. Klanten zien geen duur.</p>
+  ${!stand ? '<p class="melding melding--fout">Workshop is nog niet gekoppeld. De planner gebruikt de schattingen.</p>'
+    : stand.fout ? `<p class="melding melding--fout">Workshop antwoordt niet. ${opgehaald ? `De planner gebruikt de metingen van ${esc(opgehaald)}.` : 'De planner gebruikt de schattingen.'}</p>`
+      : `<p class="zacht">Opgehaald uit Workshop op ${esc(opgehaald)}.</p>`}
+  <section class="kaart"><table class="tabel tabel--tijden"><thead><tr><th>Dienst</th><th>Raming</th><th>Meting</th><th>Slot</th></tr></thead><tbody>${rijen}</tbody></table>
+  <p class="zacht">Tijden voor een gewone personenwagen. Een SUV krijgt 15 % meer tijd, een bestelwagen 30 %.</p></section>
+  <section class="kaart kaart--los"><h2>Zo telt een werkorder mee</h2>
+  <p>Enkel werkorders van het type detailing tellen mee; Collection Care staat hier los van. Zet de dienst als taak op de werkorder, precies zoals ze hierboven staat. Voor een grotere wagen komt er (SUV) of (Bestelwagen) achter; bij elke boeking zie je de juiste tekst onder "Taak in Workshop". Start de timer op die taak en zet de werkorder op klaar als het werk af is.</p></section>
+  ${voet}`;
+}
 
 /** Schakelaars om de pagina Realisaties en elke dienst aan of uit te zetten. */
 export function onderdelenPagina({ uit, m = '' }) {

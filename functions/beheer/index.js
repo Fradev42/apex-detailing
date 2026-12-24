@@ -7,9 +7,10 @@ import { BEZET, zorgVoorSchema, blokkenVanGroep, bevestigBoeking, openAanvragen,
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
-import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina, herkomstPagina } from '../../src/lib/beheer.js';
+import { weekPagina, boekingPagina, nietGevonden, maandagVan, onderdelenPagina, herkomstPagina, tijdenPagina } from '../../src/lib/beheer.js';
 import { klikOverzicht } from '../../src/lib/kliks.js';
 import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
+import { ververs } from '../../src/lib/gemeten-tijden.js';
 import { geheimGelijk } from '../../src/lib/veilig.js';
 import { isCcDienst, ccMailBevestigd, ccMailVerplaatst, ccMailGeannuleerd, ccAgenda, ccAfzender } from '../../src/lib/collection-care.js';
 import { COLLECTION_CARE } from '../../src/lib/merken.js';
@@ -163,6 +164,7 @@ export async function onRequest({ request, env }) {
       WHERE soort <> 'blokkering' AND substr(aangemaakt, 1, 10) >= ? GROUP BY groep`).bind(vanaf).all();
     return html(herkomstPagina({ boekingen, kliks: await klikOverzicht(env.DB, vanaf), dagen }));
   }
+  if (url.searchParams.has('tijden')) return html(tijdenPagina(env.WORKSHOP_TIJDEN_SLEUTEL ? await ververs(env) : null));
   if (url.searchParams.has('onderdelen')) return html(onderdelenPagina({ uit: await uitgeschakeld(env.DB, { vers: true }), m }));
   const groep = url.searchParams.get('boeking');
   if (groep !== null) {
