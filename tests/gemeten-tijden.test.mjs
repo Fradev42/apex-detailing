@@ -1,6 +1,7 @@
 // Test van de tijdsloten uit Workshop-werkorders: npm test
 import assert from 'node:assert/strict';
 import { berekenTijden, leesMetingen, taakTekst, slotTijden, ververs, MINIMUM } from '../src/lib/gemeten-tijden.js';
+import { COLLECTION_CARE } from '../src/lib/merken.js';
 import { DUUR, duurVan } from '../src/lib/planning.js';
 
 const meting = (minutes, over = {}) => ({ service: 'Interieurreiniging', size: 'personenwagen', minutes, date: '2027-01-11', ...over });
@@ -9,6 +10,11 @@ const tijden = (rijen) => berekenTijden(leesMetingen({ measurements: rijen })).i
 assert.equal(taakTekst('polijsten', 'suv'), 'Polijsten en lakcorrectie (SUV)');
 assert.equal(taakTekst('polijsten', 'personenwagen'), 'Polijsten en lakcorrectie');
 assert.equal(taakTekst('advies'), '');
+// Collection Care staat los van de metingen: geen taaktekst, geen gemeten slot.
+for (const cc of Object.keys(COLLECTION_CARE.diensten)) {
+  assert.equal(taakTekst(cc), '');
+  assert.ok(!Object.hasOwn(berekenTijden([]), cc));
+}
 
 // Onbekende of kapotte rijen vallen weg.
 assert.deepEqual(leesMetingen(null), []);

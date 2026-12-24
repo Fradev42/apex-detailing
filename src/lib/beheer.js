@@ -287,7 +287,7 @@ export function tijdenPagina(stand) {
   <section class="kaart"><table class="tabel tabel--tijden"><thead><tr><th>Dienst</th><th>Raming</th><th>Meting</th><th>Slot</th></tr></thead><tbody>${rijen}</tbody></table>
   <p class="zacht">Tijden voor een gewone personenwagen. Een SUV krijgt 15 % meer tijd, een bestelwagen 30 %.</p></section>
   <section class="kaart kaart--los"><h2>Zo telt een werkorder mee</h2>
-  <p>Zet de dienst als taak op de werkorder, precies zoals ze hierboven staat. Voor een grotere wagen komt er (SUV) of (Bestelwagen) achter; bij elke boeking zie je de juiste tekst onder "Taak in Workshop". Start de timer op die taak en zet de werkorder op klaar als het werk af is.</p></section>
+  <p>Enkel werkorders van het type detailing tellen mee; Collection Care staat hier los van. Zet de dienst als taak op de werkorder, precies zoals ze hierboven staat. Voor een grotere wagen komt er (SUV) of (Bestelwagen) achter; bij elke boeking zie je de juiste tekst onder "Taak in Workshop". Start de timer op die taak en zet de werkorder op klaar als het werk af is.</p></section>
   ${voet}`;
 }
 
