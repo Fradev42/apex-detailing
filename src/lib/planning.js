@@ -35,9 +35,9 @@ export const PLANNING = {
 /** PLAATSHOUDER: hoe lang elke dienst duurt (in minuten), voor een middelgrote personenwagen. Verhoogd op 24 december 2026; pas prijs (src/data/diensten.ts) en duur samen aan. */
 export const DUUR = {
   'exterieur-handwas': 120,
-  interieurreiniging: 180,
-  'volledige-detailing': 360,
-  polijsten: 540,
+  interieurreiniging: 210,
+  'volledige-detailing': 390,
+  polijsten: 510,
   'keramische-coating': 840,
   'leasewagen-inleveren': 390,
   // Extra's (14 december 2026).

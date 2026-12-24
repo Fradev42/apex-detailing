@@ -151,7 +151,7 @@ export const tips: Tip[] = [
     secties: [
       {
         kop: 'Waarom de prijzen zo verschillen',
-        html: `<p>Bij autopoetsen betaal je vooral voor tijd. Een snelle wasbeurt duurt een half uur, een grondige interieurreiniging ongeveer drie uur, een polijstbeurt een volle werkdag of meer. Daarnaast spelen mee:</p>
+        html: `<p>Bij autopoetsen betaal je vooral voor tijd. Een snelle wasbeurt duurt een half uur, een grondige interieurreiniging drie tot vier uur, een polijstbeurt een volle werkdag of meer. Daarnaast spelen mee:</p>
 <ul>
 <li><strong>De grootte van de wagen:</strong> een SUV of 7-zitter vraagt meer werk dan een stadswagen.</li>
 <li><strong>Hoe vuil hij is:</strong> hondenhaar, zand of vlekken van kinderen kosten extra tijd.</li>

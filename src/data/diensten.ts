@@ -1,6 +1,7 @@
 /**
  * Diensten. Elke dienst krijgt een eigen pagina op /diensten/<slug>/.
- * Vanaf-prijzen verhoogd op 24 december 2026 (Simon: prijzen in ons voordeel, met meer uren per dienst).
+ * Vanaf-prijzen verhoogd op 24 december 2026 (Simon: prijzen in ons voordeel, met meer uren per dienst),
+ * daarna afgestemd op de gepubliceerde prijzen en duurtijden van Belgische concurrenten (zie PR 19).
  * Rekenregel: elke dienst levert minstens € 44 per uur op (incl. btw, na productkost) bij de duur in
  * src/lib/planning.js (DUUR); tests/planning.test.mjs controleert dat.
  * PLAATSHOUDER: duurtijden blijven schattingen; pas prijs en DUUR samen aan.
@@ -51,10 +52,10 @@ export const diensten: Dienst[] = [
     slug: 'interieurreiniging',
     titel: 'Interieurreiniging',
     seoTitel: 'Interieurreiniging van je wagen, aan huis',
-    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder verzorgen. West- en Oost-Vlaanderen, vanaf € 135.',
+    beschrijving: 'Interieur van je wagen dieptereinigen bij jou thuis: stofzuigen, zetels en tapijten shampooën, leder verzorgen. West- en Oost-Vlaanderen, vanaf € 159.',
     kort: 'Stofzuigen, zetels en matten shampooën, leder en kunststof reinigen en verzorgen.',
-    vanaf: 135,
-    duur: '2,5 tot 3,5 uur',
+    vanaf: 159,
+    duur: '3 tot 4 uur',
     intro: 'Kruimels, vlekken, hondenhaar of gewoon een interieur dat weer fris moet ruiken. Wij reinigen elk hoekje, van de naden van de zetels tot de luchtroosters.',
     inbegrepen: [
       'Grondig stofzuigen, ook onder de zetels en in de koffer',
@@ -75,10 +76,10 @@ export const diensten: Dienst[] = [
     slug: 'volledige-detailing',
     titel: 'Volledige detailing',
     seoTitel: 'Volledige detailing binnen en buiten',
-    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 269.',
+    beschrijving: 'Volledige detailing aan huis: handwas, decontaminatie, interieur dieptereinigen en een beschermlaag. Mobiel in West- en Oost-Vlaanderen, vanaf € 295.',
     kort: 'Binnen en buiten: handwas, lak decontamineren, interieur dieptereinigen en beschermen.',
-    vanaf: 269,
-    duur: '5 tot 7 uur',
+    vanaf: 295,
+    duur: '6 tot 7 uur',
     intro: 'Onze populairste beurt. De wagen wordt binnen en buiten volledig aangepakt, inclusief het verwijderen van vastzittend vuil op de lak dat met wassen alleen niet weggaat.',
     inbegrepen: [
       'Alles van de exterieur handwas',
@@ -97,16 +98,16 @@ export const diensten: Dienst[] = [
     slug: 'polijsten',
     titel: 'Polijsten en lakcorrectie',
     seoTitel: 'Wagen laten polijsten, aan huis',
-    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak weg. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 399.',
+    beschrijving: 'Je wagen laten polijsten aan huis: wasstraatkrassen, hologrammen en doffe lak weg. Een- of tweestaps lakcorrectie in West- en Oost-Vlaanderen, vanaf € 379.',
     kort: 'Krassen van de wasstraat, hologrammen en doffe lak wegpolijsten.',
-    vanaf: 399,
-    duur: '9 tot 13 uur, vaak over twee dagen',
+    vanaf: 379,
+    duur: '8 tot 13 uur, soms over twee dagen',
     intro: 'In de zon zie je ze: fijne cirkelkrasjes, doffe plekken, waas. Met de machine polijsten we een flinterdun laagje lak weg, zodat de lak weer diep glanst. We meten eerst de laagdikte, zodat er genoeg lak overblijft.',
     inbegrepen: [
       'Volledige handwas en decontaminatie',
       'Laagdiktemeting van de lak',
       'Afplakken van rubbers en kunststof',
-      'Eenstaps polijstbeurt (vanaf € 399) of tweestaps correctie (vanaf € 579)',
+      'Eenstaps polijstbeurt (vanaf € 379) of tweestaps correctie (vanaf € 579)',
       'Beschermlaag of wax na het polijsten',
       'Foto’s voor en na',
     ],
@@ -143,9 +144,9 @@ export const diensten: Dienst[] = [
     slug: 'leasewagen-inleveren',
     titel: 'Leasewagen inleverklaar',
     seoTitel: 'Leasewagen inleverklaar maken',
-    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 289.',
+    beschrijving: 'Leasewagen inleveren zonder dure schadefactuur: wij reinigen binnen en buiten en polijsten lichte krasjes weg. Aan huis of op het werk, vanaf € 299.',
     kort: 'Binnen en buiten proper, lichte krasjes weg: zo vermijd je kosten bij het inleveren.',
-    vanaf: 289,
+    vanaf: 299,
     duur: '6 tot 7 uur',
     intro: 'Bij het inleveren van een leasewagen wordt hij nagekeken op vuil, vlekken en krassen. Een vuil interieur of een doffe plek kan een stevige factuur opleveren. Wij maken de wagen inleverklaar, bij jou thuis of op de parking van je werk.',
     inbegrepen: [
@@ -191,9 +192,9 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Ozonbehandeling',
     seoTitel: 'Ozonbehandeling auto: rookgeur verwijderen',
-    beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 75.',
+    beschrijving: 'Rookgeur, hondengeur of een muffe geur uit je auto met een ozonbehandeling aan huis. We breken de geur af in plaats van ze te maskeren. Vanaf € 85.',
     kort: 'Rook-, dieren- of muffe geur echt weg, niet overgeparfumeerd.',
-    vanaf: 75,
+    vanaf: 85,
     duur: '1 tot 1,5 uur, verluchten inbegrepen',
     intro: 'Een luchtverfrisser verbergt een geur, ozon pakt ze aan. Ozon dringt door in de bekleding, de hemel en de luchtkanalen en breekt de geurdeeltjes daar af. Na de behandeling verluchten we de wagen tot er geen ozon meer in hangt. Het werkt het best na een grondige interieurreiniging: waar het vuil blijft zitten, komt de geur terug.',
     inbegrepen: [
@@ -207,7 +208,7 @@ export const diensten: Dienst[] = [
     vragen: [
       { vraag: 'Is een ozonbehandeling in de auto gevaarlijk?', antwoord: 'Ozon is schadelijk om in te ademen. Daarom zit er tijdens de behandeling niemand in de wagen, en verluchten we hem grondig voor je instapt. Daarna is de ozon weg en rij je gewoon verder.' },
       { vraag: 'Kan ik een ozonbehandeling zelf doen?', antwoord: 'Je kan een ozonapparaat kopen of huren, maar de juiste tijd hangt af van de wagen en de geur. Te kort helpt niet, te lang is niet goed voor rubber en kunststof. Wij kennen de juiste instelling en verluchten goed na.' },
-      { vraag: 'Wat kost een ozonbehandeling voor de auto?', antwoord: 'Vanaf € 75, inclusief btw. Bij een sterke rookgeur raden we er een interieurreiniging bij aan, want de geur zit vooral in het vuil in de stof. Dan doen we beide in één bezoek.' },
+      { vraag: 'Wat kost een ozonbehandeling voor de auto?', antwoord: 'Vanaf € 85, inclusief btw. Bij een sterke rookgeur raden we er een interieurreiniging bij aan, want de geur zit vooral in het vuil in de stof. Dan doen we beide in één bezoek.' },
       { vraag: 'Is de geur in één keer weg?', antwoord: 'Meestal wel. In een wagen waarin jaren gerookt is, kan een tweede behandeling nodig zijn. Dat zeggen we je eerlijk na de eerste.' },
     ],
   },
@@ -216,9 +217,9 @@ export const diensten: Dienst[] = [
     extra: true,
     titel: 'Dashcam inbouwen',
     seoTitel: 'Dashcam laten inbouwen aan huis',
-    beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 109.',
+    beschrijving: 'Je dashcam vast ingebouwd bij jou thuis: kabels onzichtbaar weggewerkt en aangesloten op de zekeringkast, ook voor parkeerbewaking. Montage vanaf € 139.',
     kort: 'Kabels onzichtbaar weggewerkt en vast aangesloten, met parkeerbewaking.',
-    vanaf: 109,
+    vanaf: 139,
     duur: '1,5 tot 2 uur',
     intro: 'Een dashcam met een kabel naar de sigarettenaansteker hangt los en filmt niet als je wagen geparkeerd staat. Wij bouwen hem vast in: de kabel loopt onzichtbaar langs de hemel en de stijl naar de zekeringkast. Zo start hij vanzelf met de wagen en bewaakt hij ook als je geparkeerd staat, zonder je accu leeg te trekken.',
     inbegrepen: [
@@ -231,7 +232,7 @@ export const diensten: Dienst[] = [
     ],
     voorWie: ['Wie bewijs wil bij een ongeval of aanrijding', 'Wagens die op straat of op een publieke parking staan', 'Wie al een dashcam kocht maar de kabels niet zelf wil wegwerken', 'Bedrijfswagens en taxi\'s'],
     vragen: [
-      { vraag: 'Wat kost een dashcam laten inbouwen?', antwoord: 'De montage kost vanaf € 109, inclusief btw. De dashcam zelf zit er niet in. Heb je er al een, dan bouwen we die in. Heb je er nog geen, dan raden we je vooraf een goed model aan of brengen we er een mee, aan een prijs die we vooraf afspreken. Heeft je dashcam geen hardwire-kit, dan brengen we de juiste mee (meestal € 20 à € 30).' },
+      { vraag: 'Wat kost een dashcam laten inbouwen?', antwoord: 'De montage kost vanaf € 139, inclusief btw. De dashcam zelf zit er niet in. Heb je er al een, dan bouwen we die in. Heb je er nog geen, dan raden we je vooraf een goed model aan of brengen we er een mee, aan een prijs die we vooraf afspreken. Heeft je dashcam geen hardwire-kit, dan brengen we de juiste mee (meestal € 20 à € 30).' },
       { vraag: 'Mag een dashcam in België?', antwoord: 'Ja, voor eigen gebruik, bijvoorbeeld als bewijs bij een ongeval. De beelden vallen wel onder de privacyregels: bewaar ze niet langer dan nodig en zet ze niet online met herkenbare personen of nummerplaten. Een sticker op de wagen is niet verplicht.' },
       { vraag: 'Trekt de parkeerbewaking mijn accu leeg?', antwoord: 'Nee. De hardwire-kit zet de dashcam uit als de accuspanning te laag wordt, zodat je wagen altijd start.' },
       { vraag: 'Kan dat in elke wagen?', antwoord: 'Bijna altijd. Zit er achter de binnenspiegel al een camera of sensor van de wagen, dan zoeken we een plek die die niet stoort. Geef bij het boeken merk en model op, dan kijken we het vooraf na.' },
