@@ -9,6 +9,7 @@
 import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen, KEUZES_PLANNING } from '../../src/lib/planning.js';
 import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
 import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailAanvraag } from '../../src/lib/boekingen.js';
+import { slotTijden } from '../../src/lib/gemeten-tijden.js';
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { leesExtra, vasteVelden } from '../../src/lib/extra-velden.js';
 import { stuurMail, mailIngesteld } from '../../src/lib/mail.js';
@@ -16,7 +17,7 @@ import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, turns
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   // Enkel de planner op de eigen site: een browser stuurt bij deze POST altijd een Origin mee.
   const herkomst = request.headers.get('Origin');
   if (!herkomst || herkomst !== new URL(request.url).origin) return new Response('Forbidden', { status: 403 });
@@ -42,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   const extra = leesExtra(g.dienst, invoer.extra);
   fouten.push(...extra.fouten);
   g.details = extra.details;
-  const minuten = duurVan(g.dienst, g.formaat);
+  const minuten = duurVan(g.dienst, g.formaat, await slotTijden(env, waitUntil));
   if (!minuten || dienstUit(await uitgeschakeld(env.DB), g.dienst)) fouten.push('dienst');
   if (fouten.length) return json({ ok: false, fouten }, 400);
 

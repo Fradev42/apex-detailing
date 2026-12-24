@@ -58,8 +58,9 @@ export const KEUZES_PLANNING = ['past', 'buiten', 'split'];
 
 const rondOp = (min, stap) => Math.ceil(min / stap) * stap;
 
-export function duurVan(dienst, formaat = '') {
-  const basis = DUUR[dienst];
+/** Slot in minuten. `tijden`: DUUR, of de gemeten tijden uit Workshop (src/lib/gemeten-tijden.js). */
+export function duurVan(dienst, formaat = '', tijden = DUUR) {
+  const basis = Object.hasOwn(tijden, dienst) ? tijden[dienst] : 0;
   if (!basis) return 0;
   return rondOp(basis * (FORMAAT_FACTOR[formaat] ?? 1), 30);
 }

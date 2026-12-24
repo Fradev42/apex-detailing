@@ -146,6 +146,8 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 }
 @media (max-width: 30em) {
   .balk nav a[target] { display: none; }
+  .balk__in { flex-wrap: wrap; row-gap: 0; }
+  .balk nav { width: 100%; justify-content: space-between; }
   .weeknav { width: 100%; }
   .weeknav .knop { flex: 1; }
   .gegevens { grid-template-columns: 1fr; gap: 0.1rem; }
@@ -183,3 +185,9 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .aanvraag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid var(--lijn); }
 .aanvraag > div:first-child { display: grid; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
 .aanvraag form { margin: 0; }
+
+/* Tijden: vier smalle kolommen, compacter op een klein scherm */
+.tabel--tijden th:nth-child(n+2), .tabel--tijden td:nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 6.5rem; }
+@media (max-width: 30em) { .tabel--tijden { font-size: 0.85rem; } .tabel--tijden th { font-size: 0.75rem; letter-spacing: 0; text-transform: none; } .tabel--tijden th:nth-child(n), .tabel--tijden td:nth-child(n) { padding-inline: 0.2rem; width: auto; } }
+@media (max-width: 30em) { .tabel--tijden td:first-child { overflow-wrap: anywhere; } }
+.kaart--los { margin-top: 1rem; }
