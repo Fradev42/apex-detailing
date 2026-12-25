@@ -1,7 +1,7 @@
 // Test van de kennismakingen van APEX Collection Care in de gedeelde agenda: npm test
 import assert from 'node:assert/strict';
 import {
-  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender, leesCcBezoek, leesVideolink,
+  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender, leesCcBezoek,
 } from '../src/lib/collection-care.js';
 import { dienstNaam, klantIcs } from '../src/lib/boekingen.js';
 
@@ -11,7 +11,6 @@ const ma = '2027-01-04'; // maandag
 let s = ccOpties(ma, 'cc-thuis', []);
 assert.equal(s[0], 540, 'pas vanaf 9 uur');
 assert.equal(s.at(-1), 990, '16:30 + 90 min = 18:00');
-assert.equal(ccOpties(ma, 'cc-telefoon', []).at(-1), 1020, 'telefoon: laatste start 17:00 (kortste blok van een uur)');
 assert.deepEqual(ccOpties('2027-01-09', 'cc-thuis', []), [], 'zaterdag');
 
 // Een detailingbeurt van 9:00 tot 13:00 houdt (met 30 min buffer) de ochtend bezet tot 13:30.
@@ -56,7 +55,8 @@ assert.equal(klant.onderwerp, 'Bevestigd: uw kennismaking met APEX Collection Ca
 assert.ok(klant.html.includes('COLLECTION CARE') && !klant.html.includes('>DETAILING<'));
 assert.ok(!/\bje\b|\bjouw\b/i.test(klant.tekst), 'aanspreekvorm u');
 assert.ok(klant.tekst.includes('Sint-Martens-Latem'));
-const tel = ccMailBevestigd({ ...g, dienst: 'cc-telefoon' }, blokken, agenda);
+// Bestaande afspraken op afstand van voor 25 december 2026.
+const tel = ccMailBevestigd({ ...g, dienst: 'cc-video' }, blokken, agenda);
 assert.ok(tel.tekst.includes('Wij bellen u') && !tel.tekst.includes('Waar:'));
 assert.ok(ccMailNaarTeam(g, blokken).tekst.includes('Jaguar E-Type'));
 assert.ok(ccMailGeannuleerd(g, blokken).tekst.includes('https://www.apexcollectioncare.be/afspraak/'));
@@ -70,12 +70,11 @@ assert.ok(eerst.onderwerp.includes('nog te bevestigen') && eerst.tekst.includes(
 assert.ok(!/calendar\.google|mijn-afspraak/.test(eerst.html + eerst.tekst) && !/\bje\b|\bjouw\b/i.test(eerst.tekst));
 assert.ok(!/\bje\b|\bjouw\b/i.test(ccMailGeannuleerd(g, blokken, { aanvraag: true }).tekst));
 
-// Vragen per soort: aan huis vragen we waar de wagens staan, telefonisch niet.
+// Een kennismaking is altijd in persoon.
 ({ g } = leesCcAanvraag({ ...goed, stalling: 'extern', toegang: 'Poort links' }));
 assert.equal(g.details, 'Waar staan de wagens: In een externe stalling\nToegang en parkeren: Poort links');
-({ g, fouten } = leesCcAanvraag({ ...goed, soort: 'telefoon', aantal: '', stalling: 'extern' }));
-assert.deepEqual(fouten, []);
-assert.equal(g.details + g.wagen, '');
+for (const soort of ['video', 'telefoon']) assert.deepEqual(leesCcAanvraag({ ...goed, soort }).fouten, ['soort']);
+assert.deepEqual(leesCcAanvraag({ ...goed, telefoon: '' }).fouten, ['telefoon'], 'telefoon altijd verplicht');
 
 // Bezoek dat het team zelf inplant.
 const bezoek = { naam: 'Marc V.', gemeente: 'Kerkstraat 1, Latem', datum: ma, van: '600', tot: '720', telefoon: '0470 12 34 56' };
@@ -90,17 +89,5 @@ for (const fout of [{ naam: ' ' }, { gemeente: '' }, { datum: '2027-02-30' }, { 
 assert.deepEqual(leesCcAanvraag({ ...goed, soort: 'bezoek' }).fouten, ['soort'], 'klanten kunnen geen bezoek boeken');
 s = ccOpties(ma, 'cc-thuis', [b.blok]);
 assert.ok(!s.includes(540) && !s.includes(720) && s.includes(750), 'bezet met een half uur ervoor en erna');
-
-// Video.
-({ g, fouten } = leesCcAanvraag({ ...goed, soort: 'video', aantal: '', wagens: '' }));
-assert.deepEqual(fouten, []);
-assert.equal(g.dienst, 'cc-video');
-assert.deepEqual(leesCcAanvraag({ ...goed, soort: 'video', telefoon: '' }).fouten, ['telefoon'], 'telefoon altijd verplicht');
-assert.equal(leesVideolink(' https://meet.google.com/abc '), 'https://meet.google.com/abc');
-assert.equal(leesVideolink('javascript:alert(1)') + leesVideolink('') + leesVideolink('http://x.be'), '');
-const metLink = { ...g, videolink: 'https://meet.google.com/abc' };
-for (const m of [ccMailBevestigd(metLink, blokken, ccAgenda('x', metLink, blokken, '')), ccMailVerplaatst(metLink, blokken, agenda)]) {
-  assert.ok(m.tekst.includes('https://meet.google.com/abc') && m.html.includes('Open het videogesprek') && !m.tekst.includes('Waar:'));
-}
 
 console.log('collection-care: alles ok');

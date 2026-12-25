@@ -22,8 +22,8 @@ export const COLLECTION_CARE = {
    */
   diensten: {
     'cc-thuis': { naam: 'Kennismaking bij u thuis', kort: 'kennismaking bij u thuis', minuten: 90 },
+    // Niet meer te boeken sinds 25 december 2026: een kennismaking is altijd in persoon. Blijft staan voor bestaande afspraken; die doen we telefonisch.
     'cc-video': { naam: 'Kennismaking via video', kort: 'kennismaking via video', minuten: 30 },
-    // Niet meer aangeboden op de site; blijft voor afspraken van voor 24 december 2026.
     'cc-telefoon': { naam: 'Telefonische kennismaking', kort: 'telefonische kennismaking', minuten: 30 },
     // Bezoek aan een bestaande klant: enkel door het team in te plannen in /beheer/, nooit online te boeken.
     'cc-bezoek': { naam: 'Klantbezoek', kort: 'klantbezoek', minuten: 120 },
@@ -38,8 +38,6 @@ export const COLLECTION_CARE = {
 };
 
 export const isCcDienst = (slug) => Object.hasOwn(COLLECTION_CARE.diensten, String(slug || ''));
-
-export const CC_VIDEO = 'cc-video';
 
 /** Bezoek dat het team zelf inplant: geen mails naar de klant. */
 export const CC_BEZOEK = 'cc-bezoek';

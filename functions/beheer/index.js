@@ -3,7 +3,7 @@
  * annuleren, afgewerkt markeren, bezoeken bij klanten van Collection Care inplannen en momenten blokkeren. Beveiligd met een wachtwoord: secret BEHEER_WACHTWOORD in Cloudflare
  * (gebruikersnaam: apex). Opbouw van de HTML: src/lib/beheer.js, stijl: public/beheer/beheer.css.
  */
-import { BEZET, zorgVoorSchema, agendaPlaats, blokkenVanGroep, bevestigBoeking, slaBoekingOp, openAanvragen, mailBevestigd, mailVerplaatst, mailGeannuleerd, klantIcs } from '../../src/lib/boekingen.js';
+import { BEZET, zorgVoorSchema, blokkenVanGroep, bevestigBoeking, slaBoekingOp, openAanvragen, mailBevestigd, mailVerplaatst, mailGeannuleerd, klantIcs } from '../../src/lib/boekingen.js';
 import { stuurMail, mailIngesteld, base64 } from '../../src/lib/mail.js';
 import { vandaagInBelgie, isGeldigeDatum, plusDagen, PLANNING } from '../../src/lib/planning.js';
 import { isBoekingId } from '../../src/lib/agenda-links.js';
@@ -12,8 +12,8 @@ import { klikOverzicht } from '../../src/lib/kliks.js';
 import { ONDERDELEN, uitgeschakeld, zetUitgeschakeld } from '../../src/lib/onderdelen.js';
 import { ververs } from '../../src/lib/gemeten-tijden.js';
 import { geheimGelijk } from '../../src/lib/veilig.js';
-import { isCcDienst, ccMailBevestigd, ccMailVerplaatst, ccMailGeannuleerd, ccAgenda, ccAfzender, leesCcBezoek, leesVideolink } from '../../src/lib/collection-care.js';
-import { COLLECTION_CARE, CC_VIDEO } from '../../src/lib/merken.js';
+import { isCcDienst, ccMailBevestigd, ccMailVerplaatst, ccMailGeannuleerd, ccAgenda, ccAfzender, leesCcBezoek } from '../../src/lib/collection-care.js';
+import { COLLECTION_CARE } from '../../src/lib/merken.js';
 import { site } from '../../src/config.ts';
 
 async function toegestaan(request, env) {
@@ -60,7 +60,7 @@ async function mailKlant(env, request, groep, soort, blokken, klant) {
           : ccMailGeannuleerd(klant, blokken, { aanvraag: soort === 'geweigerd' });
       await stuurMail(env, {
         from: ccAfzender(), to: [klant.email], subject: m.onderwerp, text: m.tekst, html: m.html, reply_to: COLLECTION_CARE.email,
-        ...(metAgenda ? { attachments: [{ filename: 'kennismaking.ics', content: base64(klantIcs(groep, klant.dienst, agendaPlaats(klant), blokken)) }] } : {}),
+        ...(metAgenda ? { attachments: [{ filename: 'kennismaking.ics', content: base64(klantIcs(groep, klant.dienst, klant.gemeente, blokken)) }] } : {}),
       });
     } else if (metAgenda) {
       const m = soort === 'bevestigd'
@@ -79,7 +79,7 @@ async function mailKlant(env, request, groep, soort, blokken, klant) {
   }
 }
 
-const klantVan = (db, groep) => db.prepare("SELECT dienst, gemeente, email, vanaf, aangepast, videolink FROM boekingen WHERE groep = ? AND soort <> 'blokkering' LIMIT 1").bind(groep).first();
+const klantVan = (db, groep) => db.prepare("SELECT dienst, gemeente, email, vanaf, aangepast FROM boekingen WHERE groep = ? AND soort <> 'blokkering' LIMIT 1").bind(groep).first();
 
 async function verwerk(request, env) {
   const f = await request.formData();
@@ -116,11 +116,6 @@ async function verwerk(request, env) {
   const naarBoeking = new URL(`/beheer/?boeking=${groep}`, request.url);
 
   if (actie === 'bevestig') {
-    if ((await klantVan(db, groep))?.dienst === CC_VIDEO) {
-      const link = leesVideolink(f.get('videolink'));
-      if (!link) return terug(naarBoeking, 'videolink-nodig');
-      await db.prepare("UPDATE boekingen SET videolink = ? WHERE groep = ? AND status = 'aangevraagd'").bind(link, groep).run();
-    }
     // Eerst de status, dan de mail: dubbel klikken stuurt zo nooit twee bevestigingen.
     if (!(await bevestigBoeking(db, groep))) return terug(naarBoeking, 'niet-meer-open');
     const gemaild = await mailKlant(env, request, groep, 'bevestigd', await blokkenVanGroep(db, groep), await klantVan(db, groep));
