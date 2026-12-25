@@ -15,6 +15,7 @@ import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { site } from '../../src/config.ts';
 import { bezoekerSleutel, magProberen, noteerGeslaagd } from '../../src/lib/beveiliging.js';
 import { leesFormulier, controleer, isSpam, bouwEmail, bouwBevestiging, FOUTMELDINGEN } from '../../src/lib/afspraak-logica.js';
+import { PAGINASTIJL } from '../../src/huisstijl/paginastijl.js';
 
 const BEDANKT = '/afspraak/bedankt/';
 
@@ -26,8 +27,7 @@ function foutPagina(titel, items, status, telefoon = '') {
   const lijst = items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>` : '';
   const html = `<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>${titel} | APEX Detailing</title>
-<style>body{font:1.125rem/1.6 system-ui,sans-serif;color:#1e1e1e;background:#f7f4ee;margin:0;padding:2rem 1.25rem}main{max-width:38rem;margin:0 auto}
-h1{font-family:Georgia,serif;font-weight:400;color:#1f3a2e}a{color:#1f3a2e}.knop{display:inline-block;margin-top:1rem;padding:.8rem 1.4rem;border:2px solid #1f3a2e;border-radius:4px;font-weight:600;text-decoration:none}</style></head>
+<style>${PAGINASTIJL}</style></head>
 <body><main><h1>${titel}</h1>${lijst}
 <p>Ga terug naar het formulier om het aan te passen${bel}.</p>
 <p><a class="knop" href="/afspraak/#formulier" onclick="history.back();return false;">Terug naar het formulier</a></p></main></body></html>`;

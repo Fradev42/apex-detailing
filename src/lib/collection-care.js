@@ -8,6 +8,7 @@ import { COLLECTION_CARE as CC, CC_BEZOEK, isCcDienst, ccDienstNaam } from './me
 import { emailGeldig, telefoonGeldig, isSpam, schoneBron, HERKOMST } from './afspraak-logica.js';
 import { esc, p, MAILKLEUR, mailOpmaak, mailKnop, vetteLijst, planLijst, planTekst, ccKlantItem, teamMail, nadruk } from './boekingen.js';
 import { googleLink, outlookLink, icsLink } from './agenda-links.js';
+import { eenRegel } from '../huisstijl/formulier-basis.js';
 
 export { isCcDienst, isSpam };
 
@@ -118,8 +119,6 @@ export function corsKoppen(herkomst) {
 
 /** Afzender voor klantmails: naam van Collection Care, adres op het geverifieerde domein. */
 export const ccAfzender = () => `${CC.afzenderNaam} <${CC.afzenderAdres}>`;
-
-const eenRegel = (t) => String(t ?? '').replace(/[\r\n]+/g, ' ');
 
 /** Mail naar het team (naar info@apexcollectioncare.be). */
 export function ccMailNaarTeam(g, blokken, { basis = '', id = '' } = {}) {

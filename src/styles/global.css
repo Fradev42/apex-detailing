@@ -1,26 +1,24 @@
 /* ─────────────────────────────────────────────────────────────
-   Kleuren, maten en typografie. Pas kleuren hier aan.
+   Kleuren, maten en typografie komen uit de gedeelde huisstijl (repo apex-detailing, map huisstijl/).
    ───────────────────────────────────────────────────────────── */
+/* huisstijl:begin 23737816540d9fa9 gegenereerd uit apex-detailing/huisstijl, niet met de hand aanpassen */
 :root {
-  /* APEX Detailing: modern zustermerk van APEX Collection Care. Zelfde racegroen en bordeaux, frisser gebruikt. */
-  --kleur-achtergrond: #f6f5f1;   /* licht, warm gebroken wit */
-  --kleur-vlak: #ecebe4;          /* afwisselende secties */
-  --kleur-wit: #ffffff;           /* kaarten */
-  --kleur-tekst: #141a17;         /* bijna-zwart groen */
-  --kleur-tekst-zacht: #46504a;   /* secundaire tekst (8:1) */
-  --kleur-accent: #1f3a2e;        /* racegroen (APEX) */
+  --kleur-achtergrond: #f6f5f1;
+  --kleur-vlak: #ecebe4;
+  --kleur-wit: #ffffff;
+  --kleur-tekst: #141a17;
+  --kleur-tekst-zacht: #46504a;
+  --kleur-accent: #1f3a2e;
   --kleur-accent-donker: #15281f;
-  --kleur-accent-2: #6b1e24;      /* bordeaux (APEX), spaarzaam */
-  --kleur-glans: #b6e3c6;         /* mintgroen accent, enkel op donkere vlakken */
+  --kleur-accent-2: #6b1e24;
   --kleur-lijn: #dcdad2;
   --kleur-lijn-sterk: #868b85;
   --kleur-focus: #6b1e24;
-  --kleur-donker: #0f1512;        /* bijna-zwart groen: hero en donkere blokken */
-
+  --kleur-glans: #b6e3c6;
+  --kleur-donker: #0f1512;
   --font-titel: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --font-tekst: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
-
-  --maat-tekst: 106.25%;          /* 17px */
+  --maat-tekst: 106.25%;
   --regel: 1.6;
   --leesbreedte: 66ch;
   --paginabreedte: 76rem;
@@ -28,12 +26,12 @@
   --sectie: clamp(3.5rem, 8vw, 6.5rem);
   --radius: 14px;
   --radius-klein: 10px;
-  --mobiele-balk: 4.5rem;
 }
-
 @media (min-width: 48em) {
-  :root { --maat-tekst: 112.5%; } /* 18px op tablet en desktop */
+  :root { --maat-tekst: 112.5%; }
 }
+/* huisstijl:eind */
+:root { --mobiele-balk: 4.5rem; }
 
 /* Fallback-lettertypes met aangepaste maten, zodat tekst niet verspringt als de webfont binnenkomt. */
 @font-face {

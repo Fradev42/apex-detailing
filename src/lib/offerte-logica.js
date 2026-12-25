@@ -3,7 +3,10 @@
  * (functions/api/offerte.js), het formulier in de browser en de tests (tests/offerte.test.mjs).
  * Hergebruikt de controles van het afspraakformulier.
  */
-import { telefoonGeldig, emailGeldig } from './afspraak-logica.js';
+import { telefoonGeldig, emailGeldig, isSpam, eenRegel, leesVelden } from '../huisstijl/formulier-basis.js';
+import { schoneBron } from './afspraak-logica.js';
+
+export { isSpam };
 
 export const VELDEN = {
   bedrijf: 'Bedrijf',
@@ -44,16 +47,8 @@ export const FOUTMELDINGEN = {
 const MAX = { bedrijf: 120, naam: 120, telefoon: 40, email: 160, gemeente: 80, aantal: 10, soort: 20, formule: 20, ritme: 20, boodschap: 3000, bron: 200 };
 
 export function leesOfferte(formData) {
-  const g = {};
-  for (const veld of Object.keys(VELDEN)) {
-    const waarde = formData.get(veld);
-    let tekst = typeof waarde === 'string' ? waarde.replace(/\r\n?/g, '\n') : '';
-    if (veld !== 'boodschap') tekst = tekst.replace(/\n+/g, ' ');
-    g[veld] = tekst.trim().slice(0, MAX[veld]);
-  }
-  g.bron = g.bron.replace(/[^a-z0-9 ./:_|?=&-]/gi, '').trim();
-  const lokaas = formData.get('website');
-  g._lokaas = typeof lokaas === 'string' ? lokaas : '';
+  const g = leesVelden(formData, Object.keys(VELDEN), MAX);
+  g.bron = schoneBron(g.bron);
   return g;
 }
 
@@ -71,10 +66,6 @@ export function controleerOfferte(g) {
   }
   return fouten;
 }
-
-export const isSpam = (g) => g._lokaas.trim() !== '';
-
-const eenRegel = (t) => t.replace(/[\r\n]+/g, ' ');
 
 export function bouwOfferteEmail(g) {
   const weergave = { ...g };

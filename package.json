@@ -7,8 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node tests/afspraak.test.mjs && node tests/planning.test.mjs && node tests/agenda.test.mjs && node tests/seo.test.mjs && node tests/beveiliging.test.mjs && node tests/offerte.test.mjs && node tests/collection-care.test.mjs && node tests/extra-velden.test.mjs && node tests/gemeten-tijden.test.mjs",
-    "dev:functions": "npm run build && wrangler pages dev dist --binding MAIL_DRYRUN=1"
+    "test": "node huisstijl/bouw.mjs --controle && node huisstijl/deel/controle.mjs && node tests/afspraak.test.mjs && node tests/planning.test.mjs && node tests/agenda.test.mjs && node tests/seo.test.mjs && node tests/beveiliging.test.mjs && node tests/offerte.test.mjs && node tests/collection-care.test.mjs && node tests/extra-velden.test.mjs && node tests/gemeten-tijden.test.mjs",
+    "dev:functions": "npm run build && wrangler pages dev dist --binding MAIL_DRYRUN=1",
+    "huisstijl": "node huisstijl/bouw.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

@@ -10,6 +10,7 @@ import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
 import { diensten } from '../data/diensten.ts';
 import { site, prijzen, contactKanaal } from '../config.ts';
 import { COLLECTION_CARE, isCcDienst, ccDienstNaam } from './merken.js';
+import { eenRegel } from '../huisstijl/formulier-basis.js';
 
 /**
  * Status van een boeking: 'aangevraagd' (de klant koos een moment, wij moeten nog bevestigen), 'bevestigd'
@@ -123,8 +124,6 @@ export function planTekst(blokken, tekst = blokTekst) {
   return blokken.map((b) => `- ${tekst(b)}${SOORT[b.soort] ?? ''}`).join('\n');
 }
 
-const eenRegel = (t) => String(t ?? '').replace(/[\r\n]+/g, ' ');
-
 /** Tekst en HTML van een mail naar het team, met een knop naar de aanvraag in /beheer/. */
 export function teamMail({ intro, blokken, velden, basis, id, merkregel }) {
   const link = basis && id ? `${basis}/beheer/?boeking=${id}` : '';
@@ -160,7 +159,16 @@ export function mailNaarTeam(g, blokken, { basis = '', id = '' } = {}) {
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Huisstijl voor de HTML-mail (zelfde kleuren als de site, alles inline voor mailprogramma's). */
-export const MAILKLEUR = { achtergrond: '#f6f5f1', kaart: '#ffffff', tekst: '#141a17', zacht: '#46504a', accent: '#1f3a2e', lijn: '#dcdad2' };
+/* huisstijl:begin 94692e6572f8e40d gegenereerd uit apex-detailing/huisstijl, niet met de hand aanpassen */
+export const MAILKLEUR = {
+  "achtergrond": "#f6f5f1",
+  "kaart": "#ffffff",
+  "tekst": "#141a17",
+  "zacht": "#46504a",
+  "accent": "#1f3a2e",
+  "lijn": "#dcdad2"
+};
+/* huisstijl:eind */
 export const LETTER = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 /** Alinea in de HTML-mail. */
