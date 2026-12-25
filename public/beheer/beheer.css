@@ -6,13 +6,22 @@
   font-weight: 200 800;
   src: url('/fonts/manrope-latin.woff2') format('woff2-variations');
 }
-/* huisstijl:begin 9f229f79bdf0260d gegenereerd uit apex-detailing/huisstijl, niet met de hand aanpassen */
+/* huisstijl:begin a8d0d3bf5e3d6369 gegenereerd uit apex-detailing/huisstijl, niet met de hand aanpassen */
 :root {
   --achtergrond: #f6f5f1; --vlak: #ecebe4; --wit: #ffffff; --tekst: #141a17; --zacht: #46504a;
   --accent: #1f3a2e; --accent-donker: #15281f; --bordeaux: #6b1e24; --mint: #b6e3c6;
   --lijn: #dcdad2; --lijn-sterk: #868b85; --donker: #0f1512;
   --radius: 14px; --radius-klein: 10px;
   --font: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --status-succes: #1f3a2e;
+  --status-succes-vlak: #e1eae3;
+  --status-let-op: #5a3f0c;
+  --status-let-op-vlak: #f3e7cc;
+  --status-let-op-rand: #a87b00;
+  --status-fout: #6b1e24;
+  --status-fout-vlak: #f2dfdd;
+  --status-neutraal: #3d3a35;
+  --status-neutraal-vlak: #e8e3d8;
 }
 /* huisstijl:eind */
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +58,7 @@ code { background: var(--vlak); padding: 0.1em 0.35em; border-radius: 6px; font-
 .knop--tweede { background: var(--wit); color: var(--accent); }
 .knop--tweede:hover { background: var(--vlak); color: var(--accent); }
 .knop--gevaar { background: var(--wit); color: var(--bordeaux); border-color: var(--bordeaux); }
-.knop--gevaar:hover { background: #f6e9e7; color: var(--bordeaux); }
+.knop--gevaar:hover { background: var(--status-fout-vlak); color: var(--bordeaux); }
 form .knop--gevaar, details[open] > form .knop--gevaar { background: var(--bordeaux); color: #fff; }
 .knop--klein { min-height: 2.3rem; padding: 0.35rem 1rem; font-size: 0.9rem; }
 .knoppen { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-start; margin-top: 1rem; }
@@ -57,13 +66,13 @@ form .knop--gevaar, details[open] > form .knop--gevaar { background: var(--borde
 summary.knop { list-style: none; }
 summary.knop::-webkit-details-marker { display: none; }
 
-.melding { background: var(--mint); color: var(--accent-donker); padding: 0.8rem 1.1rem; border-radius: var(--radius-klein); font-weight: 600; margin: 0 0 1.25rem; }
-.melding--fout { background: #f6e9e7; color: var(--bordeaux); border-left: 4px solid var(--bordeaux); }
+.melding { background: var(--status-succes-vlak); color: var(--status-succes); border-left: 4px solid var(--status-succes); padding: 0.8rem 1.1rem; border-radius: var(--radius-klein); font-weight: 600; margin: 0 0 1.25rem; }
+.melding--fout { background: var(--status-fout-vlak); color: var(--status-fout); border-left-color: var(--status-fout); }
 
 .pil { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--vlak); color: var(--accent); font-size: 0.78rem; font-weight: 700; vertical-align: middle; }
-.pil--groen { background: var(--mint); color: var(--accent-donker); }
-.pil--open { background: #fdf3cf; color: #6f5100; }
-.pil--rood { background: #f6e9e7; color: var(--bordeaux); }
+.pil--groen { background: var(--status-succes-vlak); color: var(--status-succes); }
+.pil--open { background: var(--status-let-op-vlak); color: var(--status-let-op); }
+.pil--rood { background: var(--status-fout-vlak); color: var(--status-fout); }
 
 /* Weekkop en cijfers */
 .weekkop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; }
@@ -101,9 +110,9 @@ summary.knop::-webkit-details-marker { display: none; }
 .blok--blokkering b { color: var(--zacht); }
 .blok--klaar { opacity: 0.6; }
 /* Nog te bevestigen: geel en gestippeld, ook voor Collection Care. */
-.blok--open { background: #fdf3cf; border: 1.5px dashed #a87b00; border-left: 4px solid #a87b00; }
-.blok--open:hover { background: #fae9ae; }
-.blok--open .blok__label { color: #6f5100; }
+.blok--open { background: var(--status-let-op-vlak); border: 1.5px dashed var(--status-let-op-rand); border-left: 4px solid var(--status-let-op-rand); }
+.blok--open:hover { background: #ecdcb8; }
+.blok--open .blok__label { color: var(--status-let-op); }
 
 /* Daglijst (mobiel) */
 .daglijst { display: none; }
@@ -140,7 +149,7 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .gegevens dt { color: var(--zacht); font-size: 0.9rem; }
 .gegevens dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .boodschap { white-space: pre-line; font-weight: 400 !important; font-style: italic; }
-.bevestig[open] { flex-basis: 100%; background: #f6e9e7; border-radius: var(--radius-klein); padding: 1rem; }
+.bevestig[open] { flex-basis: 100%; background: var(--status-fout-vlak); border-radius: var(--radius-klein); padding: 1rem; }
 .bevestig form p { margin: 0.75rem 0; }
 
 @media (max-width: 60em) {
@@ -186,7 +195,7 @@ input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .tabel th { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
 
 /* Aanvragen die op bevestiging wachten */
-.aanvragen { border-top: 4px solid #a87b00; margin-bottom: 1.5rem; }
+.aanvragen { border-top: 4px solid var(--status-let-op-rand); margin-bottom: 1.5rem; }
 .aanvragen ul { list-style: none; margin: 0; padding: 0; }
 .aanvraag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid var(--lijn); }
 .aanvraag > div:first-child { display: grid; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
