@@ -41,8 +41,15 @@ export const site = {
   /** Maatschappelijke zetel (adreswijziging doorgegeven door Simon, 16 december 2026). */
   adres: bedrijf.adres,
 
-  /** Instagram, TikTok, Google Bedrijfsprofiel ... zodra ze bestaan (voor schema.org sameAs en de footer). */
-  profielen: [] as { naam: string; url: string }[],
+  /**
+   * Sociale media en andere officiële profielen: getoond in de footer en als schema.org sameAs (helpt Google site en profielen te koppelen).
+   * Handles gekozen 16 december 2026 (apexdetailing en apexdetailing.be waren op Instagram al bezet). TikTok komt erbij zodra dat account bestaat. Het Google Bedrijfsprofiel komt erbij na de verificatie.
+   */
+  profielen: [
+    { naam: 'Instagram', url: 'https://www.instagram.com/apexdetailingbe/' },
+    { naam: 'Facebook', url: 'https://www.facebook.com/apexdetailingbe' },
+    { naam: 'LinkedIn', url: 'https://www.linkedin.com/company/apex-detailing-be/' },
+  ] as { naam: string; url: string }[],
 
   /** Werkgebied. West-Vlaanderen eerst. Gebruik regioTekst overal waar het werkgebied in een zin staat. */
   regio: ['West-Vlaanderen', 'Oost-Vlaanderen'],

@@ -4,9 +4,9 @@
  * Aanspreekvorm in alles wat de klant ziet: "u" (zoals op apexcollectioncare.be).
  */
 import { PLANNING, mogelijkheden, datumTekst, uur, blokTekst, isGeldigeDatum } from './planning.js';
-import { COLLECTION_CARE as CC, CC_BEZOEK, CC_VIDEO, isCcDienst, ccDienstNaam } from './merken.js';
+import { COLLECTION_CARE as CC, CC_BEZOEK, isCcDienst, ccDienstNaam } from './merken.js';
 import { emailGeldig, telefoonGeldig, isSpam, schoneBron, HERKOMST } from './afspraak-logica.js';
-import { esc, p, MAILKLEUR, mailOpmaak, mailKnop, vetteLijst, planLijst, planTekst, ccKlantItem, agendaPlaats, teamMail, nadruk } from './boekingen.js';
+import { esc, p, MAILKLEUR, mailOpmaak, mailKnop, vetteLijst, planLijst, planTekst, ccKlantItem, teamMail, nadruk } from './boekingen.js';
 import { googleLink, outlookLink, icsLink } from './agenda-links.js';
 import { eenRegel } from '../huisstijl/formulier-basis.js';
 
@@ -15,7 +15,7 @@ export { isCcDienst, isSpam };
 /** Planning voor kennismakingen: dezelfde agenda, maar pas vanaf 9 uur en nooit na 18 uur of opgesplitst. */
 export const CC_PLANNING = { ...PLANNING, open: CC.open };
 
-export const CC_SOORTEN = { thuis: 'cc-thuis', video: CC_VIDEO, telefoon: 'cc-telefoon' };
+export const CC_SOORTEN = { thuis: 'cc-thuis' };
 export const ccMinuten = (dienst) => CC.diensten[dienst]?.minuten || 0;
 
 /** Starttijden op een dag waarop de kennismaking volledig past. */
@@ -33,7 +33,6 @@ export const INTERESSE = {
   dossier: 'Dossier per wagen',
   alles: 'Volledig beheer van de collectie',
 };
-/** Enkel gevraagd bij een kennismaking aan huis. */
 export const STALLING = { thuis: 'Thuis, in een garage of schuur', extern: 'In een externe stalling', verspreid: 'Op verschillende plaatsen', buiten: 'Buiten of onder een carport' };
 /** "Hoe kent u ons?": dezelfde sleutels als de planner van Detailing, zodat /beheer/?herkomst ze samen telt. */
 export const CC_HERKOMST = ['google', 'google-maps', 'kaartje', 'via-iemand', 'sociale-media', 'anders'];
@@ -45,14 +44,6 @@ const tekst = (v, max, meerdereRegels = false) => {
   return t.trim().slice(0, max);
 };
 
-/** Link naar het videogesprek die het team bij het bevestigen plakt, of '' als het geen https-link is. */
-export function leesVideolink(v) {
-  try {
-    const u = new URL(String(v || '').trim());
-    return u.protocol === 'https:' && u.href.length <= 500 ? u.href : '';
-  } catch { return ''; }
-}
-
 /** Leest de JSON van de afspraakpagina. Geeft { g, fouten }: g in de vorm van een boeking (kolommen van de tabel). */
 export function leesCcAanvraag(invoer = {}) {
   const dienst = CC_SOORTEN[invoer.soort] || '';
@@ -63,8 +54,7 @@ export function leesCcAanvraag(invoer = {}) {
     telefoon: tekst(invoer.telefoon, MAX.telefoon),
     email: tekst(invoer.email, MAX.email),
     gemeente: tekst(invoer.gemeente, MAX.gemeente),
-    // Op afstand vragen we minder: de wagens en de plek komen in het gesprek aan bod.
-    wagens: dienst === 'cc-thuis' ? tekst(invoer.wagens, MAX.wagens) : '',
+    wagens: tekst(invoer.wagens, MAX.wagens),
     toegang: tekst(invoer.toegang, MAX.toegang),
     boodschap: tekst(invoer.boodschap, MAX.boodschap, true),
   };
@@ -74,16 +64,16 @@ export function leesCcAanvraag(invoer = {}) {
   if (!telefoonGeldig(v.telefoon)) fouten.push('telefoon');
   if (!emailGeldig(v.email)) fouten.push('email');
   if (!v.gemeente) fouten.push('gemeente');
-  if (!aantal && (!dienst || dienst === 'cc-thuis')) fouten.push('aantal');
+  if (!aantal) fouten.push('aantal');
 
   const boodschap = [
     interesse.length ? `Interesse: ${interesse.map((i) => INTERESSE[i]).join(', ')}` : '',
     v.boodschap,
   ].filter(Boolean).join('\n\n');
-  const details = dienst === 'cc-thuis' ? [
+  const details = [
     Object.hasOwn(STALLING, String(invoer.stalling)) ? `Waar staan de wagens: ${STALLING[invoer.stalling]}` : '',
     v.toegang ? `Toegang en parkeren: ${v.toegang}` : '',
-  ].filter(Boolean).join('\n') : '';
+  ].filter(Boolean).join('\n');
   const g = {
     dienst, formaat: '', naam: v.naam, telefoon: v.telefoon, email: v.email, gemeente: v.gemeente,
     wagen: [AANTAL[aantal], v.wagens].filter(Boolean).join(' · '),
@@ -149,7 +139,7 @@ export function ccMailNaarTeam(g, blokken, { basis = '', id = '' } = {}) {
 
 /** Agendalinks voor de bevestigingspagina en de mail. `basis` = https://apexdetailing.be (daar staat het .ics-bestand). */
 export function ccAgenda(id, g, blokken, basis) {
-  const item = { ...ccKlantItem(g.dienst), plaats: g.dienst === 'cc-telefoon' ? '' : agendaPlaats(g) };
+  const item = { ...ccKlantItem(g.dienst), plaats: g.dienst === 'cc-thuis' ? g.gemeente : '' };
   return {
     ics: `${basis}${icsLink(id)}`,
     google: googleLink(blokken[0], item),
@@ -163,15 +153,10 @@ const knoppen = (a) => mailKnop(a.ics, 'Apple Agenda / Outlook', { primair: true
 const groet = ['Met vriendelijke groeten,', CC.naam, `${CC.site.replace('https://', '')} · ${CC.email}`];
 
 function watVerwachten(dienst) {
-  if (dienst === CC_VIDEO) return 'Open op het afgesproken moment de videolink. We overlopen uw wagens, wat u uit handen wilt geven en hoe wij werken. Lukt de verbinding niet, dan bellen wij u op het nummer dat u opgaf. Daarna krijgt u een voorstel op maat.';
-  return dienst === 'cc-telefoon'
+  return dienst !== 'cc-thuis'
     ? 'Wij bellen u op het afgesproken moment op het nummer dat u opgaf. We overlopen uw wagens, wat u uit handen wilt geven en hoe wij werken. Daarna krijgt u een voorstel op maat.'
     : 'Wij komen langs op het adres dat u opgaf. We bekijken samen uw wagens en de plek waar ze staan, en overlopen wat u uit handen wilt geven. Reken op ongeveer een uur. Daarna krijgt u een voorstel op maat.';
 }
-
-/** Link naar het videogesprek, voor in de tekst- en de HTML-mail. */
-const videoTekst = (g) => (g.dienst === CC_VIDEO && g.videolink ? [`Uw videogesprek: ${g.videolink}`, ''] : []);
-const videoHtml = (g) => (g.dienst === CC_VIDEO && g.videolink ? `<div style="margin:0 0 18px">${mailKnop(g.videolink, 'Open het videogesprek', { primair: true })}</div>` : '');
 
 /** Eerste mail naar de klant: de aanvraag is binnen, maar wij moeten ze nog bevestigen. */
 export function ccMailAanvraag(g, blokken) {
@@ -212,7 +197,6 @@ export function ccMailBevestigd(g, blokken, agenda, { aangepast = false } = {}) 
     planTekst(blokken), '',
     ...(aangepast ? [anderMoment, ''] : []),
     ...(g.dienst === 'cc-thuis' ? [`Waar: ${eenRegel(g.gemeente)}`, ''] : []),
-    ...videoTekst(g),
     watVerwachten(g.dienst), gratis, '',
     'Zet de afspraak in uw agenda:',
     `- Apple Agenda, Outlook of andere agenda: ${agenda.ics}`,
@@ -225,7 +209,6 @@ export function ccMailBevestigd(g, blokken, agenda, { aangepast = false } = {}) 
     + vetteLijst(planLijst(blokken))
     + (aangepast ? nadruk(anderMoment) : '')
     + (g.dienst === 'cc-thuis' ? p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`) : '')
-    + videoHtml(g)
     + `<p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:${k.tekst}">Zet de afspraak in uw agenda</p><div style="margin:0 0 18px">${knoppen(agenda)}</div>`
     + `<hr style="border:0;border-top:1px solid ${k.lijn};margin:4px 0 18px">`
     + p(esc(watVerwachten(g.dienst)))
@@ -242,7 +225,7 @@ export function ccMailVerplaatst(g, blokken, agenda) {
   const nietGoed = 'Past dit nieuwe moment niet? Antwoord op deze mail, dan zoeken we samen iets anders.';
   const uitleg = 'Stond de afspraak al in uw agenda? Zet ze er opnieuw in met de knoppen hieronder en verwijder het oude moment.';
   const tekst = [
-    'Geachte,', '', `Uw ${d.kort} met ${CC.naam} is verplaatst. Het nieuwe moment:`, planTekst(blokken), '', ...videoTekst(g),
+    'Geachte,', '', `Uw ${d.kort} met ${CC.naam} is verplaatst. Het nieuwe moment:`, planTekst(blokken), '',
     uitleg, `- Apple Agenda, Outlook of andere agenda: ${agenda.ics}`, `- Google Agenda: ${agenda.google}`, '',
     nietGoed, '', ...groet, '',
   ].join('\n');
@@ -250,7 +233,6 @@ export function ccMailVerplaatst(g, blokken, agenda) {
     p('Geachte,')
     + p(`Uw ${esc(d.kort)} met ${esc(CC.naam)} is verplaatst. Het nieuwe moment:`, 'margin-bottom:6px')
     + vetteLijst(planLijst(blokken))
-    + videoHtml(g)
     + p(esc(uitleg), `color:${k.zacht}`) + `<div style="margin:0 0 18px">${knoppen(agenda)}</div>`
     + p(esc(nietGoed))
     + p(groet.map(esc).join('<br>'), 'margin:0'));

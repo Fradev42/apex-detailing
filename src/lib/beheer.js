@@ -9,7 +9,7 @@ import { dienstNaam } from './boekingen.js';
 import { ONDERDELEN } from './onderdelen.js';
 import { HERKOMST } from './afspraak-logica.js';
 import { SOORTEN } from './kliks.js';
-import { COLLECTION_CARE, CC_BEZOEK, CC_VIDEO, isCcDienst } from './merken.js';
+import { COLLECTION_CARE, CC_BEZOEK, isCcDienst } from './merken.js';
 import { detailParen } from './extra-velden.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -21,7 +21,6 @@ export const MELDINGEN = {
   bevestigd: 'De afspraak is bevestigd. Er vertrok geen mail; laat het de klant zelf weten.',
   'bevestigd-gemaild': 'De afspraak is bevestigd en de klant kreeg een mail met de bevestiging.',
   'niet-meer-open': 'Deze aanvraag was al bevestigd of geannuleerd. Er is niets gewijzigd.',
-  'videolink-nodig': 'Nog niet bevestigd. Plak eerst een geldige videolink (https://…): de klant krijgt die in de mail.',
   geweigerd: 'De aanvraag is geweigerd en het moment is weer vrij. Laat het de klant zelf weten.',
   'geweigerd-gemaild': 'De aanvraag is geweigerd, het moment is weer vrij en de klant kreeg een mail.',
   'aanvraag-verplaatst': 'Verplaatst, maar nog niet bevestigd. De klant krijgt het nieuwe moment te zien in de mail zodra je bevestigt.',
@@ -95,7 +94,7 @@ function kop(titel) {
 const voet = '</main></body></html>';
 const LEEG = '<span class="zacht">niet ingevuld</span>';
 
-const FOUTEN = ['conflict', 'ongeldig', 'mail-mislukt', 'bezoek-conflict', 'bezoek-ongeldig', 'videolink-nodig'];
+const FOUTEN = ['conflict', 'ongeldig', 'mail-mislukt', 'bezoek-conflict', 'bezoek-ongeldig'];
 const melding = (m) => (MELDINGEN[m] ? `<p class="melding${FOUTEN.includes(m) ? ' melding--fout' : ''}" role="status">${esc(MELDINGEN[m])}</p>` : '');
 
 const SOORTLABEL = { buiten: 'na 18 u', deel: 'deel', blokkering: 'geblokkeerd' };
@@ -114,7 +113,7 @@ function blokKaart(r, { compact = false } = {}) {
   </a>`;
 }
 
-const bevestigKnop = (groep, klasse = '', extra = '') => `<form method="post" action="/beheer/"${extra ? ' class="formulier"' : ''}>${extra}<input type="hidden" name="actie" value="bevestig"><input type="hidden" name="groep" value="${esc(groep)}"><button class="knop ${klasse}">Bevestigen</button></form>`;
+const bevestigKnop = (groep, klasse = '') => `<form method="post" action="/beheer/"><input type="hidden" name="actie" value="bevestig"><input type="hidden" name="groep" value="${esc(groep)}"><button class="knop ${klasse}">Bevestigen</button></form>`;
 
 /** Lijst met alle aanvragen die op bevestiging wachten, los van de week die openstaat. */
 function aanvragenLijst(open) {
@@ -126,7 +125,7 @@ function aanvragenLijst(open) {
     <ul>${groepen.map((rijen) => { const r = rijen[0]; return `<li class="aanvraag">
       <div><b>${rijen.map((x) => `${esc(datumTekst(x.datum))}, ${uur(x.start)} tot ${uur(x.eind)}`).join('<br>')}</b>
         <span>${esc(dienstNaam(r.dienst))}</span><span class="zacht">${esc(r.naam)} · ${esc(r.gemeente)}</span></div>
-      <div class="knoppen">${r.dienst === CC_VIDEO ? '' : bevestigKnop(r.groep, 'knop--klein')}<a class="knop${r.dienst === CC_VIDEO ? '' : ' knop--tweede'} knop--klein" href="/beheer/?boeking=${esc(r.groep)}">Bekijken</a></div>
+      <div class="knoppen">${bevestigKnop(r.groep, 'knop--klein')}<a class="knop knop--tweede knop--klein" href="/beheer/?boeking=${esc(r.groep)}">Bekijken</a></div>
     </li>`; }).join('')}</ul></section>`;
 }
 
@@ -275,7 +274,6 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
         ${taakTekst(r.dienst, r.formaat) ? `<dt>Taak in Workshop</dt><dd>${esc(taakTekst(r.dienst, r.formaat))}</dd>` : ''}
         <dt>${bezoek ? 'Adres' : 'Gemeente'}</dt><dd>${esc(r.gemeente)}</dd>
         ${bezoek ? '' : `<dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>`}
-        ${r.videolink ? `<dt>Videogesprek</dt><dd><a href="${esc(r.videolink)}" target="_blank" rel="noopener">${esc(r.videolink)}</a></dd>` : ''}
         ${r.water_stroom ? `<dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom)}</dd>` : ''}
         ${detailParen(r.details).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}
         ${r.boodschap ? `<dt>${bezoek ? 'Wat gaan we doen' : 'Opmerking'}</dt><dd class="boodschap">${esc(r.boodschap)}</dd>` : ''}
@@ -295,7 +293,7 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
       <h2>${aanvraag ? 'Deze afspraak bevestigen?' : 'Acties'}</h2>
       ${aanvraag ? `<p class="zacht">${kanMailen ? 'Bij bevestigen krijgt de klant meteen een mail met de definitieve afspraak.' : 'Er vertrekt geen mail: laat de klant zelf weten dat de afspraak bevestigd is.'} Past het moment niet? Verplaats het eerst en bevestig daarna.</p>` : ''}
       <div class="knoppen">
-        ${blok ? '' : aanvraag ? bevestigKnop(r.groep, '', r.dienst === CC_VIDEO ? '<label>Videolink<input type="url" name="videolink" required maxlength="500" pattern="https://.*" placeholder="https://…"></label>' : '') : `<form method="post"><input type="hidden" name="actie" value="${klaar ? 'heropen' : 'afgewerkt'}"><input type="hidden" name="groep" value="${esc(r.groep)}"><button class="knop">${klaar ? 'Toch niet afgewerkt' : 'Markeer als afgewerkt'}</button></form>`}
+        ${blok ? '' : aanvraag ? bevestigKnop(r.groep) : `<form method="post"><input type="hidden" name="actie" value="${klaar ? 'heropen' : 'afgewerkt'}"><input type="hidden" name="groep" value="${esc(r.groep)}"><button class="knop">${klaar ? 'Toch niet afgewerkt' : 'Markeer als afgewerkt'}</button></form>`}
         <details class="bevestig"><summary class="knop knop--gevaar">${blok ? 'Vrijgeven' : aanvraag ? 'Weigeren' : 'Annuleren'}</summary>
           <form method="post"><input type="hidden" name="actie" value="annuleer"><input type="hidden" name="groep" value="${esc(r.groep)}">
           <p>${blok ? 'Het moment wordt weer vrij voor klanten.' : `${aanvraag ? 'De aanvraag vervalt' : 'Alle delen van deze boeking worden geannuleerd'} en het moment komt vrij.${kanMailen ? '' : ' De klant krijgt geen bericht; laat het zelf weten.'}`}</p>
