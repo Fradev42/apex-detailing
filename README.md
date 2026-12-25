@@ -15,6 +15,9 @@ afspraakformulier dat via een **Pages Function** en **Resend** als e-mail binnen
 | Stadspagina's (Brugge, Kortrijk, Roeselare, Oostende, Gent) | `src/data/steden.ts` |
 | Algemene vragen | `src/data/vragen.ts` |
 | Afspraakformulier (pagina, controle, e-mail) | `src/components/Afspraakformulier.astro`, `src/lib/afspraak-logica.js`, `functions/api/afspraak.js` |
+| Afsprakenplanner: vragen per dienst | `src/lib/extra-velden.js` |
+| Tijdsloten uit Workshop-werkorders | `src/lib/gemeten-tijden.js`, overzicht op `/beheer/?tijden` |
+| Afsprakenplanner: aanvraag, bevestiging en mails | `functions/api/boeken.js`, `functions/beheer/index.js`, `src/lib/boekingen.js` |
 | Kleuren en typografie | `src/styles/global.css`, `DESIGN.md` |
 
 Een dienst of stad toevoegen = een blok toevoegen in het databestand. De pagina, de menu's in de footer en de sitemap volgen vanzelf.

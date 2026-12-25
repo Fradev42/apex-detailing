@@ -26,7 +26,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
 - [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, nog niet geregistreerd (zie deel 0). Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
 - [x] **Telefoon en WhatsApp**: 0495 81 60 07, hetzelfde nummer als op het visitekaartje en het enige nummer op de site (9 december 2026). Staat in `src/config.ts`; ook de mails en foutmeldingen nemen het daar over. E-mail is nog leeg.
-- [ ] **Prijzen**: vanaf-prijzen herzien op 8 december 2026 na concurrentieonderzoek (handwas 65, interieur 109, volledig 189, polijsten 299/449, coating 549, leasewagen 199). Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden en toeslagen. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden.
+- [ ] **Prijzen**: vanaf-prijzen en duurtijden verhoogd op 24 december 2026 (handwas 74, interieur 129, volledig 239, polijsten 299/459, coating 589, leasewagen 245; extra's: koplampen 75, ozon 59, dashcam 139, lakcheck 89; bedrijven excl. btw 45/55, 59/69, 129/149). Rekenregel: minstens € 35 per uur bij de duur in de planner. Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden en toeslagen. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden (de tarieven daarin zijn van 8 december en dus verouderd).
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel, Kapelstraat 38 (bevestigd door Simon, 8 december 2026; straat 16 december 2026), `site.vertrekpunt` in `src/config.ts`.
 - [x] **Contact**: de teksten zeggen nu "mail naar info@apexdetailing.be of stuur een WhatsApp of bel naar 0495 81 60 07" (10 december 2026).
@@ -52,7 +52,8 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [ ] In Cloudflare (Pages → apex-detailing → Settings → Variables and Secrets) twee **secrets** zetten, zelf gekozen:
   - `BEHEER_WACHTWOORD`: wachtwoord voor de planning op `/beheer/` (gebruikersnaam `apex`).
   - `AGENDA_SLEUTEL`: lange willekeurige tekst. Abonneer daarna in je agenda-app op `https://<site>/api/agenda?sleutel=<AGENDA_SLEUTEL>`.
-- [ ] Duur per dienst en planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
+- [ ] Tijdsloten uit Workshop: na publicatie van de functie `service-timings` in APEX Workshop hetzelfde geheim (minstens 32 tekens) zetten als `SERVICE_TIMINGS_KEY` in Workshop en als secret `WORKSHOP_TIJDEN_SLEUTEL` in Cloudflare. In Workshop ook `SERVICE_TIMINGS_WORKSHOP_ID` zetten. Overzicht: `/beheer/?tijden`. Tot dan, en bij minder dan 5 metingen per dienst, gelden de schattingen in `src/lib/planning.js` (`DUUR`).
+- [ ] Planningsregels nakijken in `src/lib/planning.js` (PLAATSHOUDER: o.a. 30 min verplaatsing tussen klanten, doorwerken tot 22 uur, boeken vanaf morgen tot 6 weken vooruit, één ploeg tegelijk).
 - [x] Mails bij een boeking (naar het team en de klant, met agenda-bijlage) werken (Resend ingesteld op 10 december 2026).
 
 ### Beveiliging van /beheer/
@@ -88,5 +89,19 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 
 - www.apexcollectioncare.be/afspraak/ plant kennismakingen via `/api/cc/beschikbaarheid` en `/api/cc/boeken` in dezelfde D1-agenda. Ze staan bruin in /beheer/ en heten "Collection Care: …". Verplaatsen en annuleren werkt zoals gewoonlijk; de klant krijgt dan een mail in Collection Care-stijl.
 - Instellingen staan in `src/lib/merken.js` (duur, vanaf 9 uur, toegelaten websites). Geen nieuwe Cloudflare-variabelen nodig.
-- [ ] 🔑 Duur van een kennismaking nakijken (nu 90 min aan huis, 30 min telefonisch).
+- Bezoeken bij bestaande klanten plan je zelf in op /beheer/ ("Bezoek inplannen"). Dat moment is dan bezet voor beide websites. De klant krijgt geen mail; verplaatsen en annuleren werkt zoals bij elke afspraak.
+- [ ] 🔑 Duur van een kennismaking nakijken (nu 90 min aan huis, 30 min via video).
+- Er loopt voorlopig nooit meer dan één afspraak tegelijk. Dubbel boeken komt er pas met een loods: dan één mobiele detailing en één detailing in de loods (Simon, 24 december 2026).
+- Bij een kennismaking via video plak je de videolink (bv. Google Meet) bij het bevestigen; de klant krijgt ze in de mail.
 - Turnstile (als u het ooit aanzet) geldt niet voor deze kennismakingen; de limieten per bezoeker en per telefoonnummer wel.
+
+## Afspraken bevestigen (24 december 2026)
+
+- Een klant vraagt een moment aan. Dat moment is meteen vrijgehouden, maar de afspraak is pas definitief als jullie ze bevestigen in **/beheer/** (lijst "Te bevestigen" bovenaan, of de knop in de mail aan het team).
+- De klant krijgt twee mails: eerst "nog te bevestigen", na jullie bevestiging "bevestigd" met de agendaknoppen. Bij weigeren krijgt de klant een mail dat het niet lukt.
+- Verplaats je een aanvraag voor je ze bevestigt, dan staat in de bevestiging dat het moment anders is dan gevraagd.
+- De site belooft een antwoord **binnen één werkdag**. Haal je dat niet, pas dan de tekst aan (zoek op "één werkdag").
+- De vanaf-prijs wordt bij de aanvraag bewaard: een latere prijswijziging verandert niets voor wie al aanvroeg.
+- Het e-mailadres is nu verplicht in de planner, anders kan de klant de bevestiging niet krijgen.
+- Vragen per dienst (bv. "Welke geur moet weg?" bij ozon) staan in `src/lib/extra-velden.js`.
+- Hetzelfde geldt voor de kennismakingen van APEX Collection Care.

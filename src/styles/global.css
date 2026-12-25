@@ -325,10 +325,9 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .dienstkaart:focus-within { outline: 3px solid var(--kleur-focus); outline-offset: 3px; }
 .dienstkaart h3 a:focus-visible { outline: none; }
 .dienstkaart > p { flex: 1; }
-/* Prijs en duur altijd onderaan de kaart, zodat ze in een rij op dezelfde hoogte staan. */
+/* Prijs altijd onderaan de kaart, zodat ze in een rij op dezelfde hoogte staat. */
 .dienstkaart__prijs { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--kleur-lijn); }
 .dienstkaart__prijs p { margin: 0; }
-.dienstkaart__duur { color: var(--kleur-tekst-zacht); font-size: 0.9rem; }
 .prijs { font-weight: 650; color: var(--kleur-accent); margin: 0; }
 .prijs__bedrag { font-family: var(--font-titel); font-weight: 400; font-size: 1.6rem; }
 .prijs small { font-weight: 400; color: var(--kleur-tekst-zacht); font-size: 0.9rem; }
@@ -341,7 +340,6 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 /* Links in tabellen: groter tikvlak zonder dat de rij hoger wordt. */
 .tabel td a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
 @media (max-width: 39.99em) { .tabel td small { display: block; font-size: 0.85rem; margin-top: 0.15rem; } .tabel th, .tabel td { padding: 0.8rem 0.75rem; } }
-@media (max-width: 39.99em) { .tabel .duur { display: none; } }
 
 .vinklijst { list-style: none; padding: 0; }
 .vinklijst li { padding-left: 1.75rem; position: relative; margin-bottom: 0.45rem; }

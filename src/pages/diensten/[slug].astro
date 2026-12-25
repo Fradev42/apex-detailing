@@ -37,7 +37,7 @@ const schema = [
       <p class="bovenschrift"><a href="/diensten/" style="color:inherit">Diensten</a> · {site.regioTekst}</p>
       <h1>{dienst.titel}</h1>
       <p class="intro">{dienst.intro}</p>
-      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>Duur: {dienst.duur} · incl. btw, middelgrote personenwagen</small></p>
+      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>incl. btw, middelgrote personenwagen</small></p>
       <div class="knoppen" style="margin-top:1.5rem">
         <a class="knop knop--groot" href={`/afspraak/?dienst=${dienst.slug}`}>Plan deze beurt</a>
         <a class="knop knop--groot knop--tweede" href="/prijzen/">Alle prijzen</a>
@@ -84,5 +84,5 @@ const schema = [
     </div>
   </section>
 
-  <AfspraakBlok dienst={dienst.slug} titel={`${dienst.titel} bij jou thuis?`} tekst="Kies een vrij moment. Je afspraak staat meteen ingepland, bij jou thuis of op het werk." />
+  <AfspraakBlok dienst={dienst.slug} titel={`${dienst.titel} bij jou thuis?`} tekst="Kies een vrij moment, bij jou thuis of op het werk. We bevestigen je afspraak binnen één werkdag." />
 </Base>

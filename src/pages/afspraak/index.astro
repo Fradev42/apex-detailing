@@ -4,12 +4,12 @@ import Afspraakformulier from '../../components/Afspraakformulier.astro';
 import Planner from '../../components/Planner.astro';
 import { site, telHref, whatsappHref, formulier } from '../../config';
 ---
-<Base title="Afspraak maken" description="Kies je dienst en een vrij moment en plan meteen je detailingbeurt bij jou thuis of op het werk, in West- en Oost-Vlaanderen.">
+<Base title="Afspraak maken" description="Kies je dienst en een vrij moment en vraag je detailingbeurt aan bij jou thuis of op het werk, in West- en Oost-Vlaanderen.">
   <section class="paginakop paginakop--compact">
     <div class="wrap">
       <span class="bovenschrift">Afspraak</span>
       <h1>Plan je beurt</h1>
-      <p class="intro">Kies je dienst en een vrij moment: je afspraak staat meteen ingepland.{telHref && <> Liever praten? Bel <a href={telHref}>{site.telefoon.weergave}</a>{whatsappHref && <> of stuur een bericht via <a href={whatsappHref} rel="noopener">WhatsApp</a>, gerust met een paar foto’s</>}.</>}</p>
+      <p class="intro">Kies je dienst en een vrij moment. We bevestigen je afspraak binnen één werkdag per e-mail.{telHref && <> Liever praten? Bel <a href={telHref}>{site.telefoon.weergave}</a>{whatsappHref && <> of stuur een bericht via <a href={whatsappHref} rel="noopener">WhatsApp</a>, gerust met een paar foto’s</>}.</>}</p>
       {formulier.agendaUrl && <p><a class="knop knop--tweede" href={formulier.agendaUrl} rel="noopener">Kies zelf een moment in onze agenda</a></p>}
     </div>
   </section>

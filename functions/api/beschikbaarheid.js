@@ -7,13 +7,14 @@
  */
 import { PLANNING, DUUR, duurVan, boekbareDagen, mogelijkheden, vandaagInBelgie, plusDagen, isGeldigeDatum } from '../../src/lib/planning.js';
 import { bezetteBlokken } from '../../src/lib/boekingen.js';
+import { slotTijden } from '../../src/lib/gemeten-tijden.js';
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { mailIngesteld } from '../../src/lib/mail.js';
 import { turnstileActief } from '../../src/lib/beveiliging.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   if (!env.DB) return json({ fout: 'planner-niet-actief' }, 503);
   const url = new URL(request.url);
   if (url.searchParams.has('status')) {
@@ -26,7 +27,7 @@ export async function onRequestGet({ request, env }) {
       turnstile: turnstileActief(env) ? env.TURNSTILE_SITEKEY : '',
     });
   }
-  const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '');
+  const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '', await slotTijden(env, waitUntil));
   if (!minuten || dienstUit(await uitgeschakeld(env.DB), url.searchParams.get('dienst'))) return json({ fout: 'onbekende-dienst' }, 400);
 
   const dagen = boekbareDagen(vandaagInBelgie());

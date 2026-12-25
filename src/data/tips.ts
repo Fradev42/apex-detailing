@@ -151,7 +151,7 @@ export const tips: Tip[] = [
     secties: [
       {
         kop: 'Waarom de prijzen zo verschillen',
-        html: `<p>Bij autopoetsen betaal je vooral voor tijd. Een snelle wasbeurt duurt een half uur, een grondige interieurreiniging twee tot drie uur, een polijstbeurt al snel een volle werkdag. Daarnaast spelen mee:</p>
+        html: `<p>Bij autopoetsen betaal je vooral voor tijd. Een snelle wasbeurt is zo gebeurd, een grondige interieurreiniging of een polijstbeurt vraagt veel meer werk. Daarnaast spelen mee:</p>
 <ul>
 <li><strong>De grootte van de wagen:</strong> een SUV of 7-zitter vraagt meer werk dan een stadswagen.</li>
 <li><strong>Hoe vuil hij is:</strong> hondenhaar, zand of vlekken van kinderen kosten extra tijd.</li>
@@ -165,7 +165,7 @@ export const tips: Tip[] = [
 <table class="tabel">
 <thead><tr><th scope="col">Dienst</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
 <tbody>
-${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diensten/${d.slug}/">${d.titel}</a> <small>(${d.duur})</small></td><td class="bedrag">${euro(d.vanaf)}</td></tr>`).join('\n')}
+${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diensten/${d.slug}/">${d.titel}</a></td><td class="bedrag">${euro(d.vanaf)}</td></tr>`).join('\n')}
 </tbody>
 </table>
 <p>Toeslagen (bijvoorbeeld voor een SUV of extreme vervuiling) en de regels voor verplaatsing vind je op de <a href="/prijzen/">prijzenpagina</a>.</p>`,

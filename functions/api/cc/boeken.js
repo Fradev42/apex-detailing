@@ -1,20 +1,21 @@
 /**
- * POST /api/cc/boeken (JSON): plant een kennismaking van APEX Collection Care in de gedeelde agenda
- * en stuurt mails (naar het team op info@apexcollectioncare.be en naar de klant, in Collection Care-stijl).
+ * POST /api/cc/boeken (JSON): bewaart een aanvraag voor een kennismaking van APEX Collection Care in de gedeelde
+ * agenda (pas definitief na onze bevestiging in /beheer/) en stuurt
+ * mails (naar het team op info@apexcollectioncare.be en naar de klant, in Collection Care-stijl).
  * Enkel vanaf de Collection Care-site (Origin-controle + CORS). Zelfde limieten tegen nep-boekingen als
  * de planner van Detailing (src/lib/beveiliging.js). Turnstile geldt hier niet: dat is aan een domein gebonden.
  *
- * Velden: soort ('thuis' | 'telefoon'), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
- * wagens, interesse (lijst), boodschap, herkomst, bron, website (lokaasveld).
+ * Velden: soort ('thuis' | 'video', en 'telefoon' voor een oude versie van de site), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
+ * wagens, stalling, toegang (enkel aan huis), interesse (lijst), boodschap, herkomst, bron, website (lokaasveld).
  */
 import { boekbareDagen, vandaagInBelgie, plusDagen } from '../../../src/lib/planning.js';
-import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, klantIcs } from '../../../src/lib/boekingen.js';
-import { stuurMail, mailIngesteld, base64 } from '../../../src/lib/mail.js';
+import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep } from '../../../src/lib/boekingen.js';
+import { stuurMail, mailIngesteld } from '../../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, LIMIETEN } from '../../../src/lib/beveiliging.js';
 import { COLLECTION_CARE as CC } from '../../../src/lib/merken.js';
 import {
   leesCcAanvraag, isSpam, ccMinuten, ccOpties, CC_PLANNING, toegelatenHerkomst, corsKoppen,
-  ccMailNaarTeam, ccMailNaarKlant, ccAgenda, ccAfzender,
+  ccMailNaarTeam, ccMailAanvraag, ccAfzender,
 } from '../../../src/lib/collection-care.js';
 
 export async function onRequestPost({ request, env }) {
@@ -55,22 +56,20 @@ export async function onRequestPost({ request, env }) {
   }
   await noteerGeslaagd(env.DB, bezoeker, 'boeken');
 
-  const agenda = ccAgenda(groep, g, blokken, new URL(request.url).origin);
   let mail = false;
   if (mailIngesteld(env)) {
-    const team = ccMailNaarTeam(g, blokken);
-    const klant = ccMailNaarKlant(g, blokken, agenda);
+    const team = ccMailNaarTeam(g, blokken, { basis: new URL(request.url).origin, id: groep });
+    const klant = ccMailAanvraag(g, blokken);
     const resultaten = await Promise.allSettled([
-      stuurMail(env, { to: [CC.email], subject: team.onderwerp, text: team.tekst, reply_to: g.email }),
+      stuurMail(env, { to: [CC.email], subject: team.onderwerp, text: team.tekst, html: team.html, reply_to: g.email }),
       stuurMail(env, {
         from: ccAfzender(), to: [g.email], subject: klant.onderwerp, text: klant.tekst, html: klant.html, reply_to: CC.email,
-        attachments: [{ filename: 'kennismaking.ics', content: base64(klantIcs(groep, g.dienst, g.gemeente, blokken)) }],
       }),
     ]);
     for (const r of resultaten) if (r.status === 'rejected') console.error('Mail niet verstuurd:', r.reason instanceof Error ? r.reason.message : 'onbekend');
     mail = resultaten[1].status === 'fulfilled';
   }
-  return json({ ok: true, id: groep, blokken, mail, agenda });
+  return json({ ok: true, status: 'aangevraagd', blokken, mail });
 }
 
 export function onRequestOptions({ request, env }) {

@@ -32,19 +32,23 @@ export const PLANNING = {
   ],
 };
 
-/** PLAATSHOUDER: hoe lang elke dienst duurt (in minuten), voor een middelgrote personenwagen. */
+/**
+ * Tijdslot per dienst (in minuten), voor een middelgrote personenwagen. Bewust ruim en enkel intern: klanten zien
+ * alleen het startuur (Simon, 24 december 2026). Verlaag een slot zodra we onze echte tijden gemeten hebben, dan
+ * passen er meer beurten in een dag. Een slot verlengen? Kijk dan ook de prijs na (src/data/diensten.ts).
+ */
 export const DUUR = {
-  'exterieur-handwas': 90,
-  interieurreiniging: 150,
-  'volledige-detailing': 270,
-  polijsten: 480,
-  'keramische-coating': 720,
-  'leasewagen-inleveren': 300,
+  'exterieur-handwas': 120,
+  interieurreiniging: 210,
+  'volledige-detailing': 390,
+  polijsten: 510,
+  'keramische-coating': 840,
+  'leasewagen-inleveren': 390,
   // Extra's (14 december 2026).
-  'koplampen-polijsten': 60,
-  'ozonbehandeling-auto': 60,
-  'dashcam-inbouwen': 90,
-  'tweedehands-auto-checken': 60,
+  'koplampen-polijsten': 90,
+  'ozonbehandeling-auto': 90,
+  'dashcam-inbouwen': 120,
+  'tweedehands-auto-checken': 90,
 };
 
 /** Langer werk voor grotere wagens. */
@@ -54,8 +58,9 @@ export const KEUZES_PLANNING = ['past', 'buiten', 'split'];
 
 const rondOp = (min, stap) => Math.ceil(min / stap) * stap;
 
-export function duurVan(dienst, formaat = '') {
-  const basis = DUUR[dienst];
+/** Slot in minuten. `tijden`: DUUR, of de gemeten tijden uit Workshop (src/lib/gemeten-tijden.js). */
+export function duurVan(dienst, formaat = '', tijden = DUUR) {
+  const basis = Object.hasOwn(tijden, dienst) ? tijden[dienst] : 0;
   if (!basis) return 0;
   return rondOp(basis * (FORMAAT_FACTOR[formaat] ?? 1), 30);
 }
@@ -188,3 +193,5 @@ export function datumTekst(datum) {
 }
 
 export const blokTekst = (b) => `${datumTekst(b.datum)} van ${uur(b.start)} tot ${uur(b.eind)}`;
+/** Moment voor de klant: enkel het startuur. Hoe lang we reserveren, vermelden we bewust niet (Simon, 24 december 2026). */
+export const startTekst = (b) => `${datumTekst(b.datum)} vanaf ${uur(b.start)}`;

@@ -1,7 +1,7 @@
 // Test van de "zet in je agenda"-links: npm test
 import assert from 'node:assert/strict';
 import { naarUtc, googleLink, outlookLink, klantItem, isBoekingId, icsLink } from '../src/lib/agenda-links.js';
-import { klantIcs, mailNaarKlant, mailVerplaatst, mailGeannuleerd } from '../src/lib/boekingen.js';
+import { klantIcs, mailBevestigd, mailAanvraag, mailNaarTeam, mailVerplaatst, mailGeannuleerd } from '../src/lib/boekingen.js';
 
 // Winter- en zomertijd.
 assert.equal(naarUtc('2026-12-09', 14 * 60).toISOString(), '2026-12-09T13:00:00.000Z');
@@ -26,13 +26,13 @@ const ics = klantIcs('id1', 'polijsten', 'Brugge', [blok, { datum: '2026-12-10',
 assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2, 'alle delen in één bestand');
 assert.match(ics, /DTSTART:20261210T070000Z/);
 
-const mail = mailNaarKlant({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+const mail = mailBevestigd({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
 assert.match(mail.tekst, /https:\/\/x\.be\/api\/mijn-afspraak\?id=id1/);
 assert.match(mail.tekst, /calendar\.google\.com/);
 assert.match(mail.html, /href="https:\/\/x\.be\/api\/mijn-afspraak\?id=id1"/, 'knop voor Apple/Outlook');
 assert.match(mail.html, />Google Agenda</);
 assert.match(mail.html, /outlook\.live\.com/);
-const xss = mailNaarKlant({ dienst: 'polijsten', gemeente: '<script>x</script>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
+const xss = mailBevestigd({ dienst: 'polijsten', gemeente: '<script>x</script>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
 assert.ok(!xss.html.includes('<script>'), 'invoer wordt ontsnapt in de HTML-mail');
 
 const verplaatst = mailVerplaatst({ dienst: 'polijsten', gemeente: '<b>Brugge</b>' }, [blok], { naam: 'APEX Detailing', basis: 'https://x.be', id: 'id1' });
@@ -44,6 +44,31 @@ const geannuleerd = mailGeannuleerd({ dienst: 'polijsten', gemeente: 'Brugge' },
 assert.match(geannuleerd.onderwerp, /geannuleerd/);
 assert.match(geannuleerd.html, /href="https:\/\/x\.be\/afspraak\/"/);
 assert.ok(!/calendar\.google\.com/.test(geannuleerd.html), 'geen agendaknoppen bij annuleren');
+
+// Twee mails: eerst "nog te bevestigen" zonder agendaknoppen, dan "bevestigd" met agendaknoppen.
+const aanvraag = mailAanvraag({ dienst: 'polijsten', gemeente: '<b>Brugge</b>' }, [blok], { naam: 'APEX Detailing' });
+assert.match(aanvraag.onderwerp, /nog te bevestigen/);
+assert.match(aanvraag.tekst, /nog niet definitief/);
+assert.ok(!/calendar\.google|mijn-afspraak/.test(aanvraag.html + aanvraag.tekst), 'geen agendaknoppen voor de bevestiging');
+assert.ok(!aanvraag.html.includes('<b>Brugge'));
+assert.match(mail.onderwerp, /^Bevestigd/);
+assert.ok(!mail.tekst.includes('ander moment dan'));
+assert.match(mailBevestigd({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'X', aangepast: true }).tekst, /ander moment dan je had aangevraagd/);
+assert.match(mailBevestigd({ dienst: 'polijsten', gemeente: 'Brugge', vanaf: 123 }, [blok], { naam: 'X' }).tekst, /vanaf € 123 /, 'prijs van bij de aanvraag');
+const team = mailNaarTeam({ dienst: 'polijsten', gemeente: 'Brugge', naam: 'An <i>', details: 'Kleur van de lak: zwart' }, [blok], { basis: 'https://x.be', id: 'id1' });
+assert.match(team.html, /href="https:\/\/x\.be\/beheer\/\?boeking=id1"/);
+assert.ok(team.tekst.includes('Kleur van de lak: zwart') && !team.html.includes('An <i>'));
+const geweigerd = mailGeannuleerd({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'X', basis: 'https://x.be', aanvraag: true });
+assert.match(geweigerd.onderwerp, /kunnen we niet bevestigen/);
+assert.ok(!geweigerd.tekst.includes('geannuleerd'));
+
+// Klanten zien enkel het startuur, nooit hoe lang we reserveren (14:00 tot 18:00); het team wel.
+for (const m of [mail, verplaatst, geannuleerd, aanvraag, geweigerd]) {
+  assert.match(m.tekst, /vanaf 14:00/);
+  assert.ok(!/18:00|T170000Z|T17%3A00/.test(m.tekst + m.html), `eindtijd in klantmail: ${m.onderwerp}`);
+}
+assert.ok(ics.includes('DTEND:20261209T133000Z') && !ics.includes('T170000Z'), 'agenda van de klant: kort item op het startuur');
+assert.ok(team.tekst.includes('14:00 tot 18:00'), 'het team ziet het hele tijdslot');
 
 console.log('Agendatests geslaagd.');
 
@@ -70,4 +95,13 @@ const metMail = boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', tele
 assert.equal((metMail.match(/name="mail" value="1" checked/g) || []).length, 2, 'mailvinkje bij verplaatsen en annuleren');
 assert.ok(!boekingPagina({ rijen: [{ ...rijen[1], status: 'bevestigd', email: 'a@b.be' }] }).includes('name="mail"'), 'geen vinkje als Resend niet ingesteld is');
 assert.ok(detail.includes('Markeer als afgewerkt') && detail.includes('na 18 u, 200 %'));
+// Aanvragen die nog bevestigd moeten worden.
+const open = { ...rijen[1], status: 'aangevraagd', telefoon: '0470', email: 'a@b.be', details: 'Kleur van de lak: <zwart>' };
+const openWeek = weekPagina({ maandag: '2026-12-14', vandaag: '2026-12-08', rijen: [], open: [open] });
+assert.ok(openWeek.includes('Te bevestigen') && openWeek.includes('value="bevestig"'), 'ook zichtbaar in een andere week');
+assert.ok(!html.includes('Te bevestigen'), 'geen lijst zonder aanvragen');
+const openDetail = boekingPagina({ rijen: [open], mailActief: true });
+assert.ok(openDetail.includes('value="bevestig"') && openDetail.includes('Weigeren') && !openDetail.includes('Markeer als afgewerkt'));
+assert.ok(openDetail.includes('&lt;zwart&gt;'));
+assert.ok(!detail.includes('value="bevestig"'), 'bevestigde afspraak heeft geen bevestigknop');
 console.log('Beheertests geslaagd.');
