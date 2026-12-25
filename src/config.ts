@@ -40,12 +40,11 @@ export const site = {
 
   /**
    * Sociale media en andere officiële profielen: getoond in de footer en als schema.org sameAs (helpt Google site en profielen te koppelen).
-   * Handles gekozen 16 december 2026 (apexdetailing en apexdetailing.be waren op Instagram al bezet). Het Google Bedrijfsprofiel komt erbij na de verificatie.
+   * Handles gekozen 16 december 2026 (apexdetailing en apexdetailing.be waren op Instagram al bezet). TikTok komt erbij zodra dat account bestaat. Het Google Bedrijfsprofiel komt erbij na de verificatie.
    */
   profielen: [
     { naam: 'Instagram', url: 'https://www.instagram.com/apexdetailingbe/' },
     { naam: 'Facebook', url: 'https://www.facebook.com/apexdetailingbe' },
-    { naam: 'TikTok', url: 'https://www.tiktok.com/@apexdetailingbe' },
     { naam: 'LinkedIn', url: 'https://www.linkedin.com/company/apex-detailing-be/' },
   ] as { naam: string; url: string }[],
 
