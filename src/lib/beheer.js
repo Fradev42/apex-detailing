@@ -376,7 +376,10 @@ export function onderdelenPagina({ uit, m = '' }) {
 
 /** "kaart | /afspraak/" → { kanaal: 'kaart', pagina: '/afspraak/' } */
 export function splitsBron(bron) {
-  const [kanaal = '', pagina = ''] = String(bron || '').split('|').map((t) => t.trim());
+  const delen = String(bron || '').split('|').map((t) => t.trim());
+  // Afspraak via de site van Collection Care: "collection-care | google | /afspraak/".
+  if (delen.length > 2 && delen[0] === 'collection-care') return { kanaal: `cc:${delen[1] || 'onbekend'}`, pagina: delen[2] };
+  const [kanaal = '', pagina = ''] = delen;
   return { kanaal: kanaal || 'onbekend', pagina: pagina || '' };
 }
 const KANAAL = {
@@ -385,10 +388,11 @@ const KANAAL = {
   'google-profiel': 'Google Bedrijfsprofiel',
   kaart: 'Visitekaartje (QR)',
   'collection-care': 'Site APEX Collection Care',
+  'apex-detailing': 'Site APEX Detailing',
   'andere-zoekmachine': 'Andere zoekmachine',
   onbekend: 'Onbekend (geboekt voor de meting bestond)',
 };
-const kanaalNaam = (k) => KANAAL[k] || (k.startsWith('sociale-media:') ? `Sociale media (${k.slice(14)})` : k);
+const kanaalNaam = (k) => (k.startsWith('cc:') ? `Collection Care: ${kanaalNaam(k.slice(3))}` : KANAAL[k] || (k.startsWith('sociale-media:') ? `Sociale media (${k.slice(14)})` : k));
 export const bronTekst = (bron) => { const { kanaal, pagina } = splitsBron(bron); return `${kanaalNaam(kanaal)}${pagina ? `, eerste pagina ${pagina}` : ''}`; };
 
 function telOp(lijst, sleutel) {

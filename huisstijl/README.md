@@ -32,5 +32,10 @@ Deze repo is openbaar: zet hier geen geheimen of interne tarieven.
 - `bron.mjs`: kleuren en maten per palet, onderneming, e-mail en site per merk.
 - `deel/DESIGN-basis.md`: ontwerpregels, wordt `DESIGN.md` in elke repo.
 - `deel/formulier-basis.js`: controle van telefoon, e-mail en spam, in de browser en op de server.
+- `deel/mail.js`: opmaak van elke mail (logo, kaart, knoppen); `bouw.mjs` zet er de kleuren en merknaam bij.
+- `deel/formulier-server.js`: antwoorden, foutpagina en verzending van elke formulierfunctie.
+- `deel/bezoekbron.js`: script dat bijhoudt via welk kanaal iemand binnenkomt, met dezelfde namen op beide sites.
+- `deel/schema.js`: gegevens voor Google over de onderneming en de site.
+- `deel/controle-code.mjs`: test van die gedeelde code, draait in beide sites.
 - `deel/controle.mjs`: de controle op handmatige wijzigingen.
 - `WOORDENLIJST.md`: welke woorden, notaties en statussen we gebruiken.
