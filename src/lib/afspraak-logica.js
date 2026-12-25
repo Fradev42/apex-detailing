@@ -116,6 +116,7 @@ export function bouwBevestiging(g, { naam, telefoon = '' }) {
   if (!g.email || !emailGeldig(g.email)) return undefined;
   return {
     aan: eenRegel(g.email),
+    titel: 'We hebben je aanvraag ontvangen',
     onderwerp: `Je aanvraag bij ${naam} is goed ontvangen`,
     tekst: [
       'Goedendag,',

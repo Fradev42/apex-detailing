@@ -90,4 +90,9 @@ assert.deepEqual(leesCcAanvraag({ ...goed, soort: 'bezoek' }).fouten, ['soort'],
 s = ccOpties(ma, 'cc-thuis', [b.blok]);
 assert.ok(!s.includes(540) && !s.includes(720) && s.includes(750), 'bezet met een half uur ervoor en erna');
 
+// Herkomst in /beheer/: een afspraak via de site van Collection Care toont kanaal én eerste pagina.
+const { splitsBron, bronTekst } = await import('../src/lib/beheer.js');
+assert.deepEqual(splitsBron('collection-care | google | /afspraak/'), { kanaal: 'cc:google', pagina: '/afspraak/' });
+assert.equal(bronTekst('collection-care | google | /afspraak/'), 'Collection Care: Google, eerste pagina /afspraak/');
+assert.equal(bronTekst('collection-care | /prijzen/'), 'Site APEX Collection Care, eerste pagina /prijzen/');
 console.log('collection-care: alles ok');

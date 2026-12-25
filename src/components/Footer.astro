@@ -19,9 +19,9 @@ const jaar = new Date().getFullYear();
           {whatsappHref && <><a href={whatsappHref} rel="noopener">{whatsappKnopTekst}</a><br /></>}
           {mailHref && <><a href={mailHref}>{site.email}</a><br /></>}
           <a href="/afspraak/">Plan je beurt online</a><br />
-          <span class="sitefooter__uren">Ma–vr, 8–18 u</span>
+          <span class="sitefooter__uren">Ma–vr, {Number(site.openingsuren.van.slice(0, 2))}–{Number(site.openingsuren.tot.slice(0, 2))} u</span>
         </address>
-        {site.profielen.length > 0 && <p>{site.profielen.map((p, i) => <>{i > 0 && ' · '}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
+        {site.profielen.length > 0 && <p>Volg ons op {site.profielen.map((p, i) => <>{i > 0 && (i === site.profielen.length - 1 ? ' en ' : ', ')}<a href={p.url} rel="noopener">{p.naam}</a></>)}</p>}
         <nav aria-label="Meer">
           <h2 class="sitefooter__kop sitefooter__kop--tweede">Meer</h2>
           <ul>

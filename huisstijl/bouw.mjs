@@ -42,7 +42,12 @@ const beheerCss = (t) => `:root {
   --font: ${t.fontTekst};
 }`;
 
-const mailkleur = (t) => `export const MAILKLEUR = ${JSON.stringify({ achtergrond: t.achtergrond, kaart: t.wit, tekst: t.tekst, zacht: t.tekstZacht, accent: t.accent, lijn: t.lijn }, null, 2)};`;
+const mail = (merk, t) => `export const MAILKLEUR = ${JSON.stringify({ achtergrond: t.achtergrond, kaart: t.wit, tekst: t.tekst, zacht: t.tekstZacht, accent: t.accent, lijn: t.lijn }, null, 2)};
+
+/** Merknaam naast APEX, bovenaan de mail. */
+const MERKREGEL = ${JSON.stringify(merken[merk].naam.replace('APEX ', '').toUpperCase())};
+
+${deel('mail.js')}`;
 
 const bedrijfJs = (merk) => `/** Onderneming achter alle APEX-merken. */
 export const bedrijf = ${JSON.stringify(bedrijf, null, 2)};
@@ -56,24 +61,30 @@ const paginastijl = (t) => `export const PAGINASTIJL = ${JSON.stringify(
   + `h1{font-family:${t === klassiek ? 'Georgia,serif' : 'system-ui,sans-serif'};font-weight:${t === klassiek ? 400 : 800};color:${t.accent}}a{color:${t.accent}}`
   + `.knop{display:inline-block;margin-top:1rem;padding:.8rem 1.4rem;border:2px solid ${t.accent};border-radius:${t.knopRadius};font-weight:600;text-decoration:none}`)};`;
 
+/** Code die beide sites delen. */
+const SITEDELEN = Object.fromEntries(['formulier-basis.js', 'formulier-server.js', 'bezoekbron.js', 'schema.js']
+  .map((naam) => [`src/huisstijl/${naam}`, { heel: deel(naam) }]));
+
 /** Per applicatie: bestand -> inhoud van het huisstijlblok. `heel` = het hele bestand is gegenereerd. */
 const DOELEN = {
   detailing: {
     'src/styles/global.css': { blok: rootCss(gedeeld(modern), modern) },
     'public/beheer/beheer.css': { blok: beheerCss(modern) },
-    'src/lib/boekingen.js': { blok: mailkleur(modern) },
     'DESIGN.md': { blok: deel('DESIGN-basis.md') },
     'src/huisstijl/bedrijf.js': { heel: bedrijfJs('detailing') },
+    'src/huisstijl/mail.js': { heel: mail('detailing', modern) },
+    ...SITEDELEN,
     'src/huisstijl/paginastijl.js': { heel: paginastijl(modern) },
-    'src/huisstijl/formulier-basis.js': { heel: deel('formulier-basis.js') },
   },
   'collection-care': {
     'src/styles/global.css': { blok: rootCss(gedeeld(klassiek), klassiek) },
     'DESIGN.md': { heel: deel('DESIGN-basis.md') },
     'src/huisstijl/bedrijf.js': { heel: bedrijfJs('collection-care') },
+    'src/huisstijl/mail.js': { heel: mail('collection-care', klassiek) },
+    ...SITEDELEN,
     'src/huisstijl/paginastijl.js': { heel: paginastijl(klassiek) },
-    'src/huisstijl/formulier-basis.js': { heel: deel('formulier-basis.js') },
     'scripts/huisstijl-controle.mjs': { kopie: deel('controle.mjs') },
+    'tests/huisstijl.test.mjs': { kopie: deel('controle-code.mjs') },
   },
   'market-reader': {
     'src/apex_market_reader/static/apex-thema.css': { blok: rootCss(gedeeld(klassiek), klassiek) },

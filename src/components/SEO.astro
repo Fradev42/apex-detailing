@@ -1,5 +1,6 @@
 ---
 import { site } from '../config';
+import { bedrijfsSchema, websiteSchema } from '../huisstijl/schema.js';
 import { diensten } from '../data/diensten';
 import { steden } from '../data/steden';
 
@@ -12,29 +13,18 @@ const logo = new URL('/logo/icoon-512.png', site.url).href;
 const volledigeTitel = Astro.url.pathname === '/' ? `${site.naam}: ${title}` : `${title} | ${site.naam}`;
 
 // Service-area business: geen straatadres tonen (net zoals in het Google Bedrijfsprofiel), wel het werkgebied.
-const bedrijf = {
-  '@context': 'https://schema.org',
+const bedrijf = bedrijfsSchema(site, {
   '@type': 'AutoWash',
-  '@id': `${site.url}/#bedrijf`,
-  name: site.naam,
-  legalName: site.juridischeNaam,
   description: `${site.baseline} bij jou thuis of op het werk in ${site.regioTekst}: handwas, interieurreiniging, polijsten en keramische coating.`,
-  url: `${site.url}/`,
   logo,
   image: deelbeeld.url,
-  ...(site.telefoon.link ? { telephone: site.telefoon.link } : {}),
-  ...(site.email ? { email: site.email } : {}),
-  vatID: site.btwNummer,
   priceRange: `€${Math.min(...diensten.map((d) => d.vanaf))}-€${Math.max(...diensten.map((d) => d.vanaf))}`,
   address: { '@type': 'PostalAddress', postalCode: site.adres.postcode, addressLocality: site.adres.gemeente, addressCountry: site.adres.landCode },
   areaServed: [
     ...site.regio.map((r) => ({ '@type': 'AdministrativeArea', name: r })),
     ...steden.map((s) => ({ '@type': 'City', name: s.naam })),
   ],
-  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: site.openingsuren.dagen, opens: site.openingsuren.van, closes: site.openingsuren.tot }],
-  parentOrganization: { '@type': 'Organization', name: site.juridischeNaam },
-  ...(site.profielen.length ? { sameAs: site.profielen.map((p) => p.url) } : {}),
-};
+});
 ---
 <title>{volledigeTitel}</title>
 <meta name="description" content={description} />
@@ -51,3 +41,4 @@ const bedrijf = {
 <meta property="og:image:alt" content={deelbeeld.alt} />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json" set:html={JSON.stringify(bedrijf)} />
+{Astro.url.pathname === '/' && <script type="application/ld+json" set:html={JSON.stringify(websiteSchema(site))} />}
