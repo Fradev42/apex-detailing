@@ -27,6 +27,17 @@ export const merken = {
   detailing: { naam: 'APEX Detailing', url: 'https://apexdetailing.be', email: 'info@apexdetailing.be', aanspreekvorm: 'je' },
 };
 
+/**
+ * Statussen in /beheer/ en Market Reader: tekst op een zacht vlak, contrast minstens 7:1. Altijd met een woord erbij, nooit enkel kleur.
+ * rand: sterke lijn rond iets dat nog aandacht vraagt.
+ */
+export const status = {
+  succes: { tekst: '#1f3a2e', vlak: '#e1eae3' },
+  'let-op': { tekst: '#5a3f0c', vlak: '#f3e7cc', rand: '#a87b00' },
+  fout: { tekst: '#6b1e24', vlak: '#f2dfdd' },
+  neutraal: { tekst: '#3d3a35', vlak: '#e8e3d8' },
+};
+
 /** Klassiek palet: APEX Collection Care en APEX Market Reader. */
 export const klassiek = {
   achtergrond: '#f7f4ee',

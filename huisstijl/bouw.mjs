@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bedrijf, merken, klassiek, modern } from './bron.mjs';
+import { bedrijf, merken, status, klassiek, modern } from './bron.mjs';
 import { vingerafdruk } from './deel/controle.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -34,12 +34,19 @@ const gedeeld = (t) => [
   ['radius', t.radius], ...(t.radiusKlein ? [['radius-klein', t.radiusKlein]] : []),
 ];
 
+/** Statuskleuren als CSS-variabelen: --<voorvoegsel>status-succes, --<voorvoegsel>status-succes-vlak ... */
+const statusCss = (voorvoegsel = '') => Object.entries(status).flatMap(([naam, k]) => [
+  [`${voorvoegsel}status-${naam}`, k.tekst], [`${voorvoegsel}status-${naam}-vlak`, k.vlak],
+  ...(k.rand ? [[`${voorvoegsel}status-${naam}-rand`, k.rand]] : []),
+]);
+
 const beheerCss = (t) => `:root {
   --achtergrond: ${t.achtergrond}; --vlak: ${t.vlak}; --wit: ${t.wit}; --tekst: ${t.tekst}; --zacht: ${t.tekstZacht};
   --accent: ${t.accent}; --accent-donker: ${t.accentDonker}; --bordeaux: ${t.accent2}; --mint: ${t.glans};
   --lijn: ${t.lijn}; --lijn-sterk: ${t.lijnSterk}; --donker: ${t.donker};
   --radius: ${t.radius}; --radius-klein: ${t.radiusKlein};
   --font: ${t.fontTekst};
+${statusCss().map(([n, w]) => `  --${n}: ${w};`).join('\n')}
 }`;
 
 const mail = (merk, t) => `export const MAILKLEUR = ${JSON.stringify({ achtergrond: t.achtergrond, kaart: t.wit, tekst: t.tekst, zacht: t.tekstZacht, accent: t.accent, lijn: t.lijn }, null, 2)};
@@ -87,7 +94,7 @@ const DOELEN = {
     'tests/huisstijl.test.mjs': { kopie: deel('controle-code.mjs') },
   },
   'market-reader': {
-    'src/apex_market_reader/static/apex-thema.css': { blok: rootCss(gedeeld(klassiek), klassiek) },
+    'src/apex_market_reader/static/apex-thema.css': { blok: rootCss([...gedeeld(klassiek), ...statusCss('kleur-')], klassiek) },
     'DESIGN.md': { heel: deel('DESIGN-basis.md') },
     'tests/js/huisstijl-controle.mjs': { kopie: deel('controle.mjs') },
   },
