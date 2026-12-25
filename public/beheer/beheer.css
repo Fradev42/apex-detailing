@@ -6,13 +6,15 @@
   font-weight: 200 800;
   src: url('/fonts/manrope-latin.woff2') format('woff2-variations');
 }
+/* huisstijl:begin 9f229f79bdf0260d gegenereerd uit apex-detailing/huisstijl, niet met de hand aanpassen */
 :root {
-  --achtergrond: #f6f5f1; --vlak: #ecebe4; --wit: #fff; --tekst: #141a17; --zacht: #46504a;
+  --achtergrond: #f6f5f1; --vlak: #ecebe4; --wit: #ffffff; --tekst: #141a17; --zacht: #46504a;
   --accent: #1f3a2e; --accent-donker: #15281f; --bordeaux: #6b1e24; --mint: #b6e3c6;
   --lijn: #dcdad2; --lijn-sterk: #868b85; --donker: #0f1512;
   --radius: 14px; --radius-klein: 10px;
   --font: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
 }
+/* huisstijl:eind */
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--achtergrond); color: var(--tekst); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }

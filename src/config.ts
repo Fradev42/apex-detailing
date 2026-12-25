@@ -1,10 +1,13 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  ALLE BEDRIJFSGEGEVENS STAAN HIER.
+ *  GEGEVENS VAN DEZE SITE.
+ *  Wat voor alle APEX-merken gelijk is (adres, btw, telefoon) staat in huisstijl/bron.mjs; daarna `npm run huisstijl`.
  *  Pas dit bestand aan; de rest van de site leest het automatisch.
  *  Alles met "PLAATSHOUDER" is een voorstel dat nog bevestigd moet worden (zie TODO-LIVEGANG.md).
  * ─────────────────────────────────────────────────────────────
  */
+
+import { bedrijf, merk } from './huisstijl/bedrijf.js';
 
 export const site = {
   /** PLAATSHOUDER: merknaam van de detailingtak. */
@@ -25,18 +28,18 @@ export const site = {
    * Telefoon en WhatsApp gebruiken hetzelfde nummer. LEEG = de knoppen en vermeldingen verdwijnen vanzelf.
    * E-mail: info@apexdetailing.be, zichtbaar op de site (Simon, 10 december 2026).
    */
-  telefoon: { weergave: '0495 81 60 07', link: '+32495816007' },
-  email: 'info@apexdetailing.be',
+  telefoon: bedrijf.telefoon,
+  email: merk.email,
   /** WhatsApp-nummer, internationaal zonder + of spaties. */
-  whatsapp: '32495816007',
+  whatsapp: bedrijf.whatsapp,
 
   /** Zelfde onderneming als APEX Collection Care. */
-  juridischeNaam: 'Frades BV',
-  btwNummer: 'BE 1022.876.282',
+  juridischeNaam: bedrijf.juridischeNaam,
+  btwNummer: bedrijf.btwNummer,
   /** Ondernemingsrechtbank van de maatschappelijke zetel: Ledegem valt onder Gent, afdeling Kortrijk. */
-  rpr: 'RPR Gent, afdeling Kortrijk',
+  rpr: bedrijf.rpr,
   /** Maatschappelijke zetel (adreswijziging doorgegeven door Simon, 16 december 2026). */
-  adres: { straat: 'Kapelstraat 38', postcode: '8880', gemeente: 'Sint-Eloois-Winkel', land: 'België', landCode: 'BE' },
+  adres: bedrijf.adres,
 
   /** Instagram, TikTok, Google Bedrijfsprofiel ... zodra ze bestaan (voor schema.org sameAs en de footer). */
   profielen: [] as { naam: string; url: string }[],

@@ -3,6 +3,9 @@
  * (functions/api/afspraak.js), het formulier in de browser en de tests (tests/afspraak.test.mjs).
  * Geen Cloudflare- of Astro-specifieke code.
  */
+import { telefoonGeldig, emailGeldig, isSpam, eenRegel, leesVelden } from '../huisstijl/formulier-basis.js';
+
+export { telefoonGeldig, emailGeldig, isSpam };
 
 /** Diensten in de keuzelijst. Houd de sleutels gelijk aan de slugs in src/data/diensten.ts (de test controleert dat). */
 export const DIENSTEN = {
@@ -71,22 +74,12 @@ export const KEUZES = {
 };
 
 export function leesFormulier(formData) {
-  const g = {};
-  for (const veld of Object.keys(VELDEN)) {
-    const waarde = formData.get(veld);
-    let tekst = typeof waarde === 'string' ? waarde.replace(/\r\n?/g, '\n') : '';
-    if (veld !== 'boodschap') tekst = tekst.replace(/\n+/g, ' ');
-    g[veld] = tekst.trim().slice(0, MAX[veld]);
-  }
+  const g = leesVelden(formData, Object.keys(VELDEN), MAX);
   if (!(g.herkomst in HERKOMST)) g.herkomst = '';
   g.bron = schoneBron(g.bron);
-  const lokaas = formData.get('website');
-  g._lokaas = typeof lokaas === 'string' ? lokaas : '';
   return g;
 }
 
-export const telefoonGeldig = (t) => /^[0-9+()./\s-]{8,40}$/.test(t) && (t.match(/\d/g) || []).length >= 8;
-export const emailGeldig = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 /** Datum in de vorm JJJJ-MM-DD, niet in het verleden (vandaag mag), hooguit een jaar vooruit. */
 export function datumGeldig(d, vandaag = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
@@ -107,10 +100,6 @@ export function controleer(g, vandaag) {
   if (g.datum && !datumGeldig(g.datum, vandaag)) fouten.push('datum');
   return fouten;
 }
-
-export const isSpam = (g) => g._lokaas.trim() !== '';
-
-const eenRegel = (t) => t.replace(/[\r\n]+/g, ' ');
 
 export function bouwEmail(g) {
   const weergave = { ...g, dienst: DIENSTEN[g.dienst] || g.dienst, herkomst: HERKOMST[g.herkomst] || '' };
