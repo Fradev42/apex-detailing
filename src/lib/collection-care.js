@@ -3,10 +3,10 @@
  * Gebruikt door functions/api/cc/*.js en /beheer/ (verplaatsen en annuleren), getest in tests/collection-care.test.mjs.
  * Aanspreekvorm in alles wat de klant ziet: "u" (zoals op apexcollectioncare.be).
  */
-import { PLANNING, mogelijkheden, datumTekst, uur, blokTekst, isGeldigeDatum } from './planning.js';
+import { PLANNING, mogelijkheden, boekbareDagen, datumTekst, uur, blokTekst, isGeldigeDatum } from './planning.js';
 import { COLLECTION_CARE as CC, CC_BEZOEK, isCcDienst, ccDienstNaam } from './merken.js';
 import { emailGeldig, telefoonGeldig, isSpam, schoneBron, HERKOMST } from './afspraak-logica.js';
-import { esc, p, MAILKLEUR, mailOpmaak, mailKnop, vetteLijst, planLijst, planTekst, ccKlantItem, teamMail, nadruk } from './boekingen.js';
+import { esc, p, MAILKLEUR, mailOpmaak, mailKnop, vetteLijst, planLijst, planTekst, ccKlantItem, ccKlantBlok, teamMail, nadruk } from './boekingen.js';
 import { googleLink, outlookLink, icsLink } from './agenda-links.js';
 import { eenRegel } from '../huisstijl/formulier-basis.js';
 
@@ -17,6 +17,9 @@ export const CC_PLANNING = { ...PLANNING, open: CC.open };
 
 export const CC_SOORTEN = { thuis: 'cc-thuis' };
 export const ccMinuten = (dienst) => CC.diensten[dienst]?.minuten || 0;
+
+/** De dagen waarop een klant een kennismaking kan kiezen: pas vanaf `werkdagenVooruit` (src/lib/merken.js). */
+export const ccBoekbareDagen = (vandaag) => boekbareDagen(vandaag, CC_PLANNING).slice(CC.werkdagenVooruit - 1);
 
 /** Starttijden op een dag waarop de kennismaking volledig past. */
 export function ccOpties(datum, dienst, bezet) {
@@ -142,14 +145,16 @@ export function ccAgenda(id, g, blokken, basis) {
   const item = { ...ccKlantItem(g.dienst), plaats: g.dienst === 'cc-thuis' ? g.gemeente : '' };
   return {
     ics: `${basis}${icsLink(id)}`,
-    google: googleLink(blokken[0], item),
-    outlook: outlookLink(blokken[0], item),
+    google: googleLink(ccKlantBlok(blokken[0]), item),
+    outlook: outlookLink(ccKlantBlok(blokken[0]), item),
   };
 }
 
 const k = MAILKLEUR;
 const opmaak = (titel, inhoud) => mailOpmaak({ naam: CC.naam, titel, inhoud, merkregel: CC.merkregel });
 const knoppen = (a) => mailKnop(a.ics, 'Apple Agenda / Outlook', { primair: true }) + mailKnop(a.google, 'Google Agenda') + mailKnop(a.outlook, 'Outlook.com');
+/** Moment voor de klant: enkel het startuur, want in de agenda houden wij langer vrij dan het gesprek duurt. */
+const momentTekst = (b) => `${datumTekst(b.datum)} om ${uur(b.start)}`;
 const groet = ['Met vriendelijke groeten,', CC.naam, `${CC.site.replace('https://', '')} · ${CC.email}`];
 
 function watVerwachten(dienst) {
@@ -167,7 +172,7 @@ export function ccMailAanvraag(g, blokken) {
   const tekst = [
     'Geachte,', '',
     `Bedankt voor uw interesse in ${CC.naam}. U koos dit moment voor uw ${d.kort}:`,
-    planTekst(blokken), '',
+    planTekst(blokken, momentTekst), '',
     nogNiet, '',
     ...(g.dienst === 'cc-thuis' ? [`Waar: ${eenRegel(g.gemeente)}`, ''] : []),
     anders, '', nietZelf, '', ...groet, '',
@@ -175,7 +180,7 @@ export function ccMailAanvraag(g, blokken) {
   const html = opmaak('Wij hebben uw aanvraag ontvangen',
     p('Geachte,')
     + p(`Bedankt voor uw interesse in ${esc(CC.naam)}. U koos dit moment voor uw ${esc(d.kort)}:`, 'margin-bottom:6px')
-    + vetteLijst(planLijst(blokken))
+    + vetteLijst(planLijst(blokken, momentTekst))
     + nadruk(nogNiet)
     + (g.dienst === 'cc-thuis' ? p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`) : '')
     + p(esc(anders))
@@ -194,7 +199,7 @@ export function ccMailBevestigd(g, blokken, agenda, { aangepast = false } = {}) 
   const tekst = [
     'Geachte,', '',
     `Uw ${d.kort} met ${CC.naam} is bevestigd.`,
-    planTekst(blokken), '',
+    planTekst(blokken, momentTekst), '',
     ...(aangepast ? [anderMoment, ''] : []),
     ...(g.dienst === 'cc-thuis' ? [`Waar: ${eenRegel(g.gemeente)}`, ''] : []),
     watVerwachten(g.dienst), gratis, '',
@@ -206,7 +211,7 @@ export function ccMailBevestigd(g, blokken, agenda, { aangepast = false } = {}) 
   const html = opmaak('Uw kennismaking is bevestigd',
     p('Geachte,')
     + p(`Uw ${esc(d.kort)} met ${esc(CC.naam)} is bevestigd.`, 'margin-bottom:6px')
-    + vetteLijst(planLijst(blokken))
+    + vetteLijst(planLijst(blokken, momentTekst))
     + (aangepast ? nadruk(anderMoment) : '')
     + (g.dienst === 'cc-thuis' ? p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`) : '')
     + `<p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:${k.tekst}">Zet de afspraak in uw agenda</p><div style="margin:0 0 18px">${knoppen(agenda)}</div>`
@@ -225,14 +230,14 @@ export function ccMailVerplaatst(g, blokken, agenda) {
   const nietGoed = 'Past dit nieuwe moment niet? Antwoord op deze mail, dan zoeken we samen iets anders.';
   const uitleg = 'Stond de afspraak al in uw agenda? Zet ze er opnieuw in met de knoppen hieronder en verwijder het oude moment.';
   const tekst = [
-    'Geachte,', '', `Uw ${d.kort} met ${CC.naam} is verplaatst. Het nieuwe moment:`, planTekst(blokken), '',
+    'Geachte,', '', `Uw ${d.kort} met ${CC.naam} is verplaatst. Het nieuwe moment:`, planTekst(blokken, momentTekst), '',
     uitleg, `- Apple Agenda, Outlook of andere agenda: ${agenda.ics}`, `- Google Agenda: ${agenda.google}`, '',
     nietGoed, '', ...groet, '',
   ].join('\n');
   const html = opmaak('Uw kennismaking is verplaatst',
     p('Geachte,')
     + p(`Uw ${esc(d.kort)} met ${esc(CC.naam)} is verplaatst. Het nieuwe moment:`, 'margin-bottom:6px')
-    + vetteLijst(planLijst(blokken))
+    + vetteLijst(planLijst(blokken, momentTekst))
     + p(esc(uitleg), `color:${k.zacht}`) + `<div style="margin:0 0 18px">${knoppen(agenda)}</div>`
     + p(esc(nietGoed))
     + p(groet.map(esc).join('<br>'), 'margin:0'));
@@ -247,7 +252,7 @@ export function ccMailGeannuleerd(g, blokken, { aanvraag = false } = {}) {
     ? `Bedankt voor uw aanvraag voor een ${d.kort}. Op dit moment lukt het ons helaas niet:`
     : `Uw ${d.kort} met ${CC.naam} is geannuleerd:`;
   const tekst = [
-    'Geachte,', '', intro, planTekst(blokken), '',
+    'Geachte,', '', intro, planTekst(blokken, momentTekst), '',
     ...(aanvraag ? [] : ['Stond ze in uw agenda, dan mag u ze daar verwijderen.', '']),
     `Wilt u een nieuw moment kiezen? Dat kan hier: ${nieuw}`, '',
     'Vragen? Antwoord gewoon op deze mail.', '', ...groet, '',
@@ -255,7 +260,7 @@ export function ccMailGeannuleerd(g, blokken, { aanvraag = false } = {}) {
   const html = opmaak(aanvraag ? 'Wij kunnen uw aanvraag niet bevestigen' : 'Uw kennismaking is geannuleerd',
     p('Geachte,')
     + p(esc(intro), 'margin-bottom:6px')
-    + vetteLijst(planLijst(blokken), `text-decoration:line-through;color:${k.zacht}`)
+    + vetteLijst(planLijst(blokken, momentTekst), `text-decoration:line-through;color:${k.zacht}`)
     + (aanvraag ? '' : p('Stond ze in uw agenda, dan mag u ze daar verwijderen.', `color:${k.zacht}`))
     + p('Wilt u een nieuw moment kiezen?', 'margin-bottom:10px') + `<div style="margin:0 0 18px">${mailKnop(nieuw, 'Plan een nieuwe kennismaking', { primair: true })}</div>`
     + p('Vragen? Antwoord gewoon op deze mail.')

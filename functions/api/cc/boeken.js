@@ -8,15 +8,25 @@
  * Velden: soort ('thuis'), datum, start (minuten), naam, telefoon, email, gemeente, aantal,
  * wagens, stalling, toegang, interesse (lijst), boodschap, herkomst, bron, website (lokaasveld).
  */
-import { boekbareDagen, vandaagInBelgie, plusDagen } from '../../../src/lib/planning.js';
+import { vandaagInBelgie, plusDagen } from '../../../src/lib/planning.js';
 import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep } from '../../../src/lib/boekingen.js';
 import { stuurMail, mailIngesteld } from '../../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, LIMIETEN } from '../../../src/lib/beveiliging.js';
 import { COLLECTION_CARE as CC } from '../../../src/lib/merken.js';
 import {
-  leesCcAanvraag, isSpam, ccMinuten, ccOpties, CC_PLANNING, toegelatenHerkomst, corsKoppen,
+  leesCcAanvraag, isSpam, ccMinuten, ccOpties, ccBoekbareDagen, CC_PLANNING, toegelatenHerkomst, corsKoppen,
   ccMailNaarTeam, ccMailAanvraag, ccAfzender,
 } from '../../../src/lib/collection-care.js';
+
+/** Zonder deze mail weet het team niet dat er een aanvraag wacht: lukt ze niet, dan nog één keer na een seconde. */
+async function teamMailMetHerkansing(env, bericht) {
+  try {
+    await stuurMail(env, bericht);
+  } catch {
+    await new Promise((klaar) => setTimeout(klaar, 1000));
+    await stuurMail(env, bericht);
+  }
+}
 
 export async function onRequestPost({ request, env }) {
   const herkomst = request.headers.get('Origin');
@@ -38,7 +48,7 @@ export async function onRequestPost({ request, env }) {
 
   const datum = String(invoer.datum || '');
   const start = Number(invoer.start);
-  const dagen = boekbareDagen(vandaagInBelgie());
+  const dagen = ccBoekbareDagen(vandaagInBelgie());
   if (!dagen.includes(datum) || !Number.isInteger(start)) return json({ ok: false, fout: 'moment-niet-meer-vrij' }, 409);
 
   await zorgVoorSchema(env.DB);
@@ -61,7 +71,7 @@ export async function onRequestPost({ request, env }) {
     const team = ccMailNaarTeam(g, blokken, { basis: new URL(request.url).origin, id: groep });
     const klant = ccMailAanvraag(g, blokken);
     const resultaten = await Promise.allSettled([
-      stuurMail(env, { to: [CC.email], subject: team.onderwerp, text: team.tekst, html: team.html, reply_to: g.email }),
+      teamMailMetHerkansing(env, { to: [CC.email], subject: team.onderwerp, text: team.tekst, html: team.html, reply_to: g.email }),
       stuurMail(env, {
         from: ccAfzender(), to: [g.email], subject: klant.onderwerp, text: klant.tekst, html: klant.html, reply_to: CC.email,
       }),

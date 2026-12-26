@@ -32,6 +32,12 @@ export const COLLECTION_CARE = {
   /** Kennismakingen pas vanaf 9 uur (openingsuren van Collection Care), en altijd binnen de werkuren. */
   open: 9 * 60,
 
+  /**
+   * Eerste boekbare dag: zoveel werkdagen na de aanvraag. 2, omdat wij beloven binnen één werkdag te bevestigen:
+   * met 1 kan een klant zondagavond maandag om 9 uur kiezen, voor wij konden antwoorden.
+   */
+  werkdagenVooruit: 2,
+
   /** Websites die de API mogen gebruiken (CORS). Branch-previews van Cloudflare Pages tellen mee. */
   herkomsten: ['https://www.apexcollectioncare.be', 'https://apexcollectioncare.be'],
   previewHerkomst: /^https:\/\/[a-z0-9-]+\.apex-classic-car-care\.pages\.dev$/,

@@ -1,7 +1,7 @@
 // Test van de kennismakingen van APEX Collection Care in de gedeelde agenda: npm test
 import assert from 'node:assert/strict';
 import {
-  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender, leesCcBezoek,
+  leesCcAanvraag, ccOpties, toegelatenHerkomst, ccMailBevestigd, ccMailAanvraag, ccMailNaarTeam, ccMailGeannuleerd, ccMailVerplaatst, ccAgenda, ccAfzender, leesCcBezoek, ccBoekbareDagen,
 } from '../src/lib/collection-care.js';
 import { dienstNaam, klantIcs } from '../src/lib/boekingen.js';
 
@@ -19,6 +19,14 @@ assert.equal(s[0], 810, 'eerste start na beurt + buffer');
 assert.ok(!s.includes(600));
 // Een beurt van 8:00 tot 18:00: niets meer vrij.
 assert.deepEqual(ccOpties(ma, 'cc-thuis', [{ datum: ma, start: 480, eind: 1080 }]), []);
+
+// Pas vanaf twee werkdagen later: zo is er altijd een werkdag om te bevestigen.
+const eersteDag = (vandaag) => ccBoekbareDagen(vandaag)[0];
+assert.equal(eersteDag('2027-01-04'), '2027-01-06', 'maandag: woensdag');
+assert.equal(eersteDag('2027-01-07'), '2027-01-11', 'donderdag: maandag');
+assert.equal(eersteDag('2027-01-08'), '2027-01-12', 'vrijdag: dinsdag');
+assert.equal(eersteDag('2027-01-10'), '2027-01-12', 'zondag: dinsdag, niet maandagochtend');
+assert.equal(eersteDag('2026-12-31'), '2027-01-05', 'feestdag telt niet als werkdag');
 
 // Formulier.
 const goed = { soort: 'thuis', naam: 'Marc V.', telefoon: '0470 12 34 56', email: 'marc@voorbeeld.be', gemeente: 'Sint-Martens-Latem', aantal: '2-5', wagens: 'Jaguar E-Type, Porsche 964', interesse: ['verzorging', 'onzin', 'transport'], boodschap: 'Graag\r\nin de voormiddag', herkomst: 'google', bron: 'google | /gids/oldtimerkeuring/' };
@@ -55,6 +63,10 @@ assert.equal(klant.onderwerp, 'Bevestigd: uw kennismaking met APEX Collection Ca
 assert.ok(klant.html.includes('COLLECTION CARE') && !klant.html.includes('>DETAILING<'));
 assert.ok(!/\bje\b|\bjouw\b/i.test(klant.tekst), 'aanspreekvorm u');
 assert.ok(klant.tekst.includes('Sint-Martens-Latem'));
+for (const m of [klant, ccMailAanvraag(g, blokken), ccMailVerplaatst(g, blokken, agenda), ccMailGeannuleerd(g, blokken)]) {
+  assert.ok(m.tekst.includes('- maandag 4 januari om 10:00\n') && !/11:30/.test(m.tekst + m.html), 'klant ziet enkel het startuur');
+}
+assert.ok(ccMailNaarTeam(g, blokken).tekst.includes('van 10:00 tot 11:30'), 'het team ziet het volledige blok');
 // Bestaande afspraken op afstand van voor 25 december 2026.
 const tel = ccMailBevestigd({ ...g, dienst: 'cc-video' }, blokken, agenda);
 assert.ok(tel.tekst.includes('Wij bellen u') && !tel.tekst.includes('Waar:'));
@@ -63,6 +75,7 @@ assert.ok(ccMailGeannuleerd(g, blokken).tekst.includes('https://www.apexcollecti
 assert.ok(ccMailVerplaatst(g, blokken, agenda).onderwerp.includes('verplaatst'));
 const ics = klantIcs('11111111-2222-3333-4444-555555555555', 'cc-thuis', 'Latem', blokken);
 assert.ok(ics.includes('X-WR-CALNAME:APEX Collection Care') && ics.includes('SUMMARY:APEX Collection Care: kennismaking bij u thuis'));
+assert.ok(ics.includes('DTEND:20270104T100000Z'), 'een uur in de agenda van de klant');
 assert.ok(klantIcs('x', 'polijsten', 'Gent', blokken).includes('X-WR-CALNAME:APEX Detailing'), 'Detailing ongewijzigd');
 
 const eerst = ccMailAanvraag(g, blokken);
