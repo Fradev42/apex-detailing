@@ -11,8 +11,9 @@ afspraakformulier dat via een **Pages Function** en **Resend** als e-mail binnen
 | Wat | Bestand |
 |---|---|
 | Gedeeld met de andere APEX-applicaties: kleuren, adres, btw, telefoon, formuliercontrole | `huisstijl/` (zie `huisstijl/README.md`) |
-| Prijzen, uurtarief, toeslagen, WhatsApp, reviews | `src/config.ts` |
-| Diensten (tekst, inbegrepen, vanaf-prijs, vragen) | `src/data/diensten.ts` |
+| Prijzen en tijdsloten per beurt en wagenformaat | `src/lib/beurten.js` |
+| Toeslagen, verplaatsing, WhatsApp, reviews | `src/config.ts` |
+| Diensten (tekst, inbegrepen, vragen) | `src/data/diensten.ts` |
 | Stadspagina's (Brugge, Kortrijk, Roeselare, Oostende, Gent) | `src/data/steden.ts` |
 | Algemene vragen | `src/data/vragen.ts` |
 | Afspraakformulier (pagina, controle, e-mail) | `src/components/Afspraakformulier.astro`, `src/lib/afspraak-logica.js`, `functions/api/afspraak.js` |

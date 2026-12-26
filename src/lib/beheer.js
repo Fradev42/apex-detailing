@@ -5,7 +5,8 @@
  */
 import { uur, datumTekst, weekdag, plusDagen, duurVan, DUUR, PLANNING } from './planning.js';
 import { berekenTijden, taakTekst, MINIMUM } from './gemeten-tijden.js';
-import { dienstNaam } from './boekingen.js';
+import { dienstNaam, boekingPrijs } from './boekingen.js';
+import { FORMATEN } from './beurten.js';
 import { ONDERDELEN } from './onderdelen.js';
 import { HERKOMST } from './afspraak-logica.js';
 import { SOORTEN } from './kliks.js';
@@ -14,7 +15,7 @@ import { detailParen } from './extra-velden.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export const FORMAAT = { personenwagen: 'Personenwagen of break', suv: 'SUV of grote wagen', bestelwagen: 'Bestelwagen' };
+export const FORMAAT = Object.fromEntries(Object.entries(FORMATEN).map(([k, f]) => [k, f.label]));
 export const WATER = { beide: 'Water en stroom', 'enkel-stroom': 'Enkel stroom', geen: 'Geen water of stroom', 'weet-niet': 'Weet het niet' };
 
 export const MELDINGEN = {
@@ -274,6 +275,7 @@ export function boekingPagina({ rijen, m = '', mailActief = false }) {
         ${taakTekst(r.dienst, r.formaat) ? `<dt>Taak in Workshop</dt><dd>${esc(taakTekst(r.dienst, r.formaat))}</dd>` : ''}
         <dt>${bezoek ? 'Adres' : 'Gemeente'}</dt><dd>${esc(r.gemeente)}</dd>
         ${bezoek ? '' : `<dt>Wagen</dt><dd>${r.wagen ? esc(r.wagen) : LEEG}${r.formaat ? ` <span class="zacht">(${esc(FORMAAT[r.formaat] || r.formaat)})</span>` : ''}</dd>`}
+        ${boekingPrijs(r) ? `<dt>Prijs</dt><dd>${esc(boekingPrijs(r))}</dd>` : ''}
         ${r.water_stroom ? `<dt>Water en stroom</dt><dd>${esc(WATER[r.water_stroom] || r.water_stroom)}</dd>` : ''}
         ${detailParen(r.details).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}
         ${r.boodschap ? `<dt>${bezoek ? 'Wat gaan we doen' : 'Opmerking'}</dt><dd class="boodschap">${esc(r.boodschap)}</dd>` : ''}
@@ -336,7 +338,7 @@ export function tijdenPagina(stand) {
     : stand.fout ? `<p class="melding melding--fout">Workshop antwoordt niet. ${opgehaald ? `De planner gebruikt de metingen van ${esc(opgehaald)}.` : 'De planner gebruikt de schattingen.'}</p>`
       : `<p class="zacht">Opgehaald uit Workshop op ${esc(opgehaald)}.</p>`}
   <section class="kaart"><table class="tabel tabel--tijden"><thead><tr><th>Dienst</th><th>Raming</th><th>Meting</th><th>Slot</th></tr></thead><tbody>${rijen}</tbody></table>
-  <p class="zacht">Tijden voor een gewone personenwagen. Een SUV krijgt 15 % meer tijd, een bestelwagen 30 %.</p></section>
+  <p class="zacht">Tijden voor een kleine of middelgrote wagen. Een grote wagen krijgt 15 % meer tijd, een bestelwagen 30 %.</p></section>
   <section class="kaart kaart--los"><h2>Zo telt een werkorder mee</h2>
   <p>Enkel werkorders van het type detailing tellen mee; Collection Care staat hier los van. Zet de dienst als taak op de werkorder, precies zoals ze hierboven staat. Voor een grotere wagen komt er (SUV) of (Bestelwagen) achter; bij elke boeking zie je de juiste tekst onder "Taak in Workshop". Start de timer op die taak en zet de werkorder op klaar als het werk af is.</p></section>
   ${voet}`;

@@ -3,6 +3,7 @@
  * GET /api/beschikbaarheid?dienst=polijsten&formaat=suv&datum=…    → { minuten, datum, opties: [...] }
  * GET /api/beschikbaarheid?status                                  → { ok, diensten: [...aan], mail, turnstile }
  *   (de planner vraagt dit bij het laden: werkt de database, welke diensten staan aan, gaat er mail weg)
+ * Optioneel: erbij=diep,voorruit (sleutels uit ERBIJ in src/lib/beurten.js) voor een langer slot.
  * Vereist de D1-binding "DB". Zonder database: 503, en de site toont het gewone aanvraagformulier.
  */
 import { PLANNING, DUUR, duurVan, boekbareDagen, mogelijkheden, vandaagInBelgie, plusDagen, isGeldigeDatum } from '../../src/lib/planning.js';
@@ -27,7 +28,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
       turnstile: turnstileActief(env) ? env.TURNSTILE_SITEKEY : '',
     });
   }
-  const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '', await slotTijden(env, waitUntil));
+  const minuten = duurVan(url.searchParams.get('dienst') || '', url.searchParams.get('formaat') || '', await slotTijden(env, waitUntil), (url.searchParams.get('erbij') || '').split(','));
   if (!minuten || dienstUit(await uitgeschakeld(env.DB), url.searchParams.get('dienst'))) return json({ fout: 'onbekende-dienst' }, 400);
 
   const dagen = boekbareDagen(vandaagInBelgie());

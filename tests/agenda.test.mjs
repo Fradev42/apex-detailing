@@ -55,6 +55,11 @@ assert.match(mail.onderwerp, /^Bevestigd/);
 assert.ok(!mail.tekst.includes('ander moment dan'));
 assert.match(mailBevestigd({ dienst: 'polijsten', gemeente: 'Brugge' }, [blok], { naam: 'X', aangepast: true }).tekst, /ander moment dan je had aangevraagd/);
 assert.match(mailBevestigd({ dienst: 'polijsten', gemeente: 'Brugge', vanaf: 123 }, [blok], { naam: 'X' }).tekst, /vanaf € 123 /, 'prijs van bij de aanvraag');
+// Prijs per formaat, met wat de klant erbij koos; een bestelwagen spreken we vooraf af.
+const metPrijs = mailBevestigd({ dienst: 'polijsten', formaat: 'suv', gemeente: 'Brugge', prijs: 923, details: 'Erbij: Dieptereiniging interieur, Voorruit polieren\nKleur van de lak: zwart' }, [blok], { naam: 'X' }).tekst;
+assert.match(metPrijs, /polijsten in 1 stap, met dieptereiniging interieur en voorruit polieren is bevestigd/);
+assert.match(metPrijs, /Prijs: € 923 \(incl\. btw, grote wagen, bij normale vervuiling\)/);
+assert.match(mailAanvraag({ dienst: 'polijsten', formaat: 'bestelwagen', gemeente: 'Brugge', prijs: 0 }, [blok], { naam: 'X' }).tekst, /spreken we de prijs met je af/);
 const team = mailNaarTeam({ dienst: 'polijsten', gemeente: 'Brugge', naam: 'An <i>', details: 'Kleur van de lak: zwart' }, [blok], { basis: 'https://x.be', id: 'id1' });
 assert.match(team.html, /href="https:\/\/x\.be\/beheer\/\?boeking=id1"/);
 assert.ok(team.tekst.includes('Kleur van de lak: zwart') && !team.html.includes('An <i>'));

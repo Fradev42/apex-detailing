@@ -13,3 +13,13 @@ export const algemeneVragen = [
   { vraag: 'Wanneer komen jullie?', antwoord: `${site.werkurenTekst}. Kan het enkel ’s avonds? In de planner kun je doorwerken tot uiterlijk 22 uur. Voor de uren na 18 uur rekenen we het dubbele uurtarief.` },
   { vraag: 'Hoe betaal ik?', antwoord: 'Na afloop met Payconiq of via overschrijving. Je krijgt altijd een factuur.' },
 ];
+
+const vraag = (begin: string) => algemeneVragen.find((v) => v.vraag.startsWith(begin))!;
+/** Vragen op de prijzenpagina: enkel wat met de prijs te maken heeft. */
+export const prijsVragen = [
+  vraag('Ligt de prijs vooraf vast'),
+  { vraag: 'Welk formaat is mijn wagen?', antwoord: 'Klein is een stadswagen zoals een Polo, Corsa of Fiat 500. Middelgroot is een wagen zoals een Golf, A3 of BMW 1 Reeks. Groot is een ruime berline, break of SUV zoals een BMW 5, XC90 of Touareg. Twijfel je? Geef merk en model op bij je afspraak, dan bevestigen wij het juiste formaat en de prijs.' },
+  { vraag: 'Zijn de prijzen inclusief btw?', antwoord: 'Ja, alle prijzen op deze pagina zijn inclusief 21 % btw. Enkel de prijzen voor bedrijven staan exclusief btw.' },
+  vraag('Rekenen jullie verplaatsingskosten'),
+  vraag('Hoe betaal ik'),
+];

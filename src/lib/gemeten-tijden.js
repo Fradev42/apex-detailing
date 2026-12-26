@@ -7,7 +7,7 @@
  * achtergrond ververst. Is Workshop onbereikbaar of niet gekoppeld, dan gelden de laatste metingen of DUUR.
  * Koppeling: secret WORKSHOP_TIJDEN_SLEUTEL in Cloudflare, gelijk aan SERVICE_TIMINGS_KEY in Workshop.
  */
-import { DUUR, FORMAAT_FACTOR } from './planning.js';
+import { DUUR, FORMAAT_FACTOR, formaatFactor } from './planning.js';
 import { DIENSTEN } from './afspraak-logica.js';
 
 const WORKSHOP_URL = 'https://nruaxijsfgwflublxrej.supabase.co/functions/v1/service-timings';
@@ -47,7 +47,7 @@ export function berekenTijden(metingen) {
   return Object.fromEntries(Object.entries(DUUR).map(([dienst, schatting]) => {
     const alle = metingen.filter((m) => m.dienst === dienst)
       .sort((a, b) => b.datum.localeCompare(a.datum))
-      .map((m) => m.minuten / FORMAAT_FACTOR[m.formaat]);
+      .map((m) => m.minuten / formaatFactor(dienst, m.formaat));
     const bruikbaar = alle.filter((min) => min >= schatting * BRUIKBAAR[0] && min <= schatting * BRUIKBAAR[1]);
     const recent = bruikbaar.slice(0, RECENTSTE).sort((a, b) => a - b);
     const p80 = recent.length ? recent[Math.ceil(recent.length * 0.8) - 1] : null;

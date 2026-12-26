@@ -26,7 +26,7 @@ Alles hieronder is in de code gemarkeerd met `PLAATSHOUDER` (zoek erop).
 - [x] **Merknaam**: "APEX Detailing", voorlopig goedgekeurd.
 - [ ] **Domein**: `apexdetailing.be`, voorlopig goedgekeurd, nog niet geregistreerd (zie deel 0). Het adres van de site staat op één plek: de Cloudflare-variabele `SITE_URL` (zonder die variabele geldt `site.url` in `src/config.ts`). Zie "Domein wisselen" in deel 3.
 - [x] **Telefoon en WhatsApp**: 0495 81 60 07, hetzelfde nummer als op het visitekaartje en het enige nummer op de site (9 december 2026). Staat in `src/config.ts`; ook de mails en foutmeldingen nemen het daar over. E-mail is nog leeg.
-- [ ] **Prijzen**: vanaf-prijzen en duurtijden verhoogd op 24 december 2026 (handwas 74, interieur 129, volledig 239, polijsten 299/459, coating 589, leasewagen 245; extra's: koplampen 75, ozon 59, dashcam 139, lakcheck 89; bedrijven excl. btw 45/55, 59/69, 129/149). Rekenregel: minstens € 35 per uur bij de duur in de planner. Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden en toeslagen. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden (de tarieven daarin zijn van 8 december en dus verouderd).
+- [ ] **Prijzen**: prijslijst "Apex-Prijzen-Binnen-Buiten" overgenomen op 26 december 2026 (keuze van Simon), per wagenformaat, in `src/lib/beurten.js`. Leasewagen, koplampen, ozon, dashcam, lakcheck en de bedrijfsprijzen staan niet in die lijst en bleven gelijk. Rekenregel: minstens € 35 per uur bij de duur in de planner. Prijzen zijn incl. 21 % btw. Nog te bevestigen: duurtijden, vooral van de nieuwe beurten. Verplaatsingsregel bevestigd door Simon (10 december 2026): gratis binnen 25 km over de weg, daarna € 0,50 per extra km, heen en terug. Niet op de openbare weg. Prijsplan met bezettingsregels: prijsplan-apex-detailing.pdf in de projectbestanden (de tarieven daarin zijn van 8 december en dus verouderd).
 - [x] **Werkuren**: maandag tot vrijdag, 8 tot 18 uur. Daarbuiten kan het aan 200 % van het uurtarief.
 - [x] **Vertrekpunt**: de gratis zone van 25 km wordt gemeten vanaf Sint-Eloois-Winkel, Kapelstraat 38 (bevestigd door Simon, 8 december 2026; straat 16 december 2026), `site.vertrekpunt` in `src/config.ts`.
 - [x] **Contact**: de teksten zeggen nu "mail naar info@apexdetailing.be of stuur een WhatsApp of bel naar 0495 81 60 07" (10 december 2026).
@@ -100,7 +100,7 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 - De klant krijgt twee mails: eerst "nog te bevestigen", na jullie bevestiging "bevestigd" met de agendaknoppen. Bij weigeren krijgt de klant een mail dat het niet lukt.
 - Verplaats je een aanvraag voor je ze bevestigt, dan staat in de bevestiging dat het moment anders is dan gevraagd.
 - De site belooft een antwoord **binnen één werkdag**. Haal je dat niet, pas dan de tekst aan (zoek op "één werkdag").
-- De vanaf-prijs wordt bij de aanvraag bewaard: een latere prijswijziging verandert niets voor wie al aanvroeg.
+- De prijs voor het gekozen wagenformaat wordt bij de aanvraag bewaard: een latere prijswijziging verandert niets voor wie al aanvroeg.
 - Het e-mailadres is nu verplicht in de planner, anders kan de klant de bevestiging niet krijgen.
 - Vragen per dienst (bv. "Welke geur moet weg?" bij ozon) staan in `src/lib/extra-velden.js`.
 - Hetzelfde geldt voor de kennismakingen van APEX Collection Care.

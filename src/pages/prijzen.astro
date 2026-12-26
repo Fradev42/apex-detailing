@@ -2,72 +2,184 @@
 import Base from '../layouts/Base.astro';
 import AfspraakBlok from '../components/AfspraakBlok.astro';
 import Vragen from '../components/Vragen.astro';
-import { diensten, pakketten, extras } from '../data/diensten';
+import Formaatkiezer from '../components/Formaatkiezer.astro';
+import Beurtlijst from '../components/Beurtlijst.astro';
+import { beurtenInGroep, prijsVan, vanafVoor, ERBIJ, ZIJRUIT } from '../lib/beurten.js';
 import { prijzen, euro, site, prijsbelofte, verplaatsingTekst, vraagHetTekst as vraagHet } from '../config';
-import { algemeneVragen } from '../data/vragen';
+import { prijsVragen } from '../data/vragen';
+
+// Kolommen: onderhoudswas, premium handwas, dieptereiniging buiten.
+const buitenTabel: [string, boolean[]][] = [
+  ['Voorwas, handwas en drogen', [true, true, true]],
+  ['Deurstijlen en deursponningen', [true, true, true]],
+  ['Velgen, banden en bandendressing', [true, true, true]],
+  ['Ramen apart gereinigd', [true, true, true]],
+  ['Waterafstotende afwerking', [false, true, true]],
+  ['Teer en vliegroest verwijderen', [false, false, true]],
+  ['Kleien waar nodig', [false, false, true]],
+  ['Bescherming tot 3 maanden', [false, false, true]],
+];
+// Kolommen: gewone interieurkuis, dieptereiniging interieur.
+const binnenTabel: [string, boolean[]][] = [
+  ['Zetels, vloer, matten en lege koffer stofzuigen', [true, true]],
+  ['Dashboard, middenconsole en deurpanelen', [true, true]],
+  ['Ramen aan de binnenzijde', [true, true]],
+  ['Bekleding, tapijten en matten grondig reinigen', [false, true]],
+  ['Naden en kieren', [false, true]],
+  ['Vlekken gericht behandelen, op stof of leder', [false, true]],
+];
+const ruiten = [
+  { naam: 'Voorruit', prijs: ERBIJ.voorruit.prijs },
+  { naam: 'Zijruit, per stuk', prijs: ZIJRUIT.prijs },
+  { naam: 'Achterruit', prijs: ERBIJ.achterruit.prijs },
+  { naam: 'Alle ruiten', prijs: ERBIJ.ruiten.prijs, kort: 'Voorruit, achterruit en vier zijruiten.' },
+];
+const interieurErbij = [
+  { naam: 'Gewone interieurkuis', prijs: ERBIJ.kuis.prijs },
+  { naam: 'Dieptereiniging interieur', prijs: ERBIJ.diep.prijs },
+];
+const vb = prijsVan('volledige-detailing', 'personenwagen')!.bedrag;
+const vbKm = 35;
+const vbVerplaatsing = (vbKm - prijzen.gratisKm) * 2 * prijzen.perKmDaarna;
 ---
-<Base title="Prijzen voor detailing aan huis" description={`Duidelijke prijzen voor mobiele detailing: handwas vanaf € ${diensten[0].vanaf}, interieur vanaf € ${diensten[1].vanaf}, polijsten vanaf € ${diensten[3].vanaf}. Alle prijzen incl. btw.`} waOnderwerp="de prijzen">
+<Base title="Prijzen voor detailing aan huis" description={`Prijzen voor mobiele detailing per wagenformaat: handwas vanaf ${euro(vanafVoor('exterieur-handwas'))}, interieur vanaf ${euro(vanafVoor('interieurreiniging'))}, polijsten vanaf ${euro(vanafVoor('polijsten'))}. Alle prijzen incl. btw.`} waOnderwerp="de prijzen">
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Prijzen</span>
-      <h1>Duidelijke prijzen, vooraf afgesproken</h1>
-      <p class="intro">Alle prijzen gelden voor een middelgrote personenwagen en zijn inclusief 21 % btw. {prijsbelofte}</p>
+      <h1>Kies je wagen, zie je prijs</h1>
+      <p class="intro">Totaalprijzen per beurt, inclusief 21 % btw. Bij jou thuis of op het werk.</p>
+      <Formaatkiezer />
+      <p class="prijsnoot">Bestelwagen of camper? {vraagHet}, dan spreken we vooraf een prijs af.</p>
+      <ul class="springlinks" aria-label="Naar een deel van de prijzen">
+        <li><a href="#binnen-buiten">Binnen en buiten</a></li>
+        <li><a href="#buiten">Buiten</a></li>
+        <li><a href="#binnen">Binnen</a></li>
+        <li><a href="#polijsten" data-onderdeel="dienst:polijsten">Polijsten</a></li>
+        <li><a href="#extras">Extra's</a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="sectie">
+  <section class="sectie" aria-labelledby="binnen-buiten">
     <div class="wrap">
-      <h2>Vanaf-prijzen per dienst</h2>
-      <table class="tabel">
-        <thead><tr><th scope="col">Dienst</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
-        <tbody>
-          {pakketten.map((d) => (
-            <tr data-onderdeel={`dienst:${d.slug}`}>
-              <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
-              <td class="bedrag">{euro(d.vanaf)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2 id="extras" style="margin-top:2.5rem">Extra's</h2>
-      <table class="tabel">
-        <thead><tr><th scope="col">Extra</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
-        <tbody>
-          {extras.map((d) => (
-            <tr data-onderdeel={`dienst:${d.slug}`}>
-              <td><a href={`/diensten/${d.slug}/`}>{d.titel}</a></td>
-              <td class="bedrag">{euro(d.vanaf)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p>Bij de dashcam is de prijs voor de montage; de dashcam zelf rekenen we apart, of je geeft je eigen toestel mee.</p>
-      <p>Werk op maat of iets dat niet in de lijst staat? {vraagHet}, dan spreken we vooraf een prijs af.</p>
+      <h2 id="binnen-buiten">Binnen en buiten in één afspraak</h2>
+      <p>Voordeliger dan twee aparte beurten.</p>
+      <Beurtlijst ids={beurtenInGroep('combinatie')} aanrader="volledige-detailing" />
+
+      <h2 id="buiten" class="volgende">Alleen buiten</h2>
+      <Beurtlijst ids={beurtenInGroep('buiten')} />
+
+      <h2 id="binnen" class="volgende">Alleen binnen</h2>
+      <Beurtlijst ids={beurtenInGroep('binnen')} />
     </div>
   </section>
 
-  <section class="sectie sectie--vlak">
+  <section class="sectie sectie--vlak" aria-labelledby="inbegrepen">
+    <div class="wrap">
+      <h2 id="inbegrepen">Wat zit erin?</h2>
+      <div class="raster vergelijkraster">
+        <div>
+          <h3>Buiten</h3>
+          <table class="tabel vergelijk">
+            <thead><tr><th scope="col"><span class="visueel-verborgen">Onderdeel</span></th><th scope="col">Wassen</th><th scope="col">Premium</th><th scope="col">Diep</th></tr></thead>
+            <tbody>{buitenTabel.map(([wat, k]) => <tr><th scope="row">{wat}</th>{k.map((x) => <td>{x ? <span class="ja"><span class="visueel-verborgen">inbegrepen</span></span> : <span class="nee"><span class="visueel-verborgen">niet inbegrepen</span></span>}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Binnen</h3>
+          <table class="tabel vergelijk">
+            <thead><tr><th scope="col"><span class="visueel-verborgen">Onderdeel</span></th><th scope="col">Gewoon</th><th scope="col">Diep</th></tr></thead>
+            <tbody>{binnenTabel.map(([wat, k]) => <tr><th scope="row">{wat}</th>{k.map((x) => <td>{x ? <span class="ja"><span class="visueel-verborgen">inbegrepen</span></span> : <span class="nee"><span class="visueel-verborgen">niet inbegrepen</span></span>}</td>)}</tr>)}</tbody>
+          </table>
+          <p class="zacht">Sommige vlekken blijven zichtbaar. Hou na een dieptereiniging rekening met droogtijd.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="polijsten" data-onderdeel="dienst:polijsten">
+    <div class="wrap">
+      <h2 id="polijsten">Polijsten en lakcorrectie</h2>
+      <p>Hoe meer stappen, hoe meer krassen we wegwerken. Een wasbeurt met velgen, banden en ramen zit altijd in de prijs, net als bescherming met Reload 2.0, tot 3 maanden.</p>
+      <Beurtlijst ids={beurtenInGroep('polijsten')} />
+      <p>Twijfel je hoeveel stappen je lak nodig heeft? {vraagHet}, liefst met een foto van de lak in de zon.</p>
+    </div>
+  </section>
+
+  <section class="sectie sectie--vlak" aria-labelledby="extras">
+    <div class="wrap">
+      <h2 id="extras">Extra's</h2>
+      <h3>Interieur bij een buiten- of polijstbeurt</h3>
+      <p>Kies je een buitenbeurt of polijsten, dan doen we het interieur er voordeliger bij.</p>
+      <Beurtlijst regels={interieurErbij} kop="h4" />
+
+      <h3 class="volgende">Ramen polieren</h3>
+      <p>Ramen reinigen zit al in elke buitenbeurt. Machinaal polieren met CARPRO CeriGlass, aan de buitenkant, kan watervlekken en lichte sporen verminderen. Diepe krassen en steenslag gaan er niet mee weg.</p>
+      <Beurtlijst regels={ruiten} kop="h4" />
+      <p class="zacht">Extra bij een beurt, op geschikt glas. We beoordelen de ruit vooraf en testen op een klein stuk. Dakglas en extra ruiten op aanvraag.</p>
+
+      <h3 class="volgende">Andere diensten</h3>
+      <Beurtlijst ids={beurtenInGroep('extra')} kop="h4" />
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="erbij">
     <div class="wrap raster raster--2">
       <div>
-        <h2>Toeslagen</h2>
+        <h2 id="erbij">Wat kan erbij komen?</h2>
+        <p>{prijsbelofte}</p>
         <table class="tabel tabel--stapel">
           <tbody>
             {prijzen.toeslagen.map((t) => <tr><td>{t.wat}</td><td class="bedrag">{t.bedrag}</td></tr>)}
             <tr><td>Werk na 18 uur (enkel voor de uren na 18 uur)</td><td class="bedrag">dubbel uurtarief</td></tr>
           </tbody>
         </table>
+        <h3 style="margin-top:2rem">Verplaatsing</h3>
+        <p>{verplaatsingTekst} Dat zeggen we je altijd vooraf.</p>
       </div>
       <div>
-        <h2>Verplaatsing</h2>
-        <p>{verplaatsingTekst} Dat zeggen we je altijd vooraf.</p>
-        <h2 style="margin-top:2rem">Werkuren</h2>
-        <p>{site.werkurenTekst}. Past je beurt niet meer in de dag, dan kies je in de planner zelf: opsplitsen over meerdere dagen aan het gewone tarief, of doorwerken tot uiterlijk 22 uur. Voor de uren na 18 uur rekenen we dan het dubbele uurtarief; in de planner zie je vooraf ongeveer hoeveel dat is.</p>
-        <h2 style="margin-top:2rem">Regelmatig onderhoud</h2>
-        <p>Laat je jouw wagen om de 4 tot 6 weken wassen, of heb je een coating? {vraagHet}, dan spreken we een vaste prijs per beurt af.</p>
+        <div class="kaart">
+          <h3>Een voorbeeld</h3>
+          <p>Volledige detailing van een Golf, op {vbKm} km van {site.vertrekpunt}.</p>
+          <dl class="rekening">
+            <div><dt>Volledige detailing, middelgroot</dt><dd>{euro(vb)}</dd></div>
+            <div><dt>Verplaatsing, {vbKm - prijzen.gratisKm} km extra heen en terug</dt><dd>{euro(vbVerplaatsing)}</dd></div>
+            <div class="rekening__totaal"><dt>Totaal, inclusief btw</dt><dd>{euro(vb + vbVerplaatsing)}</dd></div>
+          </dl>
+        </div>
+        <h3 style="margin-top:2rem">Regelmatig onderhoud</h3>
+        <p>Laat je jouw wagen om de 4 tot 6 weken wassen? {vraagHet}, dan spreken we een vaste prijs per beurt af.</p>
+        <h3 style="margin-top:2rem">Drie of meer bedrijfswagens?</h3>
+        <p>Dan gelden onze <a href="/bedrijven/">prijzen voor bedrijven</a>, op je eigen parking.</p>
       </div>
     </div>
   </section>
 
-  <Vragen vragen={algemeneVragen} />
+  <Vragen vragen={prijsVragen} titel="Vragen over de prijs" />
   <AfspraakBlok />
 </Base>
+
+<style>
+  .paginakop h1 { max-width: none; }
+  .prijsnoot { margin: 1rem 0 0; font-size: 0.95rem; color: var(--kleur-tekst-zacht); }
+  .springlinks { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0; margin: 1.25rem 0 0; max-width: none; }
+  .springlinks a { display: inline-block; padding-block: 0.6rem; font-weight: 700; }
+  .volgende { margin-top: 3.5rem; }
+  h3.volgende { margin-top: 2.75rem; }
+  .zacht { color: var(--kleur-tekst-zacht); font-size: 0.95rem; }
+  .raster > * { min-width: 0; }
+  @media (min-width: 64em) { .vergelijkraster { grid-template-columns: 1fr 1fr; } }
+  .vergelijk { table-layout: fixed; }
+  .vergelijk th[scope='row'] { font-weight: 500; overflow-wrap: break-word; hyphens: auto; }
+  .vergelijk thead th:not(:first-child), .vergelijk td { text-align: center; width: 17%; padding-inline: 0.25rem; vertical-align: middle; }
+  .vergelijk thead th { letter-spacing: 0.02em !important; text-transform: none !important; }
+  .vergelijk tr:last-child th { border-bottom: 0; }
+  @media (max-width: 39.99em) { .vergelijk th, .vergelijk td { padding: 0.7rem 0.25rem; } .vergelijk thead th:not(:first-child) { font-size: 0.76rem; letter-spacing: 0 !important; } .vergelijk th[scope='row'] { padding-left: 1rem; } }
+  .ja { display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--kleur-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23b6e3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat; vertical-align: middle; }
+  .nee { display: inline-block; width: 0.8rem; height: 2px; background: var(--kleur-lijn-sterk); vertical-align: middle; }
+  .rekening { margin: 0; max-width: none; }
+  .rekening > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--kleur-lijn); }
+  .rekening dd { margin: 0; white-space: nowrap; font-weight: 700; }
+  .rekening__totaal { font-weight: 800; font-size: 1.1rem; }
+  .rekening__totaal dd { color: var(--kleur-accent); font-weight: 800; }
+</style>

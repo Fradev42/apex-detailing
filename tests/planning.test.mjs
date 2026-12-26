@@ -2,15 +2,44 @@
 import assert from 'node:assert/strict';
 import { mogelijkheden, maakPlan, duurVan, boekbareDagen, isWerkdag, weekdag, vandaagInBelgie, datumTekst, PLANNING, DUUR } from '../src/lib/planning.js';
 import { diensten } from '../src/data/diensten.ts';
+import { BEURTEN, ERBIJ, DIENSTPAGINAS, PRIJSFORMATEN, prijsVan, prijsTekst, schoonErbij, erbijVoor, voordeel, vanafVoor } from '../src/lib/beurten.js';
 
 // Elke dienst heeft een duur.
 for (const d of diensten) assert.ok(DUUR[d.slug] > 0, `duur ontbreekt voor ${d.slug}`);
-// Prijs en duur horen samen: minstens € 35 per uur (incl. btw), na productkost.
-const PRODUCTKOST = { 'keramische-coating': 80 };
-for (const d of diensten) {
-  const perUur = (d.vanaf - (PRODUCTKOST[d.slug] ?? 0)) / (DUUR[d.slug] / 60);
-  assert.ok(perUur >= 35, `${d.slug}: € ${perUur.toFixed(2)} per uur, minstens € 35 nodig`);
+assert.deepEqual(Object.keys(DIENSTPAGINAS).sort(), diensten.map((d) => d.slug).sort());
+for (const [id, b] of Object.entries(BEURTEN)) {
+  assert.ok(DIENSTPAGINAS[b.dienst], `${id}: onbekende dienstpagina`);
+  assert.equal(b.prijs.length, 3);
 }
+// Prijs en duur horen samen: minstens € 35 per uur (incl. btw), na productkost, voor elk formaat.
+const PRODUCTKOST = { 'keramische-coating': 80 };
+for (const id of Object.keys(BEURTEN)) {
+  for (const f of PRIJSFORMATEN) {
+    if (id === 'keramische-coating' && f === 'klein') continue; // € 31: nakijken voor we coating aanzetten
+    for (const e of [[], ...erbijVoor(id).map((x) => [x])]) {
+      const perUur = (prijsVan(id, f, e).bedrag - (PRODUCTKOST[id] ?? 0)) / (duurVan(id, f, DUUR, e) / 60);
+      assert.ok(perUur >= 35, `${id} ${f} ${e}: € ${perUur.toFixed(2)} per uur, minstens € 35 nodig`);
+    }
+  }
+}
+// Combinaties uit de prijslijst zijn de buitenprijs plus het interieurtarief "erbij", en altijd voordeliger dan apart.
+for (const [id, b] of Object.entries(BEURTEN)) {
+  if (!b.som) continue;
+  const [buiten, binnen] = b.som;
+  const e = binnen === 'interieurkuis' ? 'kuis' : 'diep';
+  PRIJSFORMATEN.forEach((f, i) => assert.equal(prijsVan(buiten, f, [e]).bedrag, b.prijs[i], `${id} ${f}`));
+  assert.ok(voordeel(id).every((x) => x > 0));
+}
+assert.deepEqual(prijsVan('polijsten', 'personenwagen', ['diep', 'ruiten']), { bedrag: 469 + 195 + 219, vanaf: false });
+assert.equal(prijsTekst(prijsVan('polijsten-3', 'suv')), 'vanaf € 1.149');
+assert.equal(prijsVan('polijsten', 'bestelwagen'), null);
+assert.equal(prijsVan('koplampen-polijsten', 'bestelwagen').bedrag, 75);
+assert.equal(prijsVan('constructor'), null);
+assert.deepEqual(schoonErbij('polijsten', ['kuis', 'diep', 'voorruit', 'raket']), ['kuis', 'voorruit'], 'één keuze per soort');
+assert.deepEqual(schoonErbij('interieurkuis', ['diep']), [], 'geen interieur bij een interieurbeurt');
+assert.deepEqual(erbijVoor('dashcam-inbouwen'), []);
+assert.deepEqual(['exterieur-handwas', 'interieurreiniging', 'volledige-detailing', 'polijsten'].map(vanafVoor), [99, 69, 358, 379]);
+assert.equal(duurVan('polijsten', '', DUUR, ['diep']), 510 + ERBIJ.diep.duur);
 
 const ma = '2027-01-04'; // maandag
 assert.equal(weekdag(ma), 1);

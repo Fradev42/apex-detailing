@@ -1,0 +1,61 @@
+---
+/**
+ * Keuze van het wagenformaat voor alle prijzen op de pagina (elementen met class "beurtlijst").
+ * Zonder JavaScript staan de drie prijzen gewoon naast elkaar en blijft deze keuze verborgen.
+ */
+import { FORMATEN, PRIJSFORMATEN, STANDAARDFORMAAT } from '../lib/beurten.js';
+---
+<form class="formaatkiezer" autocomplete="off">
+  <fieldset>
+    <legend>Welke wagen heb je?</legend>
+    <div class="formaatkiezer__keuzes">
+      {PRIJSFORMATEN.map((f) => (
+        <label>
+          <input type="radio" name="wagenformaat" value={f} checked={f === STANDAARDFORMAAT} />
+          <span class="formaatkiezer__naam">{FORMATEN[f as keyof typeof FORMATEN].label}</span>
+          <span class="formaatkiezer__vb">{FORMATEN[f as keyof typeof FORMATEN].voorbeelden}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+</form>
+
+<script>
+  const kiezer = document.querySelector<HTMLFormElement>('.formaatkiezer');
+  if (kiezer) {
+    const zet = (formaat: string) => {
+      document.querySelectorAll<HTMLElement>('[data-gekozen]').forEach((el) => (el.dataset.gekozen = formaat));
+      // Het gekozen formaat gaat mee naar de planner.
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="/afspraak/?dienst="]').forEach((a) => {
+        const u = new URL(a.href);
+        u.searchParams.set('formaat', formaat);
+        a.href = `${u.pathname}${u.search}`;
+      });
+    };
+    const lees = () => (kiezer.querySelector<HTMLInputElement>('input:checked')?.value || 'personenwagen');
+    kiezer.addEventListener('change', () => zet(lees()));
+    zet(lees());
+  }
+</script>
+
+<style>
+  .formaatkiezer { display: none; }
+  :global(html.js) .formaatkiezer { display: block; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-weight: 800; font-size: 1.15rem; padding: 0; margin-bottom: 0.75rem; }
+  .formaatkiezer__keuzes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; max-width: 46rem; }
+  label { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem; padding: 0.7rem 1rem; background: var(--kleur-wit); border: 1.5px solid var(--kleur-lijn-sterk); border-radius: var(--radius-klein); cursor: pointer; }
+  label:hover { border-color: var(--kleur-accent); }
+  input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  label:has(input:checked) { background: var(--kleur-accent); border-color: var(--kleur-accent); color: #fff; }
+  label:has(input:focus-visible) { outline: 3px solid var(--kleur-focus); outline-offset: 3px; }
+  .formaatkiezer__naam { font-weight: 800; }
+  .formaatkiezer__vb { font-size: 0.85rem; color: var(--kleur-tekst-zacht); line-height: 1.35; }
+  label:has(input:checked) .formaatkiezer__vb { color: #dbe7e0; }
+  @media (max-width: 39.99em) {
+    .formaatkiezer__keuzes { gap: 0.4rem; }
+    label { padding: 0.6rem 0.55rem; justify-content: flex-start; }
+    .formaatkiezer__naam { font-size: 0.92rem; }
+    .formaatkiezer__vb { font-size: 0.75rem; }
+  }
+</style>
