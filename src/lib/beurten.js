@@ -3,7 +3,7 @@
  * Gebruikt door de prijzenpagina, de dienstpagina's, de planner, de API, de mails en de tests.
  *
  * Prijzen: exact uit de prijslijst "Apex-Prijzen-Binnen-Buiten" (keuze van Simon, 26 december 2026), incl. 21 % btw,
- * bij normale vervuiling. Niet in die lijst en dus ongewijzigd: leasewagen (groot: vroegere toeslag van 15 %) en de extra's.
+ * bij normale vervuiling. Niet in die lijst en dus ongewijzigd: de extra's. Leasewagen: gelijk aan volledige detailing (keuze van Simon).
  * `prijs` = [klein, middelgroot, groot].
  *
  * `duur` (minuten, middelgrote wagen) is een ruim tijdslot en blijft intern: klanten zien enkel het startuur
@@ -68,7 +68,7 @@ export const BEURTEN = {
   // Uitgeschakeld in /beheer/ zolang we geen coating aanbieden. Prijs: 1 stap + Medium (CQUARTZ Lite 2.0) uit de prijslijst.
   'keramische-coating': { dienst: 'keramische-coating', groep: 'polijsten', naam: 'Keramische coating', bijnaam: 'Met polijstbeurt in 1 stap', prijs: [518, 638, 798], duur: 840, kort: 'Polijsten en een harde, glanzende beschermlaag.' },
 
-  'leasewagen-inleveren': { dienst: 'leasewagen-inleveren', groep: 'extra', naam: 'Leasewagen inleverklaar', prijs: [245, 245, 282], vanaf: true, duur: 390, kort: 'Binnen en buiten proper, lichte krasjes op opvallende plekken weg.' },
+  'leasewagen-inleveren': { dienst: 'leasewagen-inleveren', groep: 'extra', naam: 'Leasewagen inleverklaar', prijs: [358, 444, 554], vanaf: true, duur: 390, kort: 'Binnen en buiten proper, lichte krasjes op opvallende plekken weg.' },
   'koplampen-polijsten': { dienst: 'koplampen-polijsten', groep: 'extra', naam: 'Koplampen polijsten', prijs: [75, 75, 75], vanaf: true, vast: true, duur: 90, kort: 'Per paar, met UV-coating.' },
   'ozonbehandeling-auto': { dienst: 'ozonbehandeling-auto', groep: 'extra', naam: 'Ozonbehandeling', prijs: [59, 59, 59], vanaf: true, vast: true, duur: 90, kort: 'Rook-, dieren- of muffe geur weg.' },
   'dashcam-inbouwen': { dienst: 'dashcam-inbouwen', groep: 'extra', naam: 'Dashcam inbouwen', prijs: [139, 139, 139], vanaf: true, vast: true, duur: 120, kort: 'Montage; de dashcam zelf rekenen we apart, of je geeft je eigen toestel mee.' },
