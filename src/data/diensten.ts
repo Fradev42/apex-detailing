@@ -109,6 +109,7 @@ export const diensten: Dienst[] = [
     ],
     voorWie: ['Donkere wagens met zichtbare krasjes', 'Wagens die je wilt verkopen', 'Als voorbereiding op een keramische coating'],
     vragen: [
+      { vraag: 'Is polijsten hetzelfde als simoniseren of polieren?', antwoord: 'Polieren is een ander woord voor polijsten. Met simoniseren bedoelt men meestal de lak in de was zetten, vaak na het polijsten. Bij ons zit het allebei in de beurt: we polijsten de krasjes weg en sluiten af met een beschermlaag of wax.' },
       { vraag: 'Gaan diepe krassen ook weg?', antwoord: 'Een kras waar je nagel in blijft haken, zit meestal door de blanke lak. Die wordt minder zichtbaar maar verdwijnt niet altijd. We tonen het je vooraf.' },
       { vraag: 'Hebben jullie een overdekte plek nodig?', antwoord: 'Ja, polijsten doen we liefst in een garage of carport, uit de felle zon en de regen.' },
     ],
