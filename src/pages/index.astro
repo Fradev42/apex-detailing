@@ -48,7 +48,7 @@ const review = reviews[0];
             <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a><span>vanaf <b>{euro(d.vanaf)}</b></span></li>
           ))}
         </ul>
-        <p>Incl. btw, middelgrote personenwagen. Kies zelf je moment.</p>
+        <p>Incl. btw, voor een kleine wagen. Kies zelf je moment.</p>
       </div>
     </div>
   </section>
@@ -66,7 +66,7 @@ const review = reviews[0];
       <ul class="kaarten kaarten--4">
         {extras.map((d) => <Dienstkaart dienst={d} />)}
       </ul>
-      <p style="margin-top:1.5rem">Prijzen voor een middelgrote personenwagen, inclusief btw. <a href="/prijzen/">Alle prijzen en toeslagen</a></p>
+      <p style="margin-top:1.5rem">Prijzen voor een kleine wagen, inclusief btw. <a href="/prijzen/">Alle prijzen voor jouw wagen</a></p>
     </div>
   </section>
 
@@ -106,7 +106,7 @@ const review = reviews[0];
         </div>
         <div class="belofte">
           <h3>Eerlijke prijzen</h3>
-          <p>Vaste vanaf-prijzen, inclusief btw. Komt er iets bij, dan zeggen we het je voor we beginnen.</p>
+          <p>Een vaste prijs per wagenformaat, inclusief btw. Komt er iets bij, dan zeggen we het je voor we beginnen.</p>
         </div>
       </div>
     </div>

@@ -1,9 +1,9 @@
 // Test van de vragen per dienst in de planner: npm test
 import assert from 'node:assert/strict';
 import { EXTRA_VELDEN, leesExtra, detailParen, vasteVelden, veldZichtbaar } from '../src/lib/extra-velden.js';
-import { diensten } from '../src/data/diensten.ts';
+import { BEURTEN } from '../src/lib/beurten.js';
 
-assert.deepEqual(Object.keys(EXTRA_VELDEN).sort(), diensten.map((d) => d.slug).sort(), 'elke dienst heeft eigen vragen');
+assert.deepEqual(Object.keys(EXTRA_VELDEN).sort(), Object.keys(BEURTEN).sort(), 'elke beurt heeft eigen vragen');
 for (const [dienst, velden] of Object.entries(EXTRA_VELDEN)) {
   assert.equal(new Set(velden.map((v) => v.id)).size, velden.length, `${dienst}: dubbele vraag`);
   for (const v of velden) {

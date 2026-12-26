@@ -8,7 +8,7 @@
  * Prijzen komen uit src/data/diensten.ts (functie p()), zodat ze nooit verouderen.
  */
 import { diensten } from './diensten';
-import { euro, verplaatsingTekst } from '../config';
+import { euro, prijsbelofte, verplaatsingTekst } from '../config';
 
 /** Vanaf-prijs van een dienst, als tekst (bv. "€ 65"). */
 const p = (slug: string) => euro(diensten.find((d) => d.slug === slug)?.vanaf ?? 0);
@@ -48,7 +48,7 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Sealant: de tussenstap',
-        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> brengen we standaard een snelle sealant aan, bij de <a href="/diensten/volledige-detailing/">volledige detailing</a> een sealant die tot drie maanden meegaat. Zo blijft je wagen na de beurt ook beschermd.</p>`,
+        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> zit bescherming in de premium versie (een waterafstotende afwerking), bij de <a href="/diensten/volledige-detailing/">volledige detailing</a> een sealant die tot drie maanden meegaat. Zo blijft je wagen na de beurt ook beschermd.</p>`,
       },
       {
         kop: 'Keramische coating: jaren bescherming',
@@ -79,7 +79,7 @@ export const tips: Tip[] = [
         kop: 'Wat raden wij aan?',
         html: `<ul>
 <li><strong>Nieuwe wagen of een wagen die je nog jaren houdt:</strong> keramische coating. Hoe sneller na de aankoop, hoe minder er te polijsten valt.</li>
-<li><strong>Leasewagen of wagen die je binnen het jaar verkoopt:</strong> een sealant bij elke handwas is meestal genoeg.</li>
+<li><strong>Leasewagen of wagen die je binnen het jaar verkoopt:</strong> een premium handwas met waterafstotende afwerking is meestal genoeg.</li>
 <li><strong>Wagen met veel krasjes:</strong> eerst <a href="/diensten/polijsten/">polijsten</a>, daarna kiezen tussen sealant en coating.</li>
 </ul>`,
       },
@@ -161,14 +161,14 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Onze prijzen op een rij',
-        html: `<p>Al onze prijzen zijn vanaf-prijzen inclusief 21 % btw, voor een middelgrote personenwagen, bij jou thuis of op het werk:</p>
+        html: `<p>Dit zijn onze startprijzen, inclusief 21 % btw, voor een kleine wagen, bij jou thuis of op het werk:</p>
 <table class="tabel">
 <thead><tr><th scope="col">Dienst</th><th scope="col" class="bedrag">Vanaf</th></tr></thead>
 <tbody>
 ${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diensten/${d.slug}/">${d.titel}</a></td><td class="bedrag">${euro(d.vanaf)}</td></tr>`).join('\n')}
 </tbody>
 </table>
-<p>Toeslagen (bijvoorbeeld voor een SUV of extreme vervuiling) en de regels voor verplaatsing vind je op de <a href="/prijzen/">prijzenpagina</a>.</p>`,
+<p>De prijs voor een middelgrote of grote wagen, de combinaties en de regels voor verplaatsing vind je op de <a href="/prijzen/">prijzenpagina</a>.</p>`,
       },
       {
         kop: 'Wasstraat, zelf poetsen of een detailer?',
@@ -186,7 +186,7 @@ ${diensten.map((d) => `<tr data-onderdeel="dienst:${d.slug}"><td><a href="/diens
     vragen: [
       { vraag: 'Is de btw inbegrepen in jullie prijzen?', antwoord: 'Ja, al onze prijzen op de site zijn inclusief 21 % btw.' },
       { vraag: 'Betaal ik extra voor de verplaatsing?', antwoord: verplaatsingTekst + ' Dat zeggen we je altijd vooraf.' },
-      { vraag: 'Waarom is een vanaf-prijs geen vaste prijs?', antwoord: 'Omdat elke wagen anders is. Een SUV vol hondenhaar vraagt meer tijd dan een propere stadswagen. Komt er iets bij, dan zeggen we het je voor we beginnen. Zonder jouw akkoord betaal je niet meer dan de vanaf-prijs.' },
+      { vraag: 'Ligt de prijs vooraf vast?', antwoord: prijsbelofte },
     ],
   },
   {

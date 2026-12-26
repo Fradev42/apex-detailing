@@ -6,6 +6,9 @@ import Dienstkaart from '../../components/Dienstkaart.astro';
 import { diensten, type Dienst } from '../../data/diensten';
 import { steden } from '../../data/steden';
 import { site, euro } from '../../config';
+import Formaatkiezer from '../../components/Formaatkiezer.astro';
+import Beurtlijst from '../../components/Beurtlijst.astro';
+import { beurtenVan, BEURTEN } from '../../lib/beurten.js';
 import Foto from '../../components/Foto.astro';
 import { fotos } from '../../data/fotos';
 import { tips } from '../../data/tips';
@@ -15,6 +18,8 @@ export function getStaticPaths() {
   return diensten.map((dienst) => ({ params: { slug: dienst.slug }, props: { dienst } }));
 }
 const { dienst } = Astro.props as { dienst: Dienst };
+const beurten = beurtenVan(dienst.slug);
+const vastePrijs = Boolean((BEURTEN as Record<string, { vast?: boolean }>)[dienst.slug].vast);
 const andere = diensten.filter((d) => d.slug !== dienst.slug && !!d.extra === !!dienst.extra).slice(0, 3);
 const dienstTips = tips.filter((t) => t.diensten.includes(dienst.slug)).slice(0, 3);
 const schema = [
@@ -37,7 +42,7 @@ const schema = [
       <p class="bovenschrift"><a href="/diensten/" style="color:inherit">Diensten</a> · {site.regioTekst}</p>
       <h1>{dienst.titel}</h1>
       <p class="intro">{dienst.intro}</p>
-      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>incl. btw, middelgrote personenwagen</small></p>
+      <p class="prijs">vanaf <span class="prijs__bedrag">{euro(dienst.vanaf)}</span> <small>incl. btw{!vastePrijs && ', voor een kleine wagen'}</small></p>
       <div class="knoppen" style="margin-top:1.5rem">
         <a class="knop knop--groot" href={`/afspraak/?dienst=${dienst.slug}`}>Plan deze beurt</a>
         <a class="knop knop--groot knop--tweede" href="/prijzen/">Alle prijzen</a>
@@ -45,7 +50,18 @@ const schema = [
     </div>
   </section>
 
-  <section class="sectie">
+  {!vastePrijs && (
+    <section class="sectie" aria-labelledby="prijs-titel">
+      <div class="wrap">
+        <h2 id="prijs-titel">Wat kost het voor jouw wagen?</h2>
+        <Formaatkiezer />
+        <Beurtlijst ids={beurten} />
+        <p>Prijzen bij normale vervuiling, inclusief btw. Bestelwagens en campers op aanvraag.</p>
+      </div>
+    </section>
+  )}
+
+  <section class={vastePrijs ? 'sectie' : 'sectie sectie--vlak'}>
     <div class="wrap raster raster--2">
       <div>
         <h2>Wat zit erin?</h2>

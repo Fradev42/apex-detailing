@@ -1,0 +1,79 @@
+---
+/** Prijzen van een reeks beurten, per wagenformaat. Hoort samen met Formaatkiezer.astro (één per pagina). */
+import { BEURTEN, FORMATEN, PRIJSFORMATEN, STANDAARDFORMAAT, bedragTekst, voordeel } from '../lib/beurten.js';
+interface Prijsregel { naam: string; prijs: number[]; kort?: string }
+interface Props { ids?: string[]; regels?: Prijsregel[]; aanrader?: string; kop?: 'h3' | 'h4' }
+const { ids = [], regels = [], aanrader = '', kop: Kop = 'h3' } = Astro.props;
+type Beurt = { dienst: string; naam: string; prijs: number[]; kort: string; bijnaam?: string; vanaf?: boolean; vast?: boolean };
+const alle = BEURTEN as unknown as Record<string, Beurt>;
+const rijen = [
+  ...ids.map((id) => ({ id, ...alle[id], winst: voordeel(id as keyof typeof BEURTEN) })),
+  ...regels.map((r) => ({ id: '', dienst: '', kort: '', bijnaam: '', vanaf: false, vast: false, winst: null, ...r })),
+];
+const label = (f: string) => FORMATEN[f as keyof typeof FORMATEN].label;
+---
+<ul class="beurtlijst" data-gekozen={STANDAARDFORMAAT}>
+  {rijen.map((b) => (
+    <li class:list={['beurt', b.id === aanrader && aanrader && 'beurt--aanrader', b.vast && 'beurt--vast', !b.id && 'beurt--los']} data-onderdeel={b.dienst ? `dienst:${b.dienst}` : undefined}>
+      <div class="beurt__wat">
+        {b.id === aanrader && aanrader && <span class="beurt__label">Onze grondigste beurt</span>}
+        <Kop class="beurt__naam">{b.naam}</Kop>
+        {b.bijnaam && <p class="beurt__bijnaam">{b.bijnaam}</p>}
+        {b.kort && <p class="beurt__kort">{b.kort}</p>}
+        {b.winst && <p class="beurt__winst">{PRIJSFORMATEN.map((f, i) => <span data-enkel={f}>{bedragTekst(b.winst![i])} voordeel tegenover apart boeken</span>)}</p>}
+      </div>
+      {b.vast
+        ? <p class="beurt__prijzen beurt__prijzen--vast"><span class="bedrag"><small>vanaf</small> <b>{bedragTekst(b.prijs[0])}</b></span></p>
+        : <dl class="beurt__prijzen">
+            {PRIJSFORMATEN.map((f, i) => <div data-formaat={f}><dt>{label(f)}</dt><dd>{b.vanaf && <small>vanaf </small>}<b>{bedragTekst(b.prijs[i])}</b></dd></div>)}
+          </dl>}
+      {b.id && <a class="beurt__knop" href={`/afspraak/?dienst=${b.id}`}>Plan deze beurt<span class="visueel-verborgen">: {b.naam}</span></a>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .beurtlijst { list-style: none; padding: 0; margin: 1.5rem 0 1rem; max-width: none; background: var(--kleur-wit); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(15,21,18,.06), 0 8px 24px rgba(15,21,18,.05); }
+  .beurt { display: grid; gap: 1rem 1.5rem; align-items: center; padding: 1.25rem clamp(1rem, 2.5vw, 1.75rem); border-bottom: 1px solid var(--kleur-lijn); }
+  .beurt:last-child { border-bottom: 0; }
+  .beurt p { margin: 0; }
+  .beurt__naam { margin: 0; font-size: 1.15rem; }
+  .beurt__bijnaam { font-weight: 700; color: var(--kleur-accent); font-size: 0.95rem; }
+  .beurt__kort { color: var(--kleur-tekst-zacht); font-size: 0.95rem; margin-top: 0.25rem !important; }
+  .beurt__winst { font-size: 0.9rem; font-weight: 700; color: var(--kleur-accent); margin-top: 0.35rem !important; }
+  .beurt__label { display: inline-block; margin-bottom: 0.5rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--kleur-glans); color: var(--kleur-donker); font-size: 0.8rem; font-weight: 700; }
+  .beurt--aanrader { background: #f3f8f5; border-radius: var(--radius) var(--radius) 0 0; }
+  .beurt__prijzen { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; max-width: none; }
+  .beurt__prijzen > div { padding: 0.45rem 0.5rem; border-radius: var(--radius-klein); text-align: center; }
+  dt { font-size: 0.8rem; color: var(--kleur-tekst-zacht); }
+  dd { margin: 0; white-space: nowrap; }
+  dd b { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+  dd small, .bedrag small { font-size: 0.8rem; color: var(--kleur-tekst-zacht); }
+  .bedrag b { font-weight: 800; font-size: 1.35rem; color: var(--kleur-accent); }
+  .beurt__knop { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0.5rem 1.2rem; border: 2px solid var(--kleur-accent); border-radius: 999px; font-weight: 700; font-size: 0.95rem; text-decoration: none; white-space: nowrap; }
+  .beurt__knop:hover { background: var(--kleur-accent); color: #fff; }
+
+  /* Voordeel: enkel van het gekozen formaat (zonder JavaScript: middelgroot). */
+  [data-enkel] { display: none; }
+  .beurtlijst[data-gekozen='klein'] [data-enkel='klein'],
+  .beurtlijst[data-gekozen='personenwagen'] [data-enkel='personenwagen'],
+  .beurtlijst[data-gekozen='suv'] [data-enkel='suv'] { display: inline; }
+
+  /* Gekozen formaat: groter en op een vlak, de andere prijzen blijven leesbaar. */
+  :global(html.js) .beurtlijst[data-gekozen='klein'] [data-formaat='klein'],
+  :global(html.js) .beurtlijst[data-gekozen='personenwagen'] [data-formaat='personenwagen'],
+  :global(html.js) .beurtlijst[data-gekozen='suv'] [data-formaat='suv'] { background: var(--kleur-accent); color: #fff; }
+  :global(html.js) .beurtlijst[data-gekozen='klein'] [data-formaat='klein'] :is(dt, small),
+  :global(html.js) .beurtlijst[data-gekozen='personenwagen'] [data-formaat='personenwagen'] :is(dt, small),
+  :global(html.js) .beurtlijst[data-gekozen='suv'] [data-formaat='suv'] :is(dt, small) { color: #dbe7e0; }
+
+  @media (min-width: 60em) {
+    .beurt { grid-template-columns: minmax(0, 1fr) 23rem 11.5rem; }
+    .beurt--los { grid-template-columns: minmax(0, 1fr) 23rem; padding-right: calc(clamp(1rem, 2.5vw, 1.75rem) + 13rem); }
+    .beurt__prijzen--vast { text-align: center; }
+  }
+  .beurt__prijzen--vast { display: block; }
+  /* Eén vaste prijs: op gsm naast de knop. */
+  @media (max-width: 59.99em) { .beurt--vast { grid-template-columns: 1fr auto; } .beurt--vast .beurt__wat { grid-column: 1 / -1; } }
+  @media (max-width: 24em) { .beurt { padding-inline: 0.75rem; } dd small { display: block; line-height: 1; } dd b { font-size: 1rem; } .beurt__prijzen > div { padding-inline: 0.2rem; } }
+</style>

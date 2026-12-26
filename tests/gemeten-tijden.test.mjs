@@ -4,11 +4,11 @@ import { berekenTijden, leesMetingen, taakTekst, slotTijden, ververs, MINIMUM } 
 import { COLLECTION_CARE } from '../src/lib/merken.js';
 import { DUUR, duurVan } from '../src/lib/planning.js';
 
-const meting = (minutes, over = {}) => ({ service: 'Interieurreiniging', size: 'personenwagen', minutes, date: '2027-01-11', ...over });
+const meting = (minutes, over = {}) => ({ service: 'Dieptereiniging interieur', size: 'personenwagen', minutes, date: '2027-01-11', ...over });
 const tijden = (rijen) => berekenTijden(leesMetingen({ measurements: rijen })).interieurreiniging;
 
-assert.equal(taakTekst('polijsten', 'suv'), 'Polijsten en lakcorrectie (SUV)');
-assert.equal(taakTekst('polijsten', 'personenwagen'), 'Polijsten en lakcorrectie');
+assert.equal(taakTekst('polijsten', 'suv'), 'Polijsten in 1 stap (SUV)');
+assert.equal(taakTekst('polijsten', 'personenwagen'), 'Polijsten in 1 stap');
 assert.equal(taakTekst('advies'), '');
 // Collection Care staat los van de metingen: geen taaktekst, geen gemeten slot.
 for (const cc of Object.keys(COLLECTION_CARE.diensten)) {

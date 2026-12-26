@@ -1,6 +1,7 @@
 ---
 import { site, telHref, prijzen, formulier } from '../config';
 import { DIENSTEN } from '../lib/afspraak-logica.js';
+import { BEURTEN, FORMATEN, formaatTekst } from '../lib/beurten.js';
 interface Props { dienst?: string }
 const { dienst = '' } = Astro.props;
 ---
@@ -19,7 +20,7 @@ const { dienst = '' } = Astro.props;
       <label for="dienst">Dienst <span class="verplicht">(verplicht)</span></label>
       <select id="dienst" name="dienst" required aria-describedby="dienst-fout">
         <option value="">Maak een keuze</option>
-        {Object.entries(DIENSTEN).map(([waarde, label]) => <option value={waarde} data-onderdeel={waarde === 'advies' ? undefined : `dienst:${waarde}`} selected={waarde === dienst}>{label}</option>)}
+        {Object.entries(DIENSTEN).map(([waarde, label]) => <option value={waarde} data-onderdeel={waarde === 'advies' ? undefined : `dienst:${BEURTEN[waarde as keyof typeof BEURTEN].dienst}`} selected={waarde === dienst}>{label}</option>)}
       </select>
       <p class="veld__fout" id="dienst-fout" hidden></p>
     </div>
@@ -29,12 +30,10 @@ const { dienst = '' } = Astro.props;
         <input id="wagen" name="wagen" type="text" maxlength="120" placeholder="Bv. Volkswagen Golf" />
       </div>
       <div class="veld">
-        <label for="formaat">Soort wagen</label>
+        <label for="formaat">Formaat van je wagen</label>
         <select id="formaat" name="formaat" aria-describedby="formaat-fout">
           <option value="">Maak een keuze</option>
-          <option value="personenwagen">Personenwagen of break</option>
-          <option value="suv">SUV, monovolume of 7-zitter</option>
-          <option value="bestelwagen">Bestelwagen of camper</option>
+          {Object.keys(FORMATEN).map((f) => <option value={f}>{formaatTekst(f)}</option>)}
         </select>
         <p class="veld__fout" id="formaat-fout" hidden></p>
       </div>

@@ -27,17 +27,27 @@ const OVERDEKT = {
 };
 const LAKKLEUR = { id: 'lakkleur', soort: 'tekst', label: 'Kleur van de lak', max: 60, placeholder: 'Bv. zwart metallic' };
 
-/** Vragen per dienst (sleutel = slug uit src/data/diensten.ts), in de volgorde waarin ze verschijnen. */
+const POLIJSTEN = [
+  LAKKLEUR,
+  OVERDEKT,
+  { id: 'lakstaat', soort: 'vinkjes', label: 'Wat wil je weg?', opties: { wasstraat: 'Fijne krasjes van de wasstraat', dof: 'Doffe of verweerde lak', diep: 'Diepere krassen', hologram: 'Hologrammen van eerder polijstwerk' } },
+  { id: 'overgespoten', soort: 'keuze', label: 'Is de wagen ooit overgespoten?', opties: { nee: 'Nee', deels: 'Ja, een deel', volledig: 'Ja, volledig', 'weet-niet': 'Weet ik niet' } },
+];
+
+/** Vragen per beurt (sleutel uit src/lib/beurten.js), in de volgorde waarin ze verschijnen. */
 export const EXTRA_VELDEN = {
+  onderhoudswas: [BUITEN],
   'exterieur-handwas': [BUITEN],
+  'dieptereiniging-buiten': [BUITEN],
+  interieurkuis: [BINNEN],
+  'was-en-kuis': [BINNEN, BUITEN],
+  'premium-en-kuis': [BINNEN, BUITEN],
+  'was-en-interieur': [BEKLEDING, BINNEN, BUITEN],
   interieurreiniging: [BEKLEDING, BINNEN],
   'volledige-detailing': [BEKLEDING, BINNEN, BUITEN],
-  polijsten: [
-    LAKKLEUR,
-    OVERDEKT,
-    { id: 'lakstaat', soort: 'vinkjes', label: 'Wat wil je weg?', opties: { wasstraat: 'Fijne krasjes van de wasstraat', dof: 'Doffe of verweerde lak', diep: 'Diepere krassen', hologram: 'Hologrammen van eerder polijstwerk' } },
-    { id: 'overgespoten', soort: 'keuze', label: 'Is de wagen ooit overgespoten?', opties: { nee: 'Nee', deels: 'Ja, een deel', volledig: 'Ja, volledig', 'weet-niet': 'Weet ik niet' } },
-  ],
+  polijsten: POLIJSTEN,
+  'polijsten-2': POLIJSTEN,
+  'polijsten-3': POLIJSTEN,
   'keramische-coating': [
     LAKKLEUR,
     OVERDEKT,

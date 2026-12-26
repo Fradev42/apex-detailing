@@ -1,14 +1,14 @@
 // Test van de formulierlogica: npm test
 import assert from 'node:assert/strict';
 import { leesFormulier, controleer, isSpam, bouwEmail, bouwBevestiging, datumGeldig, DIENSTEN } from '../src/lib/afspraak-logica.js';
-import { diensten } from '../src/data/diensten.ts';
+import { BEURTEN } from '../src/lib/beurten.js';
 
 const fd = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.append(k, v); return f; };
 const vandaag = new Date(2026, 11, 8);
 const basis = { naam: 'Jan Peeters', telefoon: '0470 12 34 56', gemeente: '8800 Roeselare', dienst: 'interieurreiniging' };
 
-// Elke dienst op de site staat in de keuzelijst, en omgekeerd (behalve "advies").
-assert.deepEqual(Object.keys(DIENSTEN).filter((k) => k !== 'advies').sort(), diensten.map((d) => d.slug).sort());
+// Elke beurt staat in de keuzelijst, en omgekeerd (behalve "advies").
+assert.deepEqual(Object.keys(DIENSTEN).filter((k) => k !== 'advies').sort(), Object.keys(BEURTEN).sort());
 
 let g = leesFormulier(fd({ ...basis, naam: '  Jan Peeters ', boodschap: 'Graag\r\nbellen' }));
 assert.equal(g.naam, 'Jan Peeters');

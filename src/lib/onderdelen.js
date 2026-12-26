@@ -3,12 +3,11 @@
  * Opgeslagen in D1 (tabel instellingen). functions/_middleware.js verbergt uitgeschakelde onderdelen
  * overal op de site: elementen met data-onderdeel="<id>" verdwijnen en de pagina zelf geeft 404.
  */
-import { DIENSTEN } from './afspraak-logica.js';
+import { DIENSTPAGINAS, BEURTEN, isBeurt } from './beurten.js';
 
 export const ONDERDELEN = [
   { id: 'realisaties', label: 'Realisaties', pad: '/realisaties/', soort: 'pagina' },
-  ...Object.entries(DIENSTEN)
-    .filter(([slug]) => slug !== 'advies')
+  ...Object.entries(DIENSTPAGINAS)
     .map(([slug, label]) => ({ id: `dienst:${slug}`, label, pad: `/diensten/${slug}/`, soort: 'dienst', slug })),
 ];
 const GELDIG = new Set(ONDERDELEN.map((o) => o.id));
@@ -41,8 +40,8 @@ export async function zetUitgeschakeld(db, ids) {
   return uit;
 }
 
-/** Is deze dienst uitgeschakeld? (voor de boekings-API) */
-export const dienstUit = (uit, slug) => uit.includes(`dienst:${slug}`);
+/** Is deze beurt uitgeschakeld, samen met de dienstpagina waar ze bij hoort? (voor de boekings-API) */
+export const dienstUit = (uit, id) => uit.includes(`dienst:${isBeurt(id) ? BEURTEN[id].dienst : id}`);
 
 /** Pad van een uitgeschakelde pagina? */
 export function padUit(uit, pad) {

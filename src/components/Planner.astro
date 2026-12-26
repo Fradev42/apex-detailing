@@ -1,6 +1,6 @@
 ---
-import { pakketten, extras } from '../data/diensten';
-import { site, telHref, euro, prijsbelofte, contactKanaal } from '../config';
+import { BEURTEN, GROEPEN, ERBIJ, FORMATEN, STANDAARDFORMAAT, beurtenInGroep, prijsVan, prijsTekst, formaatTekst } from '../lib/beurten.js';
+import { site, telHref, prijsbelofte, contactKanaal } from '../config';
 import { HERKOMST } from '../lib/afspraak-logica.js';
 const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk over een paar dagen opnieuw: een geannuleerde afspraak komt hier meteen weer vrij.${contactKanaal ? ` Of ${contactKanaal}.` : ''}`;
 ---
@@ -18,23 +18,31 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         <label for="p-dienst">Dienst</label>
         <select id="p-dienst">
           <option value="">Maak een keuze</option>
-          <optgroup label="Beurten">
-            {pakketten.map((d) => <option value={d.slug} data-vanaf={d.vanaf} data-onderdeel={`dienst:${d.slug}`}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
-          </optgroup>
-          <optgroup label="Extra's">
-            {extras.map((d) => <option value={d.slug} data-vanaf={d.vanaf} data-onderdeel={`dienst:${d.slug}`}>{d.titel} (vanaf {euro(d.vanaf)})</option>)}
-          </optgroup>
+          {Object.entries(GROEPEN).map(([groep, label]) => (
+            <optgroup label={label}>
+              {beurtenInGroep(groep).map((id) => <option value={id} data-onderdeel={`dienst:${BEURTEN[id as keyof typeof BEURTEN].dienst}`}>{BEURTEN[id as keyof typeof BEURTEN].naam}: {prijsTekst(prijsVan(id))}</option>)}
+            </optgroup>
+          ))}
         </select>
       </div>
       <div class="veld">
-        <label for="p-formaat">Soort wagen</label>
+        <label for="p-formaat">Je wagen</label>
         <select id="p-formaat">
-          <option value="personenwagen">Personenwagen of break</option>
-          <option value="suv">SUV, monovolume of 7-zitter</option>
-          <option value="bestelwagen">Bestelwagen of camper</option>
+          {Object.keys(FORMATEN).map((f) => <option value={f} selected={f === STANDAARDFORMAAT}>{formaatTekst(f)}</option>)}
         </select>
       </div>
+      {/* Extra's bij een beurt: enkel zichtbaar als ze bij de gekozen beurt passen (erbijVoor). */}
+      {[['interieur', 'Interieur erbij?'], ['ruiten', 'Ruiten polieren?']].map(([soort, label]) => (
+        <div class="veld" data-erbij={soort} hidden>
+          <label for={`p-${soort}`}>{label}</label>
+          <select id={`p-${soort}`}>
+            <option value="">Nee</option>
+            {Object.entries(ERBIJ).filter(([, e]) => e.soort === soort).map(([id, e]) => <option value={id}>{e.kort}</option>)}
+          </select>
+        </div>
+      ))}
     </div>
+    <p class="planner__prijs" aria-live="polite" hidden></p>
     <p class="planner__melding planner__melding--dienst" role="status" hidden>Deze dienst bieden we tijdelijk niet online aan. Kies een andere dienst.</p>
   </section>
 
@@ -87,6 +95,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 </div>
 
 <script>
+  import { BEURTEN, ERBIJ, PRIJSFORMATEN, STANDAARDFORMAAT, FORMATEN, erbijVoor, prijsVan, prijsTekst, bedragTekst } from '../lib/beurten.js';
   import { uur, datumTekst, startTekst, vandaagInBelgie } from '../lib/planning.js';
   import { FOUTMELDINGEN, telefoonGeldig, emailGeldig, datumGeldig } from '../lib/afspraak-logica.js';
   import { veldenVoor, vasteVelden, veldZichtbaar, extraFout } from '../lib/extra-velden.js';
@@ -98,6 +107,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   if (planner) {
     const dienstSel = $<HTMLSelectElement>('#p-dienst', planner);
     const formaatSel = $<HTMLSelectElement>('#p-formaat', planner);
+    const erbijSel = [...planner.querySelectorAll<HTMLSelectElement>('[data-erbij] select')];
+    const prijsEl = $('.planner__prijs', planner);
     const moment = $('[data-deel="moment"]', planner);
     const dagenEl = $('.planner__dagen', planner);
     const urenEl = $('.planner__uren', planner);
@@ -120,13 +131,39 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 
     type Blok = { datum: string; start: number; eind: number; soort?: string };
     type Optie = { start: number; past: boolean; buiten?: { eind: number; minutenNa18: number }; split?: Blok[] };
-    const staat: { dienst: string; formaat: string; minuten: number; datum: string; optie: Optie | null; keuze: string } = { dienst: '', formaat: 'personenwagen', minuten: 0, datum: '', optie: null, keuze: 'past' };
+    const staat: { dienst: string; formaat: string; erbij: string[]; minuten: number; datum: string; optie: Optie | null; keuze: string } = { dienst: '', formaat: STANDAARDFORMAAT, erbij: [], minuten: 0, datum: '', optie: null, keuze: 'past' };
 
-    /** Ruwe schatting van de meerprijs: het deel van de vanaf-prijs dat op die minuten valt (200 % = dat deel nog eens). */
+    const beurtNaam = () => (BEURTEN as Record<string, { naam: string }>)[staat.dienst]?.naam || '';
+    const erbijNaam = (e: string) => (ERBIJ as Record<string, { naam: string }>)[e].naam;
+    const prijs = () => prijsVan(staat.dienst, staat.formaat, staat.erbij);
+
+    /** Prijzen in de keuzelijsten en het totaal, voor het gekozen formaat. */
+    function toonPrijzen() {
+      const i = PRIJSFORMATEN.indexOf(staat.formaat);
+      [...dienstSel.options].forEach((o) => { if (o.value) o.textContent = `${(BEURTEN as Record<string, { naam: string }>)[o.value].naam}: ${prijsTekst(prijsVan(o.value, staat.formaat))}`; });
+      const mag = erbijVoor(staat.dienst);
+      for (const sel of erbijSel) {
+        const opties = [...sel.options].filter((o) => o.value);
+        const vak = sel.closest<HTMLElement>('[data-erbij]')!;
+        vak.hidden = !opties.some((o) => mag.includes(o.value));
+        if (vak.hidden) sel.value = '';
+        opties.forEach((o) => { o.textContent = `${(ERBIJ as Record<string, { kort: string }>)[o.value].kort}${i < 0 ? '' : `: + ${bedragTekst((ERBIJ as Record<string, { prijs: number[] }>)[o.value].prijs[i])}`}`; });
+      }
+      staat.erbij = erbijSel.map((s) => s.value).filter(Boolean);
+      prijsEl.hidden = !staat.dienst;
+      if (!staat.dienst) return;
+      const p = prijs();
+      const vast = (BEURTEN as Record<string, { vast?: boolean }>)[staat.dienst].vast;
+      prijsEl.innerHTML = p
+        ? `<strong>${staat.erbij.length ? 'Totaal' : 'Prijs'}: ${prijsTekst(p)}</strong> incl. btw${vast ? '' : `, ${(FORMATEN as Record<string, { wagen: string }>)[staat.formaat].wagen}`}`
+        : 'Voor een bestelwagen of camper spreken we de prijs met je af voor we je afspraak bevestigen.';
+    }
+
+    /** Ruwe schatting van de meerprijs: het deel van de prijs dat op die minuten valt (200 % = dat deel nog eens). */
     const meerprijs = (minuten: number) => {
-      const vanaf = Number(dienstSel.selectedOptions[0]?.dataset.vanaf || 0);
-      if (!vanaf || !staat.minuten) return 'je ziet het bedrag op je factuur';
-      const extra = Math.max(5, Math.round((vanaf * minuten) / staat.minuten / 5) * 5);
+      const bedrag = prijs()?.bedrag;
+      if (!bedrag || !staat.minuten) return 'het bedrag spreken we vooraf met je af';
+      const extra = Math.max(5, Math.round((bedrag * minuten) / staat.minuten / 5) * 5);
       return `ongeveer € ${extra} extra`;
     };
     // Enkel het startuur: hoe lang we reserveren, tonen we bewust niet aan klanten.
@@ -153,13 +190,14 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       dienstMelding.hidden = true;
       staat.dienst = dienstSel.value;
       staat.formaat = formaatSel.value;
+      toonPrijzen();
       pasVeldenAan();
       if (!staat.dienst) { moment.hidden = true; zetStap(1); return; }
       dagenEl.innerHTML = '<p class="hint">Vrije momenten laden…</p>';
       moment.hidden = false;
       zetStap(2);
       try {
-        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat });
+        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat, erbij: staat.erbij.join(',') });
         staat.minuten = data.minuten;
         dagenEl.innerHTML = '';
         for (const d of data.dagen as { datum: string; past: number; totaal: number }[]) {
@@ -186,7 +224,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       staat.datum = datum;
       urenEl.innerHTML = '<p class="hint">Uren laden…</p>';
       try {
-        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat, datum });
+        const data = await haal({ dienst: staat.dienst, formaat: staat.formaat, erbij: staat.erbij.join(','), datum });
         urenEl.innerHTML = `<p class="planner__dagtitel">${datumTekst(datum)}</p>`;
         const rij = document.createElement('div');
         rij.className = 'planner__urenrij';
@@ -252,7 +290,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
       veldFout('wagen', false);
       const velden = veldenVoor(staat.dienst);
       extraVak.hidden = !velden.length;
-      $('legend', extraVak).textContent = `Over je beurt: ${dienstSel.selectedOptions[0]?.textContent?.replace(/ \(vanaf.*\)$/, '').toLowerCase()}`;
+      $('legend', extraVak).textContent = `Over je beurt: ${beurtNaam().toLowerCase()}`;
       $('.raster-velden', extraVak).innerHTML = velden.map((x) => {
         const id = `p-x-${x.id}`;
         const oud = bewaard[x.id];
@@ -286,8 +324,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     }
 
     function toonGegevens() {
-      const dienst = dienstSel.selectedOptions[0].textContent!.replace(/ \(vanaf.*\)$/, '');
-      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(startTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, dubbel uurtarief)' : ''}`;
+      const dienst = [beurtNaam(), ...staat.erbij.map(erbijNaam)].join(' + ');
+      samenvatting.innerHTML = `<strong>${dienst}</strong>: ${plan().map(startTekst).join(' + ')}${staat.keuze === 'buiten' ? ' (deels na 18 uur, dubbel uurtarief)' : ''}<br>${prijs() ? `${prijsTekst(prijs())} incl. btw` : 'Prijs vooraf afgesproken'}`;
       form.hidden = false;
       zetStap(3);
       toonControle();
@@ -341,7 +379,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
           knop.textContent = 'Vraag deze afspraak aan';
           return;
         }
-        const body = { ...Object.fromEntries([...fd].filter(([n]) => !n.startsWith('x_'))), extra: Object.fromEntries(zichtbareExtra().map((x) => [x.id, antwoorden()[x.id]])), turnstile: turnstileToken, dienst: staat.dienst, formaat: staat.formaat, datum: staat.datum, start: staat.optie!.start, keuze: staat.keuze };
+        const body = { ...Object.fromEntries([...fd].filter(([n]) => !n.startsWith('x_'))), extra: Object.fromEntries(zichtbareExtra().map((x) => [x.id, antwoorden()[x.id]])), turnstile: turnstileToken, dienst: staat.dienst, formaat: staat.formaat, erbij: staat.erbij, datum: staat.datum, start: staat.optie!.start, keuze: staat.keuze };
         const res = await fetch('/api/boeken', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
@@ -420,6 +458,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
     };
     dienstSel.addEventListener('change', naarMoment);
     formaatSel.addEventListener('change', laadDagen);
+    erbijSel.forEach((s) => s.addEventListener('change', laadDagen));
 
     // Start: planner tonen als de database werkt, anders het gewone aanvraagformulier.
     // Bewust een aparte statusvraag: een uitgeschakelde dienst mag de planner niet platleggen.
@@ -434,7 +473,11 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         planner.hidden = false;
         planner.removeAttribute('data-wacht');
         if (aanvraag) aanvraag.hidden = true;
-        const gevraagd = new URLSearchParams(location.search).get('dienst');
+        const vooraf = new URLSearchParams(location.search);
+        if (Object.hasOwn(FORMATEN, vooraf.get('formaat') || '')) formaatSel.value = vooraf.get('formaat')!;
+        staat.formaat = formaatSel.value;
+        toonPrijzen();
+        const gevraagd = vooraf.get('dienst');
         if (gevraagd && [...dienstSel.options].some((o) => o.value === gevraagd)) { dienstSel.value = gevraagd; laadDagen(); }
         else if (gevraagd) dienstMelding.hidden = false;
       })
@@ -461,6 +504,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
   .planner__melding--dienst { border-left-color: var(--kleur-accent); background: #f3f8f5; font-weight: 400; }
   .planner__melding:focus { outline: none; }
   .planner__controle { min-height: 0; }
+  .planner__prijs { margin: 1.25rem 0 0; padding: 0.9rem 1rem; background: #f3f8f5; border-radius: var(--radius-klein); max-width: none; }
+  .planner__prijs strong { font-size: 1.2rem; }
   .planner .raster-velden { display: grid; gap: 1.25rem; }
   @media (min-width: 40em) { .raster-velden { grid-template-columns: 1fr 1fr; } }
   .planner .veld { display: flex; flex-direction: column; gap: 0.35rem; }

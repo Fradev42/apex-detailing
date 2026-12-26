@@ -5,6 +5,8 @@
  * Tijden zijn lokale Belgische tijd: een datum 'JJJJ-MM-DD' en minuten na middernacht (480 = 8:00).
  */
 
+import { BEURTEN, ERBIJ, schoonErbij } from './beurten.js';
+
 /** PLAATSHOUDER: instellingen van de planning. */
 export const PLANNING = {
   /** Werkdagen: 1 = maandag … 5 = vrijdag (Simon: maandag tot vrijdag, 8 tot 18 uur). */
@@ -32,37 +34,25 @@ export const PLANNING = {
   ],
 };
 
-/**
- * Tijdslot per dienst (in minuten), voor een middelgrote personenwagen. Bewust ruim en enkel intern: klanten zien
- * alleen het startuur (Simon, 24 december 2026). Verlaag een slot zodra we onze echte tijden gemeten hebben, dan
- * passen er meer beurten in een dag. Een slot verlengen? Kijk dan ook de prijs na (src/data/diensten.ts).
- */
-export const DUUR = {
-  'exterieur-handwas': 120,
-  interieurreiniging: 210,
-  'volledige-detailing': 390,
-  polijsten: 510,
-  'keramische-coating': 840,
-  'leasewagen-inleveren': 390,
-  // Extra's (14 december 2026).
-  'koplampen-polijsten': 90,
-  'ozonbehandeling-auto': 90,
-  'dashcam-inbouwen': 120,
-  'tweedehands-auto-checken': 90,
-};
+/** Tijdslot per beurt (in minuten), voor een middelgrote wagen: zie `duur` in src/lib/beurten.js. */
+export const DUUR = Object.fromEntries(Object.entries(BEURTEN).map(([id, b]) => [id, b.duur]));
 
-/** Langer werk voor grotere wagens. */
-export const FORMAAT_FACTOR = { '': 1, personenwagen: 1, suv: 1.15, bestelwagen: 1.3 };
+/** Langer werk voor grotere wagens. Een kleine wagen krijgt voorlopig hetzelfde slot als een middelgrote. */
+export const FORMAAT_FACTOR = { '': 1, klein: 1, personenwagen: 1, suv: 1.15, bestelwagen: 1.3 };
+
+/** Extra's met één vaste prijs (koplampen, ozon …) duren even lang voor elke wagen. */
+export const formaatFactor = (dienst, formaat) => (BEURTEN[dienst]?.vast ? 1 : FORMAAT_FACTOR[formaat] ?? 1);
 
 export const KEUZES_PLANNING = ['past', 'buiten', 'split'];
 
 const rondOp = (min, stap) => Math.ceil(min / stap) * stap;
 
-/** Slot in minuten. `tijden`: DUUR, of de gemeten tijden uit Workshop (src/lib/gemeten-tijden.js). */
-export function duurVan(dienst, formaat = '', tijden = DUUR) {
+/** Slot in minuten. `tijden`: DUUR, of de gemeten tijden uit Workshop (src/lib/gemeten-tijden.js). `erbij`: sleutels uit ERBIJ. */
+export function duurVan(dienst, formaat = '', tijden = DUUR, erbij = []) {
   const basis = Object.hasOwn(tijden, dienst) ? tijden[dienst] : 0;
   if (!basis) return 0;
-  return rondOp(basis * (FORMAAT_FACTOR[formaat] ?? 1), 30);
+  const meer = schoonErbij(dienst, erbij).reduce((s, e) => s + ERBIJ[e].duur, 0);
+  return rondOp((basis + meer) * formaatFactor(dienst, formaat), 30);
 }
 
 export const uur = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;

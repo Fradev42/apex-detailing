@@ -2,16 +2,17 @@
  * POST /api/boeken (JSON). Bewaart een aanvraag: het moment is meteen vrijgehouden,
  * maar de afspraak is pas definitief als wij ze bevestigen in /beheer/. Stuurt mails (als Resend ingesteld is).
  * Velden: dienst, formaat, datum, start (minuten), keuze ('past' | 'buiten' | 'split'), naam, telefoon,
- * email, gemeente, wagen, water_stroom, boodschap, extra (antwoorden op de vragen per dienst,
+ * email, gemeente, wagen, water_stroom, boodschap, erbij (sleutels uit ERBIJ, src/lib/beurten.js), extra (antwoorden op de vragen per dienst,
  * zie src/lib/extra-velden.js), website (lokaasveld tegen spam), turnstile (token, als actief).
  * Beveiliging tegen nep-boekingen: zie src/lib/beveiliging.js.
  */
 import { PLANNING, duurVan, maakPlan, boekbareDagen, vandaagInBelgie, plusDagen, KEUZES_PLANNING } from '../../src/lib/planning.js';
 import { leesFormulier, controleer, isSpam } from '../../src/lib/afspraak-logica.js';
-import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailAanvraag } from '../../src/lib/boekingen.js';
+import { zorgVoorSchema, bezetteBlokken, slaBoekingOp, heeftOverlap, verwijderGroep, mailNaarTeam, mailAanvraag, ERBIJ_LABEL } from '../../src/lib/boekingen.js';
 import { slotTijden } from '../../src/lib/gemeten-tijden.js';
 import { uitgeschakeld, dienstUit } from '../../src/lib/onderdelen.js';
 import { leesExtra, vasteVelden } from '../../src/lib/extra-velden.js';
+import { ERBIJ, schoonErbij, prijsVan } from '../../src/lib/beurten.js';
 import { stuurMail, mailIngesteld } from '../../src/lib/mail.js';
 import { bezoekerSleutel, magProberen, noteerGeslaagd, komendePerTelefoon, turnstileOk, LIMIETEN } from '../../src/lib/beveiliging.js';
 
@@ -42,8 +43,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (vasteVelden(g.dienst).wagen.verplicht && !g.wagen) fouten.push('wagen');
   const extra = leesExtra(g.dienst, invoer.extra);
   fouten.push(...extra.fouten);
-  g.details = extra.details;
-  const minuten = duurVan(g.dienst, g.formaat, await slotTijden(env, waitUntil));
+  const erbij = schoonErbij(g.dienst, Array.isArray(invoer.erbij) ? invoer.erbij : []);
+  g.details = [erbij.length && `${ERBIJ_LABEL}: ${erbij.map((e) => ERBIJ[e].naam).join(', ')}`, extra.details].filter(Boolean).join('\n');
+  // De prijs die de klant in de planner zag (0 = spreken we vooraf af); een latere prijswijziging geldt niet voor hem.
+  const prijs = prijsVan(g.dienst, g.formaat, erbij);
+  g.prijs = prijs?.bedrag ?? 0;
+  const minuten = duurVan(g.dienst, g.formaat, await slotTijden(env, waitUntil), erbij);
   if (!minuten || dienstUit(await uitgeschakeld(env.DB), g.dienst)) fouten.push('dienst');
   if (fouten.length) return json({ ok: false, fouten }, 400);
 

@@ -7,7 +7,8 @@ import { naarUtc, klantItem, klantBlok, googleLink, outlookLink, icsLink } from 
 
 export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
-import { diensten } from '../data/diensten.ts';
+import { BEURTEN, FORMATEN, formaatTekst, isBeurt, bedragTekst } from './beurten.js';
+import { detailParen } from './extra-velden.js';
 import { site, prijzen, contactKanaal } from '../config.ts';
 import { COLLECTION_CARE, isCcDienst, ccDienstNaam } from './merken.js';
 import { eenRegel } from '../huisstijl/formulier-basis.js';
@@ -46,7 +47,7 @@ export async function zorgVoorSchema(db) {
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   // Latere kolommen: toevoegen als ze nog niet bestaan.
   for (const sql of ['ALTER TABLE boekingen ADD COLUMN afgewerkt TEXT', 'ALTER TABLE boekingen ADD COLUMN herkomst TEXT', 'ALTER TABLE boekingen ADD COLUMN bron TEXT',
-    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL']) {
+    'ALTER TABLE boekingen ADD COLUMN details TEXT', 'ALTER TABLE boekingen ADD COLUMN aangepast TEXT', 'ALTER TABLE boekingen ADD COLUMN vanaf REAL', 'ALTER TABLE boekingen ADD COLUMN prijs REAL']) {
     try { await db.prepare(sql).run(); } catch { /* bestaat al */ }
   }
   schemaKlaar = true;
@@ -62,20 +63,18 @@ export async function bezetteBlokken(db, van, tot) {
   return results;
 }
 
-const vanafPrijs = (dienst) => diensten.find((d) => d.slug === dienst)?.vanaf ?? null;
-
-/** Bewaart een aanvraag van een klant (of, met status 'bevestigd', een afspraak die het team zelf inplant), met de vanaf-prijs van dat moment (een latere prijswijziging geldt niet voor hem). Ze is pas definitief na bevestigBoeking (in /beheer/). */
+/** Bewaart een aanvraag van een klant (of, met status 'bevestigd', een afspraak die het team zelf inplant), met de prijs van dat moment (`prijs`: totaal voor zijn wagen, 0 = vooraf af te spreken; `vanaf` is de vanaf-prijs van boekingen van voor 27 december 2026). Ze is pas definitief na bevestigBoeking (in /beheer/). */
 export async function slaBoekingOp(db, gegevens, blokken, { status = 'aangevraagd' } = {}) {
   await zorgVoorSchema(db);
   const groep = crypto.randomUUID();
   const nu = new Date().toISOString();
   // Bewaartermijn (privacyverklaring): afspraken ouder dan 12 maanden wissen.
   await db.prepare('DELETE FROM boekingen WHERE datum < ?').bind(plusDagen(nu.slice(0, 10), -366)).run();
-  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron, details, vanaf, status)
+  const sql = `INSERT INTO boekingen (groep, datum, start, eind, soort, dienst, formaat, naam, telefoon, email, gemeente, wagen, water_stroom, boodschap, aangemaakt, herkomst, bron, details, prijs, status)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
   await db.batch(blokken.map((b) => db.prepare(sql).bind(
     groep, b.datum, b.start, b.eind, b.soort, gegevens.dienst, gegevens.formaat, gegevens.naam, gegevens.telefoon,
-    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', vanafPrijs(gegevens.dienst), status,
+    gegevens.email, gegevens.gemeente, gegevens.wagen, gegevens.water_stroom, gegevens.boodschap, nu, gegevens.herkomst || '', gegevens.bron || '', gegevens.details || '', gegevens.prijs ?? null, status,
   )));
   return groep;
 }
@@ -120,7 +119,20 @@ export async function komendeBoekingen(db, vanaf) {
 export const dienstNaam = (slug) => (isCcDienst(slug) ? ccDienstNaam(slug) : DIENSTEN[slug] || slug);
 
 const SOORT = { normaal: '', buiten: ' (deels na 18 uur, dubbel uurtarief voor die uren)', deel: ' (deel van een opgesplitste beurt)' };
-const euroTekst = (n) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
+const euroTekst = bedragTekst;
+
+/** Eerste regel van `details` als de klant er iets bij koos: "Erbij: Voorruit polieren". */
+export const ERBIJ_LABEL = 'Erbij';
+const erbijVan = (g) => detailParen(g.details).find(([k]) => k === ERBIJ_LABEL)?.[1] || '';
+/** De beurt zoals we ze in mails noemen, met wat erbij hoort. */
+const beurtTekst = (g) => `${dienstNaam(g.dienst).toLowerCase()}${erbijVan(g) ? `, met ${erbijVan(g).toLowerCase().replace(/, ([^,]*)$/, ' en $1')}` : ''}`;
+
+/** Prijs van een boeking, bv. "€ 469". Leeg als we ze niet kennen (blokkering, Collection Care, heel oude boeking). */
+export function boekingPrijs(g) {
+  if (g.prijs > 0) return `${isBeurt(g.dienst) && BEURTEN[g.dienst].vanaf ? 'vanaf ' : ''}${euroTekst(g.prijs)}`;
+  if (g.prijs === 0) return 'vooraf af te spreken';
+  return g.vanaf ? `vanaf ${euroTekst(g.vanaf)}` : '';
+}
 
 /** Planning als lijst. `tekst`: blokTekst (van … tot …, voor het team) of startTekst (enkel het startuur, voor klanten). */
 export function planTekst(blokken, tekst = blokTekst) {
@@ -146,11 +158,11 @@ export function teamMail({ intro, blokken, velden, basis, id, merkregel }) {
 export function mailNaarTeam(g, blokken, { basis = '', id = '' } = {}) {
   const velden = Object.entries(VELDEN)
     .filter(([v]) => !['datum', 'dagdeel'].includes(v))
-    .map(([v, label]) => `${label}: ${(v === 'dienst' ? dienstNaam(g[v]) : v === 'herkomst' ? HERKOMST[g[v]] : g[v]) || '-'}`)
+    .map(([v, label]) => `${label}: ${(v === 'dienst' ? dienstNaam(g[v]) : v === 'herkomst' ? HERKOMST[g[v]] : v === 'formaat' ? formaatTekst(g[v]) : g[v]) || '-'}`)
     .join('\n');
   return {
     onderwerp: eenRegel(`Te bevestigen: ${dienstNaam(g.dienst)}, ${datumTekst(blokken[0].datum)} ${uur(blokken[0].start)}, ${g.gemeente}`),
-    ...teamMail({ intro: 'Nieuwe aanvraag via de website. Het moment is al vrijgehouden, maar de afspraak is pas definitief als je ze bevestigt.', blokken, velden: [velden, g.details].filter(Boolean).join('\n'), basis, id }),
+    ...teamMail({ intro: 'Nieuwe aanvraag via de website. Het moment is al vrijgehouden, maar de afspraak is pas definitief als je ze bevestigt.', blokken, velden: [velden, boekingPrijs(g) && `Prijs: ${boekingPrijs(g)}`, g.details].filter(Boolean).join('\n'), basis, id }),
   };
 }
 
@@ -172,9 +184,13 @@ export function agendaKnoppen(ics, blokken, items) {
 
 /** Prijs en verplaatsing, dezelfde regels in de mail bij de aanvraag en bij de bevestiging. */
 function prijsTekst(g, blokken) {
-  const vanaf = g.vanaf ?? vanafPrijs(g.dienst);
+  const meerWerk = 'Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.';
+  const formaat = isBeurt(g.dienst) && !BEURTEN[g.dienst].vast && FORMATEN[g.formaat] ? `, ${FORMATEN[g.formaat].wagen}` : '';
+  const prijs = g.prijs > 0 ? `Prijs: ${boekingPrijs(g)} (incl. btw${formaat}, bij normale vervuiling). ${meerWerk}`
+    : g.prijs === 0 ? 'Prijs: voor een bestelwagen of camper spreken we de prijs met je af voor we je afspraak bevestigen.'
+      : g.vanaf ? `Prijs: vanaf ${euroTekst(g.vanaf)} (incl. btw, middelgrote personenwagen). ${meerWerk}` : '';
   return [
-    ...(vanaf ? [`Prijs: vanaf ${euroTekst(vanaf)} (incl. btw, middelgrote personenwagen). Zien we ter plaatse iets dat meer werk vraagt, dan zeggen we het je voor we beginnen. Zonder jouw akkoord komt er niets bij.`] : []),
+    ...(prijs ? [prijs] : []),
     ...(blokken.some((b) => b.soort === 'buiten') ? ['Voor de uren na 18 uur rekenen we het dubbele uurtarief.'] : []),
     `Verplaatsing: gratis binnen ${prijzen.gratisKm} km over de weg van ${site.vertrekpunt}, daarbuiten ${euroTekst(prijzen.perKmDaarna)} per km, heen en terug. Dat zeggen we je vooraf.`,
   ];
@@ -182,14 +198,13 @@ function prijsTekst(g, blokken) {
 
 /** Eerste mail naar de klant: de aanvraag is binnen, maar wij moeten ze nog bevestigen. Bewust zonder agendaknoppen. */
 export function mailAanvraag(g, blokken, { naam }) {
-  const dienst = dienstNaam(g.dienst);
   const nogNiet = 'Je afspraak is nog niet definitief. We kijken ze na en bevestigen ze binnen één werkdag. Je krijgt dan een tweede mail. Tot dan houden we dit moment voor je vrij.';
   const prijsRegels = prijsTekst(g, blokken);
   const anders = `Klopt er iets niet of wil je een ander moment? Antwoord op deze mail${contactKanaal ? ` of ${contactKanaal}` : ''}.`;
   const nietZelf = 'Heb je deze aanvraag niet zelf gedaan? Antwoord dan op deze mail.';
   const tekst = [
     'Goedendag,', '',
-    `Bedankt voor je aanvraag voor ${dienst.toLowerCase()}. Je koos dit moment:`,
+    `Bedankt voor je aanvraag voor ${beurtTekst(g)}. Je koos dit moment:`,
     planTekst(blokken, startTekst), '',
     nogNiet, '',
     `Waar: ${eenRegel(g.gemeente)}`,
@@ -199,7 +214,7 @@ export function mailAanvraag(g, blokken, { naam }) {
   const html = mailOpmaak({
     titel: 'We hebben je aanvraag ontvangen',
     inhoud: p('Goedendag,')
-      + p(`Bedankt voor je aanvraag voor ${esc(dienst.toLowerCase())}. Je koos dit moment:`, 'margin-bottom:6px')
+      + p(`Bedankt voor je aanvraag voor ${esc(beurtTekst(g))}. Je koos dit moment:`, 'margin-bottom:6px')
       + vetteLijst(planLijst(blokken, startTekst))
       + nadruk(nogNiet)
       + p(`<strong>Waar:</strong> ${esc(eenRegel(g.gemeente))}`)
@@ -235,7 +250,7 @@ export function mailBevestigd(g, blokken, { naam, telefoon = '', basis = '', id 
   const tekst = [
     'Goedendag,',
     '',
-    `Goed nieuws: je afspraak voor ${dienst.toLowerCase()} is bevestigd.`,
+    `Goed nieuws: je afspraak voor ${beurtTekst(g)} is bevestigd.`,
     planTekst(blokken, startTekst),
     '',
     ...(aangepast ? [anderMoment, ''] : []),
@@ -268,7 +283,7 @@ export function mailBevestigd(g, blokken, { naam, telefoon = '', basis = '', id 
   const html = mailOpmaak({
     titel: 'Je afspraak is bevestigd',
     inhoud: p('Goedendag,')
-      + p(`Goed nieuws: je afspraak voor ${esc(dienst.toLowerCase())} is bevestigd.`, 'margin-bottom:6px')
+      + p(`Goed nieuws: je afspraak voor ${esc(beurtTekst(g))} is bevestigd.`, 'margin-bottom:6px')
       + `<ul style="margin:0 0 16px;padding-left:20px;${LETTER};font-size:15px;line-height:1.55;font-weight:700;color:${k.tekst}">${planHtml}</ul>`
       + (aangepast ? nadruk(anderMoment) : '')
       + (metAgenda ? `<p style="margin:0 0 10px;${LETTER};font-size:15px;font-weight:700;color:${k.tekst}">Zet je afspraak in je agenda</p><div style="margin:0 0 18px">${knoppen}</div>` : '')

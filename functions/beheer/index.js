@@ -79,7 +79,7 @@ async function mailKlant(env, request, groep, soort, blokken, klant) {
   }
 }
 
-const klantVan = (db, groep) => db.prepare("SELECT dienst, gemeente, email, vanaf, aangepast FROM boekingen WHERE groep = ? AND soort <> 'blokkering' LIMIT 1").bind(groep).first();
+const klantVan = (db, groep) => db.prepare("SELECT dienst, formaat, gemeente, email, vanaf, prijs, details, aangepast FROM boekingen WHERE groep = ? AND soort <> 'blokkering' LIMIT 1").bind(groep).first();
 
 async function verwerk(request, env) {
   const f = await request.formData();

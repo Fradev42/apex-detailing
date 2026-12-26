@@ -3,22 +3,14 @@
  * (functions/api/afspraak.js), het formulier in de browser en de tests (tests/afspraak.test.mjs).
  * Geen Cloudflare- of Astro-specifieke code.
  */
+import { BEURTEN, FORMATEN, formaatTekst } from './beurten.js';
 import { telefoonGeldig, emailGeldig, isSpam, eenRegel, leesVelden } from '../huisstijl/formulier-basis.js';
 
 export { telefoonGeldig, emailGeldig, isSpam };
 
-/** Diensten in de keuzelijst. Houd de sleutels gelijk aan de slugs in src/data/diensten.ts (de test controleert dat). */
+/** Beurten in de keuzelijst: de sleutels en namen uit src/lib/beurten.js. */
 export const DIENSTEN = {
-  'exterieur-handwas': 'Exterieur handwas',
-  interieurreiniging: 'Interieurreiniging',
-  'volledige-detailing': 'Volledige detailing',
-  polijsten: 'Polijsten en lakcorrectie',
-  'keramische-coating': 'Keramische coating',
-  'leasewagen-inleveren': 'Leasewagen inleverklaar',
-  'koplampen-polijsten': 'Koplampen polijsten',
-  'ozonbehandeling-auto': 'Ozonbehandeling',
-  'dashcam-inbouwen': 'Dashcam inbouwen',
-  'tweedehands-auto-checken': 'Lakcheck tweedehandswagen',
+  ...Object.fromEntries(Object.entries(BEURTEN).map(([id, b]) => [id, b.naam])),
   advies: 'Ik weet het nog niet, graag advies',
 };
 
@@ -29,7 +21,7 @@ export const VELDEN = {
   gemeente: 'Postcode of gemeente',
   dienst: 'Dienst',
   wagen: 'Wagen',
-  formaat: 'Soort wagen',
+  formaat: 'Formaat',
   datum: 'Voorkeursdatum',
   dagdeel: 'Voorkeur dagdeel',
   water_stroom: 'Water en stroom ter plaatse',
@@ -68,7 +60,7 @@ const MAX = { naam: 120, telefoon: 40, email: 160, gemeente: 80, dienst: 40, wag
 
 export const KEUZES = {
   dienst: Object.keys(DIENSTEN),
-  formaat: ['', 'personenwagen', 'suv', 'bestelwagen'],
+  formaat: ['', ...Object.keys(FORMATEN)],
   dagdeel: ['', 'voormiddag', 'namiddag', 'buiten-werkuren'],
   water_stroom: ['', 'beide', 'enkel-stroom', 'geen', 'weet-niet'],
 };
@@ -102,7 +94,7 @@ export function controleer(g, vandaag) {
 }
 
 export function bouwEmail(g) {
-  const weergave = { ...g, dienst: DIENSTEN[g.dienst] || g.dienst, herkomst: HERKOMST[g.herkomst] || '' };
+  const weergave = { ...g, dienst: DIENSTEN[g.dienst] || g.dienst, formaat: formaatTekst(g.formaat), herkomst: HERKOMST[g.herkomst] || '' };
   const regels = Object.entries(VELDEN).map(([veld, label]) => `${label}: ${weergave[veld] || '-'}`).join('\n');
   return {
     onderwerp: eenRegel(`Afspraakaanvraag ${weergave.dienst}: ${g.naam}, ${g.gemeente}`),
