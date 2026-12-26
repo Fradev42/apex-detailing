@@ -58,12 +58,14 @@ const { title, description, noindex, schema = [], waOnderwerp = '' } = Astro.pro
             } catch (e) {}
           });
         }
-        // Klikken op WhatsApp, bellen en mailen tellen (enkel het aantal per pagina, zie /beheer/?herkomst).
+        // Klikken op WhatsApp, bellen en mailen tellen (enkel het aantal per pagina en per kanaal, zie /beheer/?herkomst).
         document.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href^="https://wa.me/"], a[href^="tel:"], a[href^="mailto:"]');
           if (!a || !navigator.sendBeacon) return;
           var soort = a.href.indexOf('tel:') === 0 ? 'bel' : a.href.indexOf('mailto:') === 0 ? 'mail' : 'whatsapp';
-          try { navigator.sendBeacon('/api/klik', new Blob([JSON.stringify({ soort: soort, pagina: location.pathname })], { type: 'application/json' })); } catch (e2) {}
+          var bron = '';
+          try { bron = sessionStorage.getItem('apex-bron') || ''; } catch (e3) {}
+          try { navigator.sendBeacon('/api/klik', new Blob([JSON.stringify({ soort: soort, pagina: location.pathname, bron: bron.split(' | ')[0] })], { type: 'application/json' })); } catch (e2) {}
         });
       })();
     </script>

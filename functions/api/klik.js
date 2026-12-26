@@ -1,5 +1,5 @@
 /**
- * POST /api/klik (JSON { soort, pagina }): telt een klik op WhatsApp, bellen of mailen. Zie src/lib/kliks.js.
+ * POST /api/klik (JSON { soort, pagina, bron }): telt een klik op WhatsApp, bellen of mailen. Zie src/lib/kliks.js.
  * De site stuurt dit met navigator.sendBeacon (src/layouts/Base.astro). Antwoordt altijd 204.
  */
 import { SOORTEN, telKlik } from '../../src/lib/kliks.js';
@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   let invoer;
   try { invoer = JSON.parse((await request.text()).slice(0, 500)); } catch { return leeg(); }
   if (!invoer || !(invoer.soort in SOORTEN)) return leeg();
-  try { await telKlik(env.DB, vandaagInBelgie(), invoer.soort, invoer.pagina); } catch (e) { console.error('Klik niet geteld:', e instanceof Error ? e.message : 'onbekend'); }
+  try { await telKlik(env.DB, vandaagInBelgie(), invoer.soort, invoer.pagina, invoer.bron); } catch (e) { console.error('Klik niet geteld:', e instanceof Error ? e.message : 'onbekend'); }
   return leeg();
 }
 

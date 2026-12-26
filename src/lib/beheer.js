@@ -385,11 +385,14 @@ export function splitsBron(bron) {
 const KANAAL = {
   direct: 'Direct (adres getypt, bladwijzer, QR zonder bron, WhatsApp-link)',
   google: 'Google',
+  'google-ads': 'Google Ads (advertenties)',
   'google-profiel': 'Google Bedrijfsprofiel',
   kaart: 'Visitekaartje (QR)',
   'collection-care': 'Site APEX Collection Care',
   'apex-detailing': 'Site APEX Detailing',
   'andere-zoekmachine': 'Andere zoekmachine',
+  'sociale-media': 'Sociale media',
+  andere: 'Andere website of link',
   onbekend: 'Onbekend (geboekt voor de meting bestond)',
 };
 const kanaalNaam = (k) => (k.startsWith('cc:') ? `Collection Care: ${kanaalNaam(k.slice(3))}` : KANAAL[k] || (k.startsWith('sociale-media:') ? `Sociale media (${k.slice(14)})` : k));
@@ -405,11 +408,12 @@ const tabel = (kop, rijen, leeg) => rijen.length
   : `<p class="leeg">${esc(leeg)}</p>`;
 
 /** Waar komen de boekingen en de contactklikken vandaan? boekingen: één rij per boeking (groep). */
-export function herkomstPagina({ boekingen, kliks, dagen }) {
+export function herkomstPagina({ boekingen, kliks, klikKanalen = [], dagen }) {
   const perKanaal = telOp(boekingen, (b) => kanaalNaam(splitsBron(b.bron).kanaal));
   const perAntwoord = telOp(boekingen, (b) => HERKOMST[b.herkomst] || 'Niet ingevuld');
   const perPagina = telOp(boekingen.filter((b) => splitsBron(b.bron).pagina), (b) => splitsBron(b.bron).pagina).slice(0, 15);
   const klikSoort = telOp(kliks, (k) => SOORTEN[k.soort] || k.soort);
+  const klikKanaal = telOp(klikKanalen, (k) => `${kanaalNaam(k.kanaal)}: ${SOORTEN[k.soort] || k.soort}`);
   const klikPagina = telOp(kliks, (k) => `${k.pagina} (${SOORTEN[k.soort] || k.soort})`).slice(0, 15);
   return `${kop('Herkomst')}
   <p class="bovenschrift">Laatste ${dagen} dagen</p><h1>Herkomst van klanten</h1>
@@ -425,7 +429,7 @@ export function herkomstPagina({ boekingen, kliks, dagen }) {
   </div>
   <div class="tweekol">
     <section class="kaart"><h2>Eerste pagina van wie boekte</h2>${tabel('Pagina', perPagina, 'Nog geen gegevens.')}</section>
-    <section class="kaart"><h2>Klikken op contact</h2>${tabel('Soort', klikSoort, 'Nog geen klikken.')}<h3>Per pagina</h3>${tabel('Pagina', klikPagina, 'Nog geen klikken.')}</section>
+    <section class="kaart"><h2>Klikken op contact</h2>${tabel('Soort', klikSoort, 'Nog geen klikken.')}<h3>Per kanaal</h3>${tabel('Kanaal', klikKanaal, 'Nog geen klikken.')}<h3>Per pagina</h3>${tabel('Pagina', klikPagina, 'Nog geen klikken.')}</section>
   </div>
   <p class="zacht">Tip: geef elk kanaal een eigen link met <code>?bron=</code>, bv. <code>apexdetailing.be/?bron=google-profiel</code> als website in je Google Bedrijfsprofiel, of <code>?bron=instagram</code> in je bio. Het visitekaartje gebruikt <code>?bron=kaart</code>.</p>
   ${voet}`;
