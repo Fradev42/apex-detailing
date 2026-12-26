@@ -403,10 +403,13 @@ export function maakIcs(items, naam = 'APEX Detailing') {
 export function klantIcs(id, dienst, gemeente, blokken) {
   const cc = isCcDienst(dienst);
   return maakIcs(blokken.map((b, i) => ({
-    uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: cc ? b.eind : klantBlok(b).eind,
+    uid: `${id}-${i}@apex-detailing`, datum: b.datum, start: b.start, eind: (cc ? ccKlantBlok(b) : klantBlok(b)).eind,
     ...(cc ? ccKlantItem(dienst) : klantItem(dienstNaam(dienst), b, i, blokken.length)), plaats: gemeente || '',
   })), cc ? COLLECTION_CARE.naam : undefined);
 }
+
+/** Blok voor de agenda van de klant: hooguit een uur, zoals de site en de mails zeggen (wij houden zelf langer vrij). */
+export const ccKlantBlok = (b) => ({ ...b, eind: Math.min(b.eind, b.start + 60) });
 
 /** Agenda-item voor een klant van Collection Care (aanspreekvorm "u"). */
 export function ccKlantItem(dienst) {

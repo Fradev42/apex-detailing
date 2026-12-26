@@ -6,9 +6,9 @@
  * GET /api/cc/beschikbaarheid?soort=thuis                → { minuten, dagen: [{ datum, vrij }] }
  * GET /api/cc/beschikbaarheid?soort=thuis&datum=…        → { minuten, datum, starts: [540, 570, …] }
  */
-import { boekbareDagen, vandaagInBelgie, isGeldigeDatum } from '../../../src/lib/planning.js';
+import { vandaagInBelgie, isGeldigeDatum } from '../../../src/lib/planning.js';
 import { bezetteBlokken } from '../../../src/lib/boekingen.js';
-import { CC_SOORTEN, ccMinuten, ccOpties, toegelatenHerkomst, corsKoppen } from '../../../src/lib/collection-care.js';
+import { CC_SOORTEN, ccMinuten, ccOpties, ccBoekbareDagen, toegelatenHerkomst, corsKoppen } from '../../../src/lib/collection-care.js';
 
 function json(data, status, herkomst) {
   return new Response(JSON.stringify(data), {
@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env }) {
   const dienst = CC_SOORTEN[url.searchParams.get('soort')];
   if (!dienst) return json({ fout: 'onbekende-soort' }, 400, cors);
 
-  const dagen = boekbareDagen(vandaagInBelgie());
+  const dagen = ccBoekbareDagen(vandaagInBelgie());
   const bezet = await bezetteBlokken(env.DB, dagen[0], dagen.at(-1));
   const datum = url.searchParams.get('datum');
   if (datum) {
