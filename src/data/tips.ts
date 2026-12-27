@@ -48,7 +48,7 @@ export const tips: Tip[] = [
       },
       {
         kop: 'Sealant: de tussenstap',
-        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/exterieur-handwas/">handwas</a> zit bescherming in de premium versie (een waterafstotende afwerking), bij de <a href="/diensten/volledige-detailing/">volledige detailing</a> een sealant die tot drie maanden meegaat. Zo blijft je wagen na de beurt ook beschermd.</p>`,
+        html: `<p>Een sealant is een synthetische beschermlaag. Hij hecht beter dan wax en gaat, afhankelijk van het product, een paar maanden tot een half jaar mee. Bij onze <a href="/diensten/polijsten/">polijstbeurten</a> brengen we na het polijsten een sealant aan die tot drie maanden meegaat. Bij een <a href="/diensten/exterieur-handwas/">handwas</a> en een <a href="/diensten/volledige-detailing/">volledige detailing</a> krijgt de lak een waterafstotende afwerking.</p>`,
       },
       {
         kop: 'Keramische coating: jaren bescherming',
@@ -79,7 +79,7 @@ export const tips: Tip[] = [
         kop: 'Wat raden wij aan?',
         html: `<ul>
 <li><strong>Nieuwe wagen of een wagen die je nog jaren houdt:</strong> keramische coating. Hoe sneller na de aankoop, hoe minder er te polijsten valt.</li>
-<li><strong>Leasewagen of wagen die je binnen het jaar verkoopt:</strong> een premium handwas met waterafstotende afwerking is meestal genoeg.</li>
+<li><strong>Leasewagen of wagen die je binnen het jaar verkoopt:</strong> een handwas met waterafstotende afwerking is meestal genoeg.</li>
 <li><strong>Wagen met veel krasjes:</strong> eerst <a href="/diensten/polijsten/">polijsten</a>, daarna kiezen tussen sealant en coating.</li>
 </ul>`,
       },

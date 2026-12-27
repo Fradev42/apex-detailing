@@ -70,7 +70,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: 'Aan zee krijg je wagen het zwaarder te verduren: zout in de lucht, zand in het interieur en meeuwen die je lak niet sparen. Een goede beschermlaag of keramische coating maakt aan de kust echt een verschil.',
     omgeving: ['Mariakerke (Oostende)', 'Stene', 'Zandvoorde', 'Bredene', 'Middelkerke', 'De Haan', 'Gistel', 'Oudenburg'],
-    tekst: ['Na een dag aan het strand zit het zand overal: in de matten, tussen de zetels en in de koffer. Dat fijne zand schuurt bij elke instap aan de stof en het leder. Bij een interieurreiniging zuigen we het ook uit de naden en de geleiders van de zetels. Buiten geven we de lak een beschermlaag, zodat zout uit de zeelucht minder hecht.'],
+    tekst: ['Na een dag aan het strand zit het zand overal: in de matten, tussen de zetels en in de koffer. Dat fijne zand schuurt bij elke instap aan de stof en het leder. Bij een interieurreiniging zuigen we het ook uit de naden en de geleiders van de zetels. Buiten krijgt de lak een waterafstotende afwerking, zodat zout uit de zeelucht minder hecht.'],
     tips: ['keramische-coating-of-wax', 'auto-strooizout-winter'],
     vragen: [
       { vraag: 'Hoe vaak was je een wagen aan de kust best?', antwoord: 'Vaker dan in het binnenland: om de twee tot drie weken, en zeker na een storm of in de winter. Zout en zand dat blijft liggen tast de lak en de velgen aan.' },
@@ -134,7 +134,7 @@ export const steden: Stad[] = [
     lokaal: `Woon je verder in de Westhoek, zoals in Poperinge of Heuvelland? Kies dan liefst een grotere beurt, zodat de verplaatsing de moeite loont. Ligt je adres verder dan ${prijzen.gratisKm} km over de weg van Sint-Eloois-Winkel, dan rekenen we voor de kilometers daarbuiten ${km}. Dat zeggen we je vooraf.`,
     tekst: [
       'In de Westhoek is de winter nat en modderig, en de wegen worden flink gestrooid. Zout en modder blijven hangen in de wielkasten, op de dorpels en aan de onderkant van de wagen. Wacht niet tot de lente om ze weg te wassen: hoe langer zout blijft zitten, hoe meer schade het doet.',
-      'Een volledige detailing voor of na de winter, met een beschermlaag op de lak, maakt het verschil. Vuil hecht minder en de volgende wasbeurt gaat veel makkelijker.',
+      'Een volledige detailing voor of na de winter, met een waterafstotende afwerking op de lak, maakt het verschil. Vuil hecht minder en de volgende wasbeurt gaat veel makkelijker.',
     ],
     vragen: [
       { vraag: 'Komen jullie ook naar Poperinge of Heuvelland?', antwoord: `Ja. Voor de dorpen verder dan ${prijzen.gratisKm} km over de weg van Sint-Eloois-Winkel rekenen we voor de kilometers daarbuiten ${km}. Dat zeggen we je vooraf, zodat je niet verrast wordt.` },
@@ -181,7 +181,7 @@ export const steden: Stad[] = [
     omgeving: ['Lauwe', 'Rekkem', 'Wevelgem', 'Gullegem', 'Moorsele', 'Wervik', 'Geluwe', 'Ledegem'],
     lokaal: 'Woon je in een appartement zonder eigen kraan of stopcontact? Geen probleem: water en stroom brengen we zelf mee. We hebben enkel een plek nodig waar de wagen kan staan, bijvoorbeeld een privéparking of de parking van je werk.',
     tekst: [
-      'Rond Menen en Wevelgem rijden veel mensen dagelijks naar Kortrijk, Rijsel of verder. Een wagen die zoveel rijdt, verzamelt vliegjes, teer en remstof. Bij een volledige detailing halen we dat ook van de lak: we decontamineren de lak (vliegroest en teer eraf) en geven een kleibehandeling, zodat hij weer glad aanvoelt.',
+      'Rond Menen en Wevelgem rijden veel mensen dagelijks naar Kortrijk, Rijsel of verder. Een wagen die zoveel rijdt, verzamelt vliegjes, teer en remstof. Bij een volledige detailing halen we dat ook van de lak: we decontamineren de lak (vliegroest en teer eraf) en werken hem waterafstotend af.',
       'Wil je je wagen verkopen of inruilen? Een verzorgde wagen verkoopt sneller en beter. Met een volledige beurt en eventueel een polijstbeurt maak je het meeste indruk op de foto’s.',
     ],
     vragen: [

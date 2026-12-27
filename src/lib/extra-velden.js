@@ -36,12 +36,11 @@ const POLIJSTEN = [
 
 /** Vragen per beurt (sleutel uit src/lib/beurten.js), in de volgorde waarin ze verschijnen. */
 export const EXTRA_VELDEN = {
-  onderhoudswas: [BUITEN],
   'exterieur-handwas': [BUITEN],
   'dieptereiniging-buiten': [BUITEN],
   interieurkuis: [BINNEN],
   'was-en-kuis': [BINNEN, BUITEN],
-  'premium-en-kuis': [BINNEN, BUITEN],
+  'diep-en-kuis': [BINNEN, BUITEN],
   'was-en-interieur': [BEKLEDING, BINNEN, BUITEN],
   interieurreiniging: [BEKLEDING, BINNEN],
   'volledige-detailing': [BEKLEDING, BINNEN, BUITEN],

@@ -95,7 +95,7 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
 </div>
 
 <script>
-  import { BEURTEN, ERBIJ, PRIJSFORMATEN, STANDAARDFORMAAT, FORMATEN, erbijVoor, prijsVan, prijsTekst, bedragTekst } from '../lib/beurten.js';
+  import { BEURTEN, OUDE_BEURTEN, ERBIJ, PRIJSFORMATEN, STANDAARDFORMAAT, FORMATEN, erbijVoor, prijsVan, prijsTekst, bedragTekst } from '../lib/beurten.js';
   import { uur, datumTekst, startTekst, vandaagInBelgie } from '../lib/planning.js';
   import { FOUTMELDINGEN, telefoonGeldig, emailGeldig, datumGeldig } from '../lib/afspraak-logica.js';
   import { veldenVoor, vasteVelden, veldZichtbaar, extraFout } from '../lib/extra-velden.js';
@@ -477,7 +477,8 @@ const volzetTekst = `Er zijn de komende weken geen vrije momenten meer. Kijk ove
         if (Object.hasOwn(FORMATEN, vooraf.get('formaat') || '')) formaatSel.value = vooraf.get('formaat')!;
         staat.formaat = formaatSel.value;
         toonPrijzen();
-        const gevraagd = vooraf.get('dienst');
+        const uitLink = vooraf.get('dienst') || '';
+        const gevraagd = Object.hasOwn(OUDE_BEURTEN, uitLink) ? OUDE_BEURTEN[uitLink as keyof typeof OUDE_BEURTEN].nu : uitLink;
         if (gevraagd && [...dienstSel.options].some((o) => o.value === gevraagd)) { dienstSel.value = gevraagd; laadDagen(); }
         else if (gevraagd) dienstMelding.hidden = false;
       })

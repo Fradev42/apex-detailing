@@ -2,7 +2,7 @@
  * Alle beurten met hun prijs en tijdslot: de enige plek waar prijzen en duur staan.
  * Gebruikt door de prijzenpagina, de dienstpagina's, de planner, de API, de mails en de tests.
  *
- * Prijzen: exact uit de prijslijst "Apex-Prijzen-Binnen-Buiten" (keuze van Simon, 26 december 2026), incl. 21 % btw,
+ * Prijzen: exact uit de prijslijst "Apex-Prijzen-Binnen-Buiten-v5" (Simon, 27 december 2026), incl. 21 % btw,
  * bij normale vervuiling. Niet in die lijst en dus ongewijzigd: de extra's. Leasewagen: gelijk aan volledige detailing (keuze van Simon).
  * `prijs` = [klein, middelgroot, groot].
  *
@@ -50,14 +50,13 @@ export const GROEPEN = {
  * `som`: de twee beurten waaruit een combinatie bestaat (om het voordeel te tonen).
  */
 export const BEURTEN = {
-  'volledige-detailing': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Volledige detailing', prijs: [358, 444, 554], duur: 390, som: ['dieptereiniging-buiten', 'interieurreiniging'], kort: 'Dieptereiniging binnen en buiten, met bescherming op de lak.' },
-  'was-en-interieur': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Onderhoudswas + dieptereiniging interieur', prijs: [258, 314, 374], duur: 270, som: ['onderhoudswas', 'interieurreiniging'], kort: 'Buiten proper, binnen tot in de naden.' },
-  'premium-en-kuis': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Premium handwas + gewone interieurkuis', prijs: [168, 198, 238], duur: 210, som: ['exterieur-handwas', 'interieurkuis'], kort: 'Een goed onderhouden wagen fris houden, met waterafstotende afwerking.' },
-  'was-en-kuis': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Onderhoudswas + gewone interieurkuis', prijs: [148, 178, 208], duur: 180, som: ['onderhoudswas', 'interieurkuis'], kort: 'De vaste beurt voor binnen en buiten.' },
+  'volledige-detailing': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Volledige detailing', prijs: [358, 444, 554], duur: 390, som: ['dieptereiniging-buiten', 'interieurreiniging'], kort: 'Dieptereiniging binnen en buiten, met waterafstotende afwerking.' },
+  'was-en-interieur': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Handwas + dieptereiniging interieur', prijs: [258, 314, 374], duur: 300, som: ['exterieur-handwas', 'interieurreiniging'], kort: 'Buiten proper, binnen tot in de naden.' },
+  'diep-en-kuis': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Dieptereiniging buiten + gewone interieurkuis', prijs: [248, 308, 388], duur: 300, som: ['dieptereiniging-buiten', 'interieurkuis'], kort: 'Vastzittend vuil van de lak, en binnen weer proper.' },
+  'was-en-kuis': { dienst: 'volledige-detailing', groep: 'combinatie', naam: 'Handwas + gewone interieurkuis', prijs: [148, 178, 208], duur: 210, som: ['exterieur-handwas', 'interieurkuis'], kort: 'De vaste beurt voor binnen en buiten.' },
 
-  onderhoudswas: { dienst: 'exterieur-handwas', groep: 'buiten', naam: 'Onderhoudswas', prijs: [99, 119, 139], duur: 90, kort: 'Voorwas, handwas, velgen, banden, deurstijlen en ramen. Zonder bescherming.' },
-  'exterieur-handwas': { dienst: 'exterieur-handwas', groep: 'buiten', naam: 'Premium handwas', prijs: [119, 139, 169], duur: 120, kort: 'De onderhoudswas, afgewerkt met HydrO2 Lite: water parelt van de lak.' },
-  'dieptereiniging-buiten': { dienst: 'exterieur-handwas', groep: 'buiten', naam: 'Dieptereiniging buiten', prijs: [199, 249, 319], duur: 210, kort: 'Teer en vliegroest eraf, kleien waar nodig en bescherming met Reload 2.0.' },
+  'exterieur-handwas': { dienst: 'exterieur-handwas', groep: 'buiten', naam: 'Handwas', prijs: [99, 119, 139], duur: 120, kort: 'Voorwas, handwas, velgen, banden, deurstijlen en ramen, met waterafstotende afwerking.' },
+  'dieptereiniging-buiten': { dienst: 'exterieur-handwas', groep: 'buiten', naam: 'Dieptereiniging buiten', prijs: [199, 249, 319], duur: 210, kort: 'De handwas, plus teer en vliegroest van de lak.' },
 
   interieurkuis: { dienst: 'interieurreiniging', groep: 'binnen', naam: 'Gewone interieurkuis', prijs: [69, 85, 99], duur: 90, kort: 'Stofzuigen, dashboard, middenconsole, deurpanelen en ramen binnen.' },
   interieurreiniging: { dienst: 'interieurreiniging', groep: 'binnen', naam: 'Dieptereiniging interieur', prijs: [179, 219, 269], duur: 210, kort: 'De gewone kuis, plus grondige reiniging van bekleding, tapijten, matten, naden en kieren.' },
@@ -73,6 +72,15 @@ export const BEURTEN = {
   'ozonbehandeling-auto': { dienst: 'ozonbehandeling-auto', groep: 'extra', naam: 'Ozonbehandeling', prijs: [59, 59, 59], vanaf: true, vast: true, duur: 90, kort: 'Rook-, dieren- of muffe geur weg.' },
   'dashcam-inbouwen': { dienst: 'dashcam-inbouwen', groep: 'extra', naam: 'Dashcam inbouwen', prijs: [139, 139, 139], vanaf: true, vast: true, duur: 120, kort: 'Montage; de dashcam zelf rekenen we apart, of je geeft je eigen toestel mee.' },
   'tweedehands-auto-checken': { dienst: 'tweedehands-auto-checken', groep: 'extra', naam: 'Lakcheck tweedehandswagen', prijs: [89, 89, 89], vanaf: true, vast: true, duur: 90, kort: 'Elk paneel gemeten, met een kort verslag.' },
+};
+
+/**
+ * Beurten die we niet meer aanbieden (prijslijst v5 heeft één handwas, altijd met HydrO2 Lite). `naam` blijft nodig
+ * voor bestaande boekingen, `nu` stuurt een oude link (/afspraak/?dienst=…) naar de beurt van vandaag.
+ */
+export const OUDE_BEURTEN = {
+  onderhoudswas: { naam: 'Onderhoudswas', nu: 'exterieur-handwas' },
+  'premium-en-kuis': { naam: 'Premium handwas + gewone interieurkuis', nu: 'was-en-kuis' },
 };
 
 /** Wat je bij een beurt kan bestellen. Hooguit één keuze per soort. */
