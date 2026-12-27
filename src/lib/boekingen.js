@@ -7,7 +7,7 @@ import { naarUtc, klantItem, klantBlok, googleLink, outlookLink, icsLink } from 
 
 export { naarUtc };
 import { DIENSTEN, VELDEN, HERKOMST } from './afspraak-logica.js';
-import { BEURTEN, FORMATEN, formaatTekst, isBeurt, bedragTekst } from './beurten.js';
+import { BEURTEN, OUDE_BEURTEN, FORMATEN, formaatTekst, isBeurt, bedragTekst } from './beurten.js';
 import { detailParen } from './extra-velden.js';
 import { site, prijzen, contactKanaal } from '../config.ts';
 import { COLLECTION_CARE, isCcDienst, ccDienstNaam } from './merken.js';
@@ -116,7 +116,7 @@ export async function komendeBoekingen(db, vanaf) {
   return results;
 }
 
-export const dienstNaam = (slug) => (isCcDienst(slug) ? ccDienstNaam(slug) : DIENSTEN[slug] || slug);
+export const dienstNaam = (slug) => (isCcDienst(slug) ? ccDienstNaam(slug) : DIENSTEN[slug] || OUDE_BEURTEN[slug]?.naam || slug);
 
 const SOORT = { normaal: '', buiten: ' (deels na 18 uur, dubbel uurtarief voor die uren)', deel: ' (deel van een opgesplitste beurt)' };
 const euroTekst = bedragTekst;

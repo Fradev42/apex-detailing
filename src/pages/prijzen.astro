@@ -8,16 +8,14 @@ import { beurtenInGroep, prijsVan, vanafVoor, ERBIJ, ZIJRUIT } from '../lib/beur
 import { prijzen, euro, site, prijsbelofte, verplaatsingTekst, vraagHetTekst as vraagHet } from '../config';
 import { prijsVragen } from '../data/vragen';
 
-// Kolommen: onderhoudswas, premium handwas, dieptereiniging buiten.
+// Kolommen: handwas, dieptereiniging buiten.
 const buitenTabel: [string, boolean[]][] = [
-  ['Voorwas, handwas en drogen', [true, true, true]],
-  ['Deurstijlen en deursponningen', [true, true, true]],
-  ['Velgen, banden en bandendressing', [true, true, true]],
-  ['Ramen apart gereinigd', [true, true, true]],
-  ['Waterafstotende afwerking', [false, true, true]],
-  ['Teer en vliegroest verwijderen', [false, false, true]],
-  ['Kleien waar nodig', [false, false, true]],
-  ['Bescherming tot 3 maanden', [false, false, true]],
+  ['Voorwas, handwas en drogen', [true, true]],
+  ['Deurstijlen en deursponningen', [true, true]],
+  ['Velgen, banden en bandendressing', [true, true]],
+  ['Ramen apart gereinigd', [true, true]],
+  ['Waterafstotende afwerking', [true, true]],
+  ['Teer en vliegroest verwijderen', [false, true]],
 ];
 // Kolommen: gewone interieurkuis, dieptereiniging interieur.
 const binnenTabel: [string, boolean[]][] = [
@@ -81,7 +79,7 @@ const vbVerplaatsing = (vbKm - prijzen.gratisKm) * 2 * prijzen.perKmDaarna;
         <div>
           <h3>Buiten</h3>
           <table class="tabel vergelijk">
-            <thead><tr><th scope="col"><span class="visueel-verborgen">Onderdeel</span></th><th scope="col">Wassen</th><th scope="col">Premium</th><th scope="col">Diep</th></tr></thead>
+            <thead><tr><th scope="col"><span class="visueel-verborgen">Onderdeel</span></th><th scope="col">Handwas</th><th scope="col">Diep</th></tr></thead>
             <tbody>{buitenTabel.map(([wat, k]) => <tr><th scope="row">{wat}</th>{k.map((x) => <td>{x ? <span class="ja"><span class="visueel-verborgen">inbegrepen</span></span> : <span class="nee"><span class="visueel-verborgen">niet inbegrepen</span></span>}</td>)}</tr>)}</tbody>
           </table>
         </div>
@@ -100,7 +98,7 @@ const vbVerplaatsing = (vbKm - prijzen.gratisKm) * 2 * prijzen.perKmDaarna;
   <section class="sectie" aria-labelledby="polijsten" data-onderdeel="dienst:polijsten">
     <div class="wrap">
       <h2 id="polijsten">Polijsten en lakcorrectie</h2>
-      <p>Hoe meer stappen, hoe meer krassen we wegwerken. Een wasbeurt met velgen, banden en ramen zit altijd in de prijs, net als bescherming met Reload 2.0, tot 3 maanden.</p>
+      <p>Hoe meer stappen, hoe meer krassen we wegwerken. Een wasbeurt met velgen, banden en ramen zit altijd in de prijs, met kleien waar nodig, net als bescherming met Reload 2.0, tot 3 maanden.</p>
       <Beurtlijst ids={beurtenInGroep('polijsten')} />
       <p>Twijfel je hoeveel stappen je lak nodig heeft? {vraagHet}, liefst met een foto van de lak in de zon.</p>
     </div>

@@ -1,8 +1,9 @@
 // Test van de planningslogica: npm test
 import assert from 'node:assert/strict';
 import { mogelijkheden, maakPlan, duurVan, boekbareDagen, isWerkdag, weekdag, vandaagInBelgie, datumTekst, PLANNING, DUUR } from '../src/lib/planning.js';
+import { dienstNaam } from '../src/lib/boekingen.js';
 import { diensten } from '../src/data/diensten.ts';
-import { BEURTEN, ERBIJ, DIENSTPAGINAS, PRIJSFORMATEN, prijsVan, prijsTekst, schoonErbij, erbijVoor, voordeel, vanafVoor } from '../src/lib/beurten.js';
+import { BEURTEN, ERBIJ, OUDE_BEURTEN, DIENSTPAGINAS, PRIJSFORMATEN, prijsVan, prijsTekst, schoonErbij, erbijVoor, voordeel, vanafVoor } from '../src/lib/beurten.js';
 
 // Elke dienst heeft een duur.
 for (const d of diensten) assert.ok(DUUR[d.slug] > 0, `duur ontbreekt voor ${d.slug}`);
@@ -40,6 +41,13 @@ assert.deepEqual(schoonErbij('interieurkuis', ['diep']), [], 'geen interieur bij
 assert.deepEqual(erbijVoor('dashcam-inbouwen'), []);
 assert.deepEqual(['exterieur-handwas', 'interieurreiniging', 'volledige-detailing', 'polijsten'].map(vanafVoor), [99, 69, 358, 379]);
 assert.equal(duurVan('polijsten', '', DUUR, ['diep']), 510 + ERBIJ.diep.duur);
+
+// Geschrapte beurten: niet meer te boeken, wel een naam voor bestaande boekingen en een opvolger voor oude links.
+for (const [id, o] of Object.entries(OUDE_BEURTEN)) {
+  assert.equal(duurVan(id), 0);
+  assert.equal(dienstNaam(id), o.naam);
+  assert.ok(BEURTEN[o.nu], id);
+}
 
 const ma = '2027-01-04'; // maandag
 assert.equal(weekdag(ma), 1);
