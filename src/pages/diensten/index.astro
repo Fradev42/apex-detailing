@@ -5,12 +5,12 @@ import AfspraakBlok from '../../components/AfspraakBlok.astro';
 import { diensten, pakketten, extras } from '../../data/diensten';
 import { site } from '../../config';
 ---
-<Base title="Diensten: handwas, interieur, polijsten, coating en extra's" description={`Alle diensten van onze mobiele detailing in ${site.regioTekst}, met wat erin zit en wat het kost. Bij jou thuis of op het werk, vanaf € ${diensten[0].vanaf}.`}>
+<Base title="Diensten: handwas, interieur, polijsten en extra's" description={`Alle diensten van onze mobiele detailing in ${site.regioTekst}, met wat erin zit en wat het kost. Bij jou thuis of op het werk, vanaf € ${diensten[0].vanaf}.`}>
   <section class="paginakop">
     <div class="wrap">
       <span class="bovenschrift">Diensten</span>
       <h1>Alles voor een propere, glanzende wagen</h1>
-      <p class="intro">Van een snelle handwas tot een keramische coating die jaren meegaat. Altijd bij jou thuis of op het werk.</p>
+      <p class="intro">Van een handwas tot een polijstbeurt<span data-onderdeel="dienst:keramische-coating"> met keramische coating</span>. Altijd bij jou thuis of op het werk.</p>
     </div>
   </section>
   <section class="sectie">
@@ -19,7 +19,7 @@ import { site } from '../../config';
         {pakketten.map((d) => <Dienstkaart dienst={d} kop="h2" />)}
       </ul>
       <h2 id="extras" class="extras__kop">Extra's</h2>
-      <p>Koplampen polijsten, een ozonbehandeling, een dashcam inbouwen of een lakcheck voor je een tweedehandswagen koopt. Apart te boeken, of in hetzelfde bezoek als een andere beurt.</p>
+      <p>Kleinere klussen: <span data-onderdeel="dienst:koplampen-polijsten">koplampen polijsten, </span><span data-onderdeel="dienst:ozonbehandeling-auto">een ozonbehandeling, </span>een dashcam inbouwen of een lakcheck voor je een tweedehandswagen koopt. Apart te boeken, of in hetzelfde bezoek als een andere beurt.</p>
       <ul class="kaarten kaarten--4">
         {extras.map((d) => <Dienstkaart dienst={d} kop="h3" />)}
       </ul>

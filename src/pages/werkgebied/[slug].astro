@@ -56,7 +56,7 @@ kruimelpad([['Werkgebied', '/werkgebied/'], [stad.naam, `/werkgebied/${stad.slug
     <div class="wrap">
       <h2>Onze diensten in {stad.naam}</h2>
       <ul class="kaarten kaarten--3">{pakketten.map((d) => <Dienstkaart dienst={d} />)}</ul>
-      <p style="margin-top:1.5rem">Ook in {stad.naam}: {extras.map((d, i) => <>{i > 0 && (i === extras.length - 1 ? ' en ' : ', ')}<a href={`/diensten/${d.slug}/`} data-onderdeel={`dienst:${d.slug}`}>{d.titel.toLowerCase()}</a></>)}.</p>
+      <p style="margin-top:1.5rem">Ook in {stad.naam}: {extras.map((d, i) => <span data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel.toLowerCase()}</a>{['', ' en '][extras.length - 1 - i] ?? ', '}</span>)}.</p>
     </div>
   </section>
 
