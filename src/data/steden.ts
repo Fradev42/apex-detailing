@@ -195,7 +195,7 @@ export const steden: Stad[] = [
     provincie: 'West-Vlaanderen',
     intro: 'In Knokke-Heist staan veel mooie wagens, en de zeelucht, het zand en het zout maken het die wagens niet makkelijk. We komen naar je toe in Knokke, Heist, Duinbergen, Westkapelle en Ramskapelle.',
     omgeving: ['Het Zoute', 'Albertstrand', 'Duinbergen', 'Heist', 'Westkapelle', 'Ramskapelle', 'Damme', 'Blankenberge', 'Zeebrugge'],
-    lokaal: `Knokke-Heist ligt buiten onze gratis zone: voor de kilometers boven ${prijzen.gratisKm} km rekenen we ${km}, en dat zeggen we je vooraf. Daarom plannen we er bij voorkeur grotere beurten, zoals een volledige detailing, polijsten of een coating, en combineren we afspraken op dezelfde dag.`,
+    lokaal: `Knokke-Heist ligt buiten onze gratis zone: voor de kilometers boven ${prijzen.gratisKm} km rekenen we ${km}, en dat zeggen we je vooraf. Daarom plannen we er bij voorkeur grotere beurten, zoals een volledige detailing of polijsten, en combineren we afspraken op dezelfde dag.`,
     tekst: [
       'Zout in de zeelucht zet zich als een fijne laag op de lak, de ramen en de velgen. Op een donkere lak zie je die waas snel, en op termijn tast hij de glans aan. Een keramische coating is aan de kust de beste bescherming: zout en zand hechten minder en spoelen er bij elke wasbeurt makkelijk af.',
       'Staat je wagen in een ondergrondse garage van een appartement? Een kraan of stopcontact is niet nodig: water en stroom brengen we zelf mee. Zet bij je afspraak in het vak “Nog iets dat we moeten weten?” waar de wagen staat, dan bekijken we samen hoe we het aanpakken.',
@@ -214,7 +214,7 @@ export const steden: Stad[] = [
     omgeving: ['Petegem', 'Astene', 'Bachte-Maria-Leerne', 'Zeveren', 'Vinkt', 'Nevele', 'Landegem', 'Zulte', 'Aalter', 'Sint-Martens-Latem'],
     lokaal: `Deinze ligt buiten onze gratis zone van ${prijzen.gratisKm} km rond Sint-Eloois-Winkel: voor de kilometers daarbuiten rekenen we ${km}, en dat zeggen we je vooraf. Plan gewoon online en vul je adres in.`,
     tekst: [
-      'Langs de Leie, van Deinze tot Sint-Martens-Latem, staan veel wagens die hun eigenaars graag mooi houden. Voor wie de glans wil terugbrengen, is polijsten de beste stap: we halen wasstraatkrasjes en doffe plekken uit de lak. Wil je dat resultaat jaren houden, dan sluiten we af met een keramische coating.',
+      'Langs de Leie, van Deinze tot Sint-Martens-Latem, staan veel wagens die hun eigenaars graag mooi houden. Voor wie de glans wil terugbrengen, is polijsten de beste stap: we halen wasstraatkrasjes en doffe plekken uit de lak. Daarna sluiten we af met een beschermlaag die tot drie maanden meegaat.',
       'Voor een gezinswagen vol kruimels, zand en hondenhaar is een interieurreiniging de snelste winst. We stofzuigen, shampooën en extraheren de zetels en matten, bij jou voor de deur.',
     ],
     vragen: [

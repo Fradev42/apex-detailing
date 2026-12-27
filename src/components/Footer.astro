@@ -32,7 +32,7 @@ const jaar = new Date().getFullYear();
       </div>
       <nav aria-label="Diensten">
         <h2 class="sitefooter__kop">Diensten</h2>
-        <ul>{pakketten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}<li><a href="/diensten/#extras">Extra's: koplampen, ozon, dashcam, lakcheck</a></li><li><a href="/bedrijven/">Voor bedrijven</a></li></ul>
+        <ul>{pakketten.map((d) => <li data-onderdeel={`dienst:${d.slug}`}><a href={`/diensten/${d.slug}/`}>{d.titel}</a></li>)}<li><a href="/diensten/#extras">Extra's: <span data-onderdeel="dienst:koplampen-polijsten">koplampen, </span><span data-onderdeel="dienst:ozonbehandeling-auto">ozon, </span>dashcam, lakcheck</a></li><li><a href="/bedrijven/">Voor bedrijven</a></li></ul>
       </nav>
       <nav aria-label="Werkgebied">
         <h2 class="sitefooter__kop">Werkgebied</h2>

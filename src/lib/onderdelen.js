@@ -12,30 +12,39 @@ export const ONDERDELEN = [
 ];
 const GELDIG = new Set(ONDERDELEN.map((o) => o.id));
 
+/**
+ * Diensten die we voorlopig niet aanbieden (Simon, 27 december 2026). Ze staan uit tot iemand de schakelaars in
+ * /beheer/ bewaart met de dienst aan: vanaf dan telt enkel nog wat in /beheer/ gekozen is.
+ */
+export const STANDAARD_UIT = ['dienst:keramische-coating', 'dienst:ozonbehandeling-auto', 'dienst:koplampen-polijsten'];
+
 const SCHEMA = 'CREATE TABLE IF NOT EXISTS instellingen (sleutel TEXT PRIMARY KEY, waarde TEXT NOT NULL)';
 
 let cache = { tot: 0, uit: [] };
 const BEWAAR_MS = 10_000;
 
-/** Lijst van uitgeschakelde onderdelen (ids). Kort bewaard in het geheugen; bij een fout: niets uit. */
+/** Lijst van uitgeschakelde onderdelen (ids). Kort bewaard in het geheugen; bij een fout: de standaard. */
 export async function uitgeschakeld(db, { vers = false } = {}) {
-  if (!db) return [];
+  if (!db) return STANDAARD_UIT;
   if (!vers && Date.now() < cache.tot) return cache.uit;
   try {
     await db.prepare(SCHEMA).run();
-    const rij = await db.prepare("SELECT waarde FROM instellingen WHERE sleutel = 'uit'").first();
-    const uit = rij ? JSON.parse(rij.waarde).filter((id) => GELDIG.has(id)) : [];
+    const { results } = await db.prepare("SELECT sleutel, waarde FROM instellingen WHERE sleutel IN ('uit', 'uit-beslist')").all();
+    const lijst = (sleutel) => JSON.parse(results.find((r) => r.sleutel === sleutel)?.waarde ?? '[]');
+    const beslist = lijst('uit-beslist');
+    const uit = [...new Set([...lijst('uit'), ...STANDAARD_UIT.filter((id) => !beslist.includes(id))])].filter((id) => GELDIG.has(id));
     cache = { tot: Date.now() + BEWAAR_MS, uit };
     return uit;
   } catch {
-    return [];
+    return STANDAARD_UIT;
   }
 }
 
 export async function zetUitgeschakeld(db, ids) {
   const uit = [...new Set(ids)].filter((id) => GELDIG.has(id));
   await db.prepare(SCHEMA).run();
-  await db.prepare("INSERT INTO instellingen (sleutel, waarde) VALUES ('uit', ?) ON CONFLICT(sleutel) DO UPDATE SET waarde = excluded.waarde").bind(JSON.stringify(uit)).run();
+  const bewaar = db.prepare('INSERT INTO instellingen (sleutel, waarde) VALUES (?, ?) ON CONFLICT(sleutel) DO UPDATE SET waarde = excluded.waarde');
+  await db.batch([bewaar.bind('uit', JSON.stringify(uit)), bewaar.bind('uit-beslist', JSON.stringify(STANDAARD_UIT))]);
   cache = { tot: Date.now() + BEWAAR_MS, uit };
   return uit;
 }

@@ -102,5 +102,6 @@ In volgorde van impact. 🔑 = vraagt jouw eigen account of handeling; 🤖 = ka
 - De site belooft een antwoord **binnen één werkdag**. Haal je dat niet, pas dan de tekst aan (zoek op "één werkdag").
 - De prijs voor het gekozen wagenformaat wordt bij de aanvraag bewaard: een latere prijswijziging verandert niets voor wie al aanvroeg.
 - Het e-mailadres is nu verplicht in de planner, anders kan de klant de bevestiging niet krijgen.
+- Voorlopig niet aangeboden: keramische coating, ozonbehandeling en koplampen polijsten (Simon, 27 december 2026). Terug aanzetten: /beheer/ > Onderdelen. Ze staan standaard uit via `STANDAARD_UIT` in `src/lib/onderdelen.js`; haal een dienst daar ook weg als hij blijvend terugkomt.
 - Vragen per dienst (bv. "Welke geur moet weg?" bij ozon) staan in `src/lib/extra-velden.js`.
 - Hetzelfde geldt voor de kennismakingen van APEX Collection Care.

@@ -2,10 +2,12 @@
 import { site } from '../config';
 import { bedrijfsSchema, websiteSchema } from '../huisstijl/schema.js';
 import { diensten } from '../data/diensten';
+import { STANDAARD_UIT } from '../lib/onderdelen.js';
 import { steden } from '../data/steden';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
+const aangeboden = diensten.filter((d) => !STANDAARD_UIT.includes(`dienst:${d.slug}`)).map((d) => d.vanaf);
 const canonical = new URL(Astro.url.pathname, site.url).href;
 /** Deelafbeelding voor WhatsApp, Facebook, LinkedIn… (1200 × 630, public/deel/). */
 const deelbeeld = { url: new URL('/deel/apex-detailing.jpg', site.url).href, alt: `${site.naam}: mobiele autopoets bij jou thuis of op het werk in ${site.regioTekst}` };
@@ -15,10 +17,10 @@ const volledigeTitel = Astro.url.pathname === '/' ? `${site.naam}: ${title}` : `
 // Service-area business: geen straatadres tonen (net zoals in het Google Bedrijfsprofiel), wel het werkgebied.
 const bedrijf = bedrijfsSchema(site, {
   '@type': 'AutoWash',
-  description: `${site.baseline} bij jou thuis of op het werk in ${site.regioTekst}: handwas, interieurreiniging, polijsten en keramische coating.`,
+  description: `${site.baseline} bij jou thuis of op het werk in ${site.regioTekst}: handwas, interieurreiniging en polijsten.`,
   logo,
   image: deelbeeld.url,
-  priceRange: `€${Math.min(...diensten.map((d) => d.vanaf))}-€${Math.max(...diensten.map((d) => d.vanaf))}`,
+  priceRange: `€${Math.min(...aangeboden)}-€${Math.max(...aangeboden)}`,
   address: { '@type': 'PostalAddress', postalCode: site.adres.postcode, addressLocality: site.adres.gemeente, addressCountry: site.adres.landCode },
   areaServed: [
     ...site.regio.map((r) => ({ '@type': 'AdministrativeArea', name: r })),
