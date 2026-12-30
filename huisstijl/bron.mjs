@@ -21,9 +21,9 @@ export const bedrijf = {
   whatsapp: '32495816007',
 };
 
-/** E-mail en site per merk. */
+/** E-mail en site per merk. Een merk met een eigen `telefoon` gebruikt dat nummer in plaats van dat van `bedrijf`. */
 export const merken = {
-  'collection-care': { naam: 'APEX Collection Care', url: 'https://www.apexcollectioncare.be', email: 'info@apexcollectioncare.be', aanspreekvorm: 'u' },
+  'collection-care': { naam: 'APEX Collection Care', url: 'https://www.apexcollectioncare.be', email: 'info@apexcollectioncare.be', telefoon: { weergave: '0473 76 09 09', link: '+32473760909' }, aanspreekvorm: 'u' },
   detailing: { naam: 'APEX Detailing', url: 'https://apexdetailing.be', email: 'info@apexdetailing.be', aanspreekvorm: 'je' },
 };
 
